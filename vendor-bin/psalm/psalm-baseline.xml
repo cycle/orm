@@ -1,68 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.13.0@ec9113316eb8bd4607b62c628e7b27afdc74badc">
+<files psalm-version="7.24.1@a269933bc8bcd14d304a23c7ecb4a32efe8989c5">
   <file src="src/Collection/ArrayCollectionFactory.php">
     <DocblockTypeContradiction>
       <code><![CDATA[throw new CollectionFactoryException('Unsupported iterable type.')]]></code>
     </DocblockTypeContradiction>
-    <InvalidReturnStatement>
-      <code><![CDATA[match (true) {
-            \is_array($data) => $data,
-            $data instanceof \Traversable => \iterator_to_array($data),
-            default => throw new CollectionFactoryException('Unsupported iterable type.'),
-        }]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[array]]></code>
-    </InvalidReturnType>
   </file>
   <file src="src/Collection/DoctrineCollectionFactory.php">
     <DocblockTypeContradiction>
-      <code><![CDATA[\is_a($this->class, PivotedCollection::class)]]></code>
       <code><![CDATA[throw new CollectionFactoryException('Unsupported iterable type.')]]></code>
     </DocblockTypeContradiction>
-    <InvalidReturnStatement>
+    <IncompatibleTypeParameters>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[Collection]]></code>
-    </InvalidReturnType>
+      <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
+    </IncompatibleTypeParameters>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$data->getContext()]]></code>
     </MixedArgumentTypeCoercion>
     <PropertyTypeCoercion>
       <code><![CDATA[$class === Collection::class ? ArrayCollection::class : $class]]></code>
+      <code><![CDATA[ArrayCollection::class]]></code>
     </PropertyTypeCoercion>
-    <TypeDoesNotContainType>
-      <code><![CDATA[\is_a($this->class, PivotedCollection::class)]]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="src/Collection/IlluminateCollectionFactory.php">
     <PropertyTypeCoercion>
       <code><![CDATA[$class]]></code>
+      <code><![CDATA[Collection::class]]></code>
     </PropertyTypeCoercion>
     <UnsafeInstantiation>
       <code><![CDATA[new $this->class($data)]]></code>
     </UnsafeInstantiation>
   </file>
   <file src="src/Collection/LoophpCollectionFactory.php">
-    <DocblockTypeContradiction>
-      <code><![CDATA[\is_a($this->class, LoophpPivotedCollection::class)]]></code>
-    </DocblockTypeContradiction>
-    <InvalidReturnStatement>
+    <IncompatibleTypeParameters>
       <code><![CDATA[new LoophpPivotedCollection($data->getElements(), $data->getContext())]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[CollectionInterface]]></code>
-    </InvalidReturnType>
+      <code><![CDATA[new LoophpPivotedCollection($data->getElements(), $data->getContext())]]></code>
+    </IncompatibleTypeParameters>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$data->getContext()]]></code>
     </MixedArgumentTypeCoercion>
     <PossiblyInvalidPropertyAssignmentValue>
       <code><![CDATA[$class === CollectionInterface::class ? Collection::class : $class]]></code>
     </PossiblyInvalidPropertyAssignmentValue>
-    <TypeDoesNotContainType>
-      <code><![CDATA[\is_a($this->class, LoophpPivotedCollection::class)]]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="src/Collection/Pivoted/LoophpPivotedCollection.php">
     <ConstructorSignatureMismatch>
@@ -455,7 +433,8 @@
       <code><![CDATA[$result]]></code>
       <code><![CDATA[$this->paths[$role][$indexName][$value] ?? null]]></code>
       <code><![CDATA[$this->paths[$role][$indexName][$value] ?? null]]></code>
-      <code><![CDATA[$this->storage->offsetGet($entity)]]></code>
+      <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
+      <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
     </MixedReturnStatement>
     <NullableReturnStatement>
       <code><![CDATA[$this->storage]]></code>
@@ -478,12 +457,16 @@
       <code><![CDATA[getData]]></code>
       <code><![CDATA[getData]]></code>
       <code><![CDATA[offsetExists]]></code>
-      <code><![CDATA[offsetGet]]></code>
+      <code><![CDATA[offsetExists]]></code>
       <code><![CDATA[offsetSet]]></code>
       <code><![CDATA[offsetUnset]]></code>
     </PossiblyNullReference>
   </file>
   <file src="src/Heap/Node.php">
+    <MissingExtensionRequirement>
+      <code><![CDATA[\filter_var]]></code>
+      <code><![CDATA[\filter_var]]></code>
+    </MissingExtensionRequirement>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$name]]></code>
       <code><![CDATA[$this->rawData]]></code>
@@ -617,24 +600,12 @@
     </MixedAssignment>
   </file>
   <file src="src/Mapper/Proxy/ClasslessProxyFactory.php">
-    <InvalidArgument>
-      <code><![CDATA[$this->classMap]]></code>
-    </InvalidArgument>
     <InvalidArrayAccess>
       <code><![CDATA[$key[0]]]></code>
     </InvalidArrayAccess>
-    <InvalidArrayOffset>
-      <code><![CDATA[$this->classMap[$role]]]></code>
-    </InvalidArrayOffset>
-    <InvalidPropertyAssignmentValue>
-      <code><![CDATA[[]]]></code>
-    </InvalidPropertyAssignmentValue>
     <LessSpecificReturnStatement>
       <code><![CDATA[$class]]></code>
     </LessSpecificReturnStatement>
-    <MismatchingDocblockPropertyType>
-      <code><![CDATA[class-string]]></code>
-    </MismatchingDocblockPropertyType>
     <MixedArgument>
       <code><![CDATA[$currentData]]></code>
     </MixedArgument>
@@ -642,9 +613,6 @@
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$key]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayAccess>
-      <code><![CDATA[$this->classMap[$role]]]></code>
-    </MixedArrayAccess>
     <MixedAssignment>
       <code><![CDATA[$currentData]]></code>
       <code><![CDATA[$currentData[$key]]]></code>
@@ -664,7 +632,6 @@
       <code><![CDATA[$currentData]]></code>
       <code><![CDATA[$currentData]]></code>
       <code><![CDATA[$relations + $result]]></code>
-      <code><![CDATA[$this->classMap[$role]]]></code>
     </MixedReturnStatement>
     <MoreSpecificReturnType>
       <code><![CDATA[class-string]]></code>
@@ -672,6 +639,9 @@
     <PossiblyFalseOperand>
       <code><![CDATA[\strrpos($key, "\0", 1)]]></code>
     </PossiblyFalseOperand>
+    <PropertyTypeCoercion>
+      <code><![CDATA[$this->classMap]]></code>
+    </PropertyTypeCoercion>
   </file>
   <file src="src/Mapper/Proxy/Hydrator/ClassPropertiesExtractor.php">
     <ArgumentTypeCoercion>
@@ -691,9 +661,6 @@
       <code><![CDATA[$class]]></code>
       <code><![CDATA[$class]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayOffset>
-      <code><![CDATA[$relMap->getRelations()[$property]]]></code>
-    </MixedArrayOffset>
     <MixedArrayTypeCoercion>
       <code><![CDATA[$relMap->getRelations()[$property]]]></code>
     </MixedArrayTypeCoercion>
@@ -705,6 +672,9 @@
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
+    <PossiblyInvalidArrayOffset>
+      <code><![CDATA[$relMap->getRelations()[$property]]]></code>
+    </PossiblyInvalidArrayOffset>
     <PossiblyNullFunctionCall>
       <code><![CDATA[\Closure::bind($setter, null, $class)($object, $props, $data)]]></code>
       <code><![CDATA[\Closure::bind(static function (object $object, array $props, array &$data): void {
@@ -1038,7 +1008,6 @@
       <code><![CDATA[$reflection->getParameters()[1]]]></code>
     </DocblockTypeContradiction>
     <MixedArgument>
-      <code><![CDATA[$key]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </MixedArgument>
@@ -1246,7 +1215,6 @@
     </MixedArrayAccess>
     <MixedArrayOffset>
       <code><![CDATA[$mappers[$role]]]></code>
-      <code><![CDATA[$mappers[$role]]]></code>
     </MixedArrayOffset>
     <MixedArrayTypeCoercion>
       <code><![CDATA[$mappers[$role]]]></code>
@@ -1315,6 +1283,18 @@
     <DocblockTypeContradiction>
       <code><![CDATA[\is_array($pivot)]]></code>
     </DocblockTypeContradiction>
+    <IncompatibleTypeParameters>
+      <code><![CDATA[new PivotedStorage(
+                $data->toArray(),
+                $data->getPivotContext(),
+            )]]></code>
+    </IncompatibleTypeParameters>
+    <InvalidArgument>
+      <code><![CDATA[new PivotedStorage(
+                $data->toArray(),
+                $data->getPivotContext(),
+            )]]></code>
+    </InvalidArgument>
     <InvalidReturnStatement>
       <code><![CDATA[$entity]]></code>
       <code><![CDATA[$relatedStorage->get($parent)]]></code>
@@ -1347,6 +1327,7 @@
       <code><![CDATA[$this->schema[Relation::THROUGH_ENTITY]]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
+      <code><![CDATA[$data]]></code>
       <code><![CDATA[$data->getPivotContext()]]></code>
       <code><![CDATA[$data->toArray()]]></code>
       <code><![CDATA[$elements]]></code>
@@ -1374,8 +1355,6 @@
       <code><![CDATA[$pivotData[$entity]]]></code>
       <code><![CDATA[$pivotData[$entity]]]></code>
       <code><![CDATA[$pivotMappers[$pivotRole]]]></code>
-      <code><![CDATA[$pivotMappers[$pivotRole]]]></code>
-      <code><![CDATA[$targetMappers[$targetRole]]]></code>
       <code><![CDATA[$targetMappers[$targetRole]]]></code>
     </MixedArrayOffset>
     <MixedArrayTypeCoercion>
@@ -1421,7 +1400,6 @@
         )->collect($data)]]></code>
     </MixedReturnStatement>
     <PossiblyInvalidArgument>
-      <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$pivot]]></code>
     </PossiblyInvalidArgument>
@@ -2341,9 +2319,6 @@
     <MoreSpecificReturnType>
       <code><![CDATA[list<non-empty-string>]]></code>
     </MoreSpecificReturnType>
-    <PossiblyInvalidArgument>
-      <code><![CDATA[$statement->fetchAll(StatementInterface::FETCH_NUM)]]></code>
-    </PossiblyInvalidArgument>
     <PossiblyNullOperand>
       <code><![CDATA[$this->fieldAlias($key)]]></code>
       <code><![CDATA[$this->fieldAlias($pk)]]></code>

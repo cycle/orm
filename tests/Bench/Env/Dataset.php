@@ -14,7 +14,6 @@ final class Dataset
     public const USERS = 1000;
     public const POSTS_PER_USER = 10;
     public const DATE = '2026-01-01 12:00:00';
-
     private const DDL = [
         'CREATE TABLE users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -2417,11 +2417,6 @@
       <code><![CDATA[$role]]></code>
     </MixedAssignment>
     <NoValue>
-      <code><![CDATA[return $mapper->hydrate($e, $relMap->init(
-                        $this,
-                        $node,
-                        \array_intersect_key($castedData, $overwrite),
-                    ));]]></code>
       <code><![CDATA[return $mapper->hydrate($e, $relMap->init($this, $node, $castedData));]]></code>
     </NoValue>
     <PossiblyInvalidArgument>

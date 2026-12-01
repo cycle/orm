@@ -78,6 +78,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Cycle\\ORM\\Benchmarks\\": "benchmarks/",
             "Cycle\\ORM\\Tests\\": "tests/"
         }
     },
@@ -115,6 +116,10 @@
         "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
         "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
         "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4",
+        "tally": [
+            "Composer\\Config::disableProcessTimeout",
+            "tally run"
+        ],
         "db:down": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml down -v",
         "db:up": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait",
         "bench": [
@@ -144,6 +149,7 @@
     },
     "scripts-descriptions": {
         "bench": "Compare Cycle ORM with Doctrine ORM and plain PDO; needs `composer bin doctrine install`",
+        "tally": "Count the instructions of the benchmarks with Tally (Linux only) and compare them with the expected numbers taken from CI",
         "infect": "Run mutation testing with Infection against the Unit and SQLite suites",
         "infect:ci": "Run mutation testing in CI: GitHub annotations, the Stryker dashboard report and the MSI gate",
         "test:new-case": "Create a regression case for an issue: composer test:new-case -- <issue>"

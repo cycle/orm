@@ -1,0 +1,11 @@
+{
+    "$schema": "https://raw.githubusercontent.com/roxblnfk/skills/master/resources/skills.schema.json",
+    "path-from-root": "vendor-bin/tally",
+    "target": ".agents/skills",
+    "dependencies": {
+        "composer": {
+            "trusted": ["phpstan/tally"],
+            "trusted-replace": true
+        }
+    }
+}

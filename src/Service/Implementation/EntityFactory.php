@@ -42,8 +42,6 @@ final class EntityFactory implements EntityFactoryInterface
         $relMap = $this->relationProvider->getRelationMap($rRole);
         $mapper = $this->mapperProvider->getMapper($rRole);
 
-        $castedData = $typecast ? $mapper->cast($data) : $data;
-
         if ($status !== Node::NEW) {
             // unique entity identifier
             $pk = $this->schema->define($role, SchemaInterface::PRIMARY_KEY);
@@ -82,16 +80,20 @@ final class EntityFactory implements EntityFactoryInterface
                     $node = $this->heap->get($e);
                     \assert($node !== null);
 
+                    // The fields of a known entity are dropped: only the data of its unresolved relations is typecast.
+                    $relationData = \array_intersect_key($data, $overwrite);
+                    if ($typecast && $relationData !== []) {
+                        $relationData = \array_intersect_key($mapper->cast($data), $overwrite);
+                    }
+
                     // Replace references with actual relation data
-                    return $mapper->hydrate($e, $relMap->init(
-                        $this,
-                        $node,
-                        \array_intersect_key($castedData, $overwrite),
-                    ));
+                    $relationData = $relMap->init($this, $node, $relationData);
+                    return $relationData === [] ? $e : $mapper->hydrate($e, $relationData);
                 }
             }
         }
 
+        $castedData = $typecast ? $mapper->cast($data) : $data;
         $node = new Node($status, $castedData, $rRole);
         $e = $mapper->init($data, $role);
 

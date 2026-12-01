@@ -12,6 +12,7 @@ use Cycle\ORM\EntityManager;
 use Cycle\ORM\ORM;
 use Tally\Attribute\Before;
 use Tally\Attribute\DataProvider;
+use Tally\Attribute\Expected;
 use Tally\Attribute\Linear;
 use Tally\Attribute\Warmup;
 
@@ -42,6 +43,7 @@ final class WriteBench
         $this->db = $this->orm->getSource(User::class)->getDatabase();
     }
 
+    #[Expected(instructions: '21.42M', cycles: '31.10M', memory: '182.2KiB')]
     public function benchInsert(): void
     {
         $this->insertUsers(100);
@@ -60,6 +62,7 @@ final class WriteBench
     /**
      * 20 users with 5 posts each, saved by cascade from the users.
      */
+    #[Expected(instructions: '28.98M', cycles: '42.02M', memory: '318.1KiB')]
     public function benchInsertGraph(): void
     {
         $this->orm->getHeap()->clean();
@@ -79,6 +82,7 @@ final class WriteBench
     /**
      * 100 users loaded, one field of each changed: 100 UPDATE statements.
      */
+    #[Expected(instructions: '27.65M', cycles: '39.62M', memory: '260.2KiB')]
     public function benchUpdate(): void
     {
         $this->orm->getHeap()->clean();
@@ -95,6 +99,7 @@ final class WriteBench
     /**
      * 100 posts loaded and deleted one by one.
      */
+    #[Expected(instructions: '20.27M', cycles: '29.23M', memory: '448.5KiB')]
     public function benchDelete(): void
     {
         $this->orm->getHeap()->clean();

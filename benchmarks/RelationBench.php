@@ -10,6 +10,7 @@ use Cycle\ORM\Benchmarks\Support\User;
 use Cycle\ORM\ORM;
 use Cycle\ORM\Select;
 use Tally\Attribute\Before;
+use Tally\Attribute\Expected;
 use Tally\Attribute\Warmup;
 
 /**
@@ -29,6 +30,7 @@ final class RelationBench
     /**
      * 100 posts with their 10 authors in one JOIN query.
      */
+    #[Expected(instructions: '11.33M', cycles: '15.79M', memory: '109.2KiB')]
     public function benchBelongsToEager(): void
     {
         $this->orm->getHeap()->clean();
@@ -42,6 +44,7 @@ final class RelationBench
     /**
      * 100 posts, then their 10 authors through lazy references.
      */
+    #[Expected(instructions: '8.226M', cycles: '11.83M', memory: '26.05KiB')]
     public function benchBelongsToLazy(): void
     {
         $this->orm->getHeap()->clean();
@@ -54,6 +57,7 @@ final class RelationBench
     /**
      * 20 users with their 200 posts, loaded by a second query.
      */
+    #[Expected(instructions: '14.80M', cycles: '20.54M', memory: '211.7KiB')]
     public function benchHasManyEager(): void
     {
         $this->orm->getHeap()->clean();
@@ -66,6 +70,7 @@ final class RelationBench
     /**
      * 20 users with their 200 posts in one JOIN query.
      */
+    #[Expected(instructions: '17.23M', cycles: '23.43M', memory: '211.0KiB')]
     public function benchHasManyEagerJoin(): void
     {
         $this->orm->getHeap()->clean();

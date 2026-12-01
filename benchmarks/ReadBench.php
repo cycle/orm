@@ -9,6 +9,8 @@ use Cycle\ORM\Benchmarks\Support\User;
 use Cycle\ORM\ORM;
 use Tally\Attribute\Before;
 use Tally\Attribute\DataProvider;
+use Tally\Attribute\Expected;
+use Tally\Attribute\ExpectedFor;
 use Tally\Attribute\Warmup;
 
 /**
@@ -35,6 +37,7 @@ final class ReadBench
         $this->orm = Environment::orm();
     }
 
+    #[Expected(instructions: '152.4K', cycles: '234.7K', memory: '5.359KiB')]
     public function benchFindByPk(): void
     {
         $this->orm->getHeap()->clean();
@@ -42,6 +45,9 @@ final class ReadBench
     }
 
     #[DataProvider('rows')]
+    #[ExpectedFor('rows-10', instructions: '664.7K', cycles: '982.2K', memory: '9.156KiB')]
+    #[ExpectedFor('rows-100', instructions: '6.020M', cycles: '8.768M', memory: '54.31KiB')]
+    #[ExpectedFor('rows-1000', instructions: '59.66M', cycles: '86.69M', memory: '497.1KiB')]
     public function benchFindList(int $limit): void
     {
         $this->orm->getHeap()->clean();
@@ -51,6 +57,7 @@ final class ReadBench
     /**
      * The rows of 100 users that are still in the heap from the previous call.
      */
+    #[Expected(instructions: '3.848M', cycles: '5.389M', memory: '86.30KiB')]
     public function benchRefetchList(): void
     {
         $this->orm->getRepository(User::class)->select()->orderBy('id')->limit(100)->fetchAll();
@@ -59,6 +66,7 @@ final class ReadBench
     /**
      * 100 rows through the query layer without entities.
      */
+    #[Expected(instructions: '2.246M', cycles: '2.548M', memory: '129.9KiB')]
     public function benchFetchData(): void
     {
         $this->orm->getRepository(User::class)->select()->orderBy('id')->limit(100)->fetchData();

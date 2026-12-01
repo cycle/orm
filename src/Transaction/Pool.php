@@ -67,7 +67,7 @@ final class Pool implements \Countable, Destroyable
     {
         $this->storage->destroy();
         $this->all->destroy();
-        isset($this->priorityStorage) and $this->priorityStorage->destroy();
+        $this->priorityEnabled and $this->priorityStorage->destroy();
         $this->closeIterator();
         $this->classMappers = [];
         unset($this->orm);

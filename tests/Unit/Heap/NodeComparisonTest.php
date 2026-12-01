@@ -114,7 +114,10 @@ final class NodeComparisonTest
             [true, 0],
         ];
         // Datetime
-        yield 'different Datetime same second' => [new \DateTimeImmutable(), new \DateTimeImmutable()];
+        yield 'different Datetime same second' => [
+            new \DateTimeImmutable('2026-01-01 12:00:00.000001'),
+            new \DateTimeImmutable('2026-01-01 12:00:00.000002'),
+        ];
         // Custom object
         yield 'different objects' => [$this->createStringableObject('foo'), $this->createStringableObject('bar')];
         yield 'Different objects with ValueInterface' => [

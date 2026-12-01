@@ -49,6 +49,8 @@ final class Typecast implements CastableInterface, UncastableInterface
     /** @var array<non-empty-string, \Closure(mixed): mixed> */
     private array $uncasters = [];
 
+    private readonly \DateTimeZone $timezone;
+
     /**
      * @param non-empty-string $role The role of the entity being typecasted
      * @param DatabaseInterface $database The database instance used for typecasting
@@ -56,7 +58,9 @@ final class Typecast implements CastableInterface, UncastableInterface
     public function __construct(
         private string $role,
         private DatabaseInterface $database,
-    ) {}
+    ) {
+        $this->timezone = $database->getDriver()->getTimezone();
+    }
 
     public function setRules(array $rules): array
     {
@@ -69,7 +73,7 @@ final class Typecast implements CastableInterface, UncastableInterface
                     'float' => static fn(mixed $value): float => (float) $value,
                     'datetime' => fn(mixed $value): \DateTimeImmutable => new \DateTimeImmutable(
                         $value,
-                        $this->database->getDriver()->getTimezone(),
+                        $this->timezone,
                     ),
                     // Mostly an array, but can also be a scalar type.
                     'json' => static fn(mixed $value): mixed => \json_decode(

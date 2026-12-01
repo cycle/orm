@@ -11,11 +11,7 @@ use Cycle\ORM\RelationMap;
  */
 class ClasslessProxyFactory
 {
-    /**
-     * @var string[]
-     *
-     * @psalm-var class-string
-     */
+    /** @var array<non-empty-string, class-string> */
     private array $classMap = [];
 
     /**

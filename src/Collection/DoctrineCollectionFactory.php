@@ -54,7 +54,7 @@ final class DoctrineCollectionFactory implements CollectionFactoryInterface
                 return new PivotedCollection($data->getElements(), $data->getContext());
             }
 
-            if (\is_a($this->class, PivotedCollection::class)) {
+            if (\is_a($this->class, PivotedCollection::class, true)) {
                 return new $this->class($data->getElements(), $data->getContext());
             }
         }

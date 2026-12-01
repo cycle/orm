@@ -128,7 +128,9 @@ final class RootLoader extends AbstractLoader
     {
         $statement = $this->buildQuery()->run();
 
-        $this->parseRows($node, $statement->fetchAll(StatementInterface::FETCH_NUM));
+        /** @var list<array<int, mixed>> $rows */
+        $rows = $statement->fetchAll(StatementInterface::FETCH_NUM);
+        $this->parseRows($node, $rows);
 
         $statement->close();
 

@@ -73,7 +73,7 @@ final class LoophpCollectionFactory implements CollectionFactoryInterface
                 return new LoophpPivotedCollection($data->getElements(), $data->getContext());
             }
 
-            if (\is_a($this->class, LoophpPivotedCollection::class)) {
+            if (\is_a($this->class, LoophpPivotedCollection::class, true)) {
                 return new $this->class($data->getElements(), $data->getContext());
             }
         }

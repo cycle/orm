@@ -7,8 +7,10 @@ namespace Cycle\ORM\Transaction;
 use Cycle\ORM\Exception\PoolException;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Heap\State;
+use Cycle\ORM\MapperInterface;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Reference\ReferenceInterface;
+use Internal\Destroy\Destroyable;
 use JetBrains\PhpStorm\ExpectedValues;
 
 /**
@@ -17,7 +19,7 @@ use JetBrains\PhpStorm\ExpectedValues;
  * @psalm-suppress TypeDoesNotContainType
  * @psalm-suppress RedundantCondition
  */
-final class Pool implements \Countable
+final class Pool implements \Countable, Destroyable
 {
     private TupleStorage $storage;
     private TupleStorage $all;
@@ -39,6 +41,13 @@ final class Pool implements \Countable
      */
     private bool $iterating = false;
 
+    /**
+     * Mappers of entities that are not in the heap yet, by entity class.
+     *
+     * @var array<class-string, MapperInterface>
+     */
+    private array $classMappers = [];
+
     public function __construct(
         private ORMInterface $orm,
     ) {
@@ -49,6 +58,19 @@ final class Pool implements \Countable
     public function someHappens(): void
     {
         ++$this->happens;
+    }
+
+    /**
+     * Releases the tuples, the mappers and the ORM. The pool is unusable afterwards.
+     */
+    public function destroy(): void
+    {
+        $this->storage->destroy();
+        $this->all->destroy();
+        $this->priorityEnabled and $this->priorityStorage->destroy();
+        $this->closeIterator();
+        $this->classMappers = [];
+        unset($this->orm);
     }
 
     public function attach(
@@ -298,7 +320,10 @@ final class Pool implements \Countable
         if (($node === null && $tuple->task !== Tuple::TASK_STORE) || $entity instanceof ReferenceInterface) {
             return;
         }
-        $tuple->mapper ??= $this->orm->getMapper($node?->getRole() ?? $entity);
+        # Without a node the role comes from the entity class alone, so one lookup serves every entity of it.
+        $tuple->mapper ??= $node === null
+            ? ($this->classMappers[$entity::class] ??= $this->orm->getMapper($entity))
+            : $this->orm->getMapper($node->getRole());
         if ($node === null) {
             // Create new Node
             $node = new Node(Node::NEW, [], $tuple->mapper->getRole());

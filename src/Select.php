@@ -143,15 +143,17 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
     public function wherePK(string|int|array|object ...$ids): self
     {
         $pk = $this->loader->getPrimaryFields();
+        \assert($pk !== []);
 
         if (\count($pk) > 1) {
             return $this->buildCompositePKQuery($pk, $ids);
         }
-        $pk = \current($pk);
+        $this->loader->getQuery()->where(
+            $this->builder->resolve(\current($pk)),
+            \count($ids) > 1 ? new Parameter($ids) : \current($ids),
+        );
 
-        return \count($ids) > 1
-            ? $this->__call('where', [$pk, new Parameter($ids)])
-            : $this->__call('where', [$pk, \current($ids)]);
+        return $this;
     }
 
     /**
@@ -832,8 +834,9 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      */
     public function fetchOne(?array $query = null): ?object
     {
-        $select = (clone $this)->where($query)->limit(1);
-        $data = $select->loadData();
+        $select = clone $this;
+        $query === null || $query === [] or $select->where($query);
+        $data = $select->limit(1)->loadData();
 
         if (!isset($data[0])) {
             return null;

@@ -1874,9 +1874,6 @@
     <MixedReturnStatement>
       <code><![CDATA[$row[$p]]]></code>
       <code><![CDATA[$this->entityFactory->make($this->loader->getTarget(), $data[0], Node::MANAGED, typecast: true)]]></code>
-      <code><![CDATA[\count($ids) > 1
-            ? $this->__call('where', [$pk, new Parameter($ids)])
-            : $this->__call('where', [$pk, \current($ids)])]]></code>
     </MixedReturnStatement>
     <MixedReturnTypeCoercion>
       <code><![CDATA[$node->getResult()]]></code>

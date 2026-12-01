@@ -10,6 +10,7 @@ use Cycle\ORM\Heap\State;
 use Cycle\ORM\MapperInterface;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Reference\ReferenceInterface;
+use Internal\Destroy\Destroyable;
 use JetBrains\PhpStorm\ExpectedValues;
 
 /**
@@ -18,7 +19,7 @@ use JetBrains\PhpStorm\ExpectedValues;
  * @psalm-suppress TypeDoesNotContainType
  * @psalm-suppress RedundantCondition
  */
-final class Pool implements \Countable
+final class Pool implements \Countable, Destroyable
 {
     private TupleStorage $storage;
     private TupleStorage $all;
@@ -57,6 +58,19 @@ final class Pool implements \Countable
     public function someHappens(): void
     {
         ++$this->happens;
+    }
+
+    /**
+     * Releases the tuples, the mappers and the ORM. The pool is unusable afterwards.
+     */
+    public function destroy(): void
+    {
+        $this->storage->destroy();
+        $this->all->destroy();
+        isset($this->priorityStorage) and $this->priorityStorage->destroy();
+        $this->closeIterator();
+        $this->classMappers = [];
+        unset($this->orm);
     }
 
     public function attach(

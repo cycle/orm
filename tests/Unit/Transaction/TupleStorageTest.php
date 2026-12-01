@@ -220,6 +220,20 @@ final class TupleStorageTest
         $storage->getTuple(new \stdClass());
     }
 
+    public function destroyForgetsEveryTuple(): void
+    {
+        $storage = new TupleStorage();
+        $storage->attach($this->createTuple($entity = new \stdClass()));
+        $storage->getIterator()->current();
+
+        $storage->destroy();
+        $storage->destroy();
+
+        Assert::count($storage, 0);
+        Assert::false($storage->contains($entity));
+        Assert::same(\iterator_to_array($storage), []);
+    }
+
     private function createTuple(object $entity): Tuple
     {
         return new Tuple(Tuple::TASK_STORE, $entity, true, Tuple::STATUS_PREPARING);

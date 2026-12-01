@@ -126,6 +126,7 @@ final class UnitOfWork implements StateInterface
         $this->error = null;
         $this->stage = self::STAGE_FINISHED;
         // Clear state
+        $this->pool->destroy();
         unset($this->orm, $this->runner, $this->pool, $this->commandGenerator);
 
         return $this;

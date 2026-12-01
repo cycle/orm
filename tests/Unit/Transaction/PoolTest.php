@@ -345,6 +345,20 @@ final class PoolTest
         Assert::same($tuple->mapper, $mapper);
     }
 
+    public function destroyReleasesEveryTupleAndCanRepeat(): void
+    {
+        $pool = $this->pool();
+        $pool->attachStore($this->entity('a'), true);
+        $pool->attachStore($this->entity('b'), true);
+        $pool->openIterator()->current();
+
+        $pool->destroy();
+        $pool->destroy();
+
+        Assert::same(\count($pool), 0);
+        Assert::same(\iterator_to_array($pool->getAllTuples()), []);
+    }
+
     /**
      * @param null|\Closure(object, Tuple): void $onYield
      *

@@ -30,7 +30,7 @@ final class RelationBench
     /**
      * 100 posts with their 10 authors in one JOIN query.
      */
-    #[Expected(instructions: '11.33M', cycles: '15.79M', memory: '109.2KiB')]
+    #[Expected(instructions: '11.07M', cycles: '15.53M', memory: '109.2KiB')]
     public function benchBelongsToEager(): void
     {
         $this->orm->getHeap()->clean();

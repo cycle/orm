@@ -28,11 +28,7 @@ final class Heap implements HeapInterface, \IteratorAggregate
 
     public function get(object $entity): ?Node
     {
-        try {
-            return $this->storage->offsetGet($entity);
-        } catch (\UnexpectedValueException) {
-            return null;
-        }
+        return $this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null;
     }
 
     public function find(string $role, array $scope): ?object

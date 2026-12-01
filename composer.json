@@ -122,6 +122,11 @@
         ],
         "db:down": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml down -v",
         "db:up": "docker compose -f vendor/cycle/testing/resources/docker/compose.yaml up -d --wait",
+        "bench": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=off",
+            "@php -d opcache.enable_cli=1 vendor/bin/testo --suite=Bench -v"
+        ],
         "infect": [
             "Composer\\Config::disableProcessTimeout",
             "@putenv XDEBUG_MODE=coverage",
@@ -143,6 +148,7 @@
         "test:unit": "testo --suite=Unit"
     },
     "scripts-descriptions": {
+        "bench": "Compare Cycle ORM with Doctrine ORM and plain PDO; needs `composer bin doctrine install`",
         "tally": "Count the instructions of the benchmarks with Tally (Linux only) and compare them with the expected numbers taken from CI",
         "infect": "Run mutation testing with Infection against the Unit and SQLite suites",
         "infect:ci": "Run mutation testing in CI: GitHub annotations, the Stryker dashboard report and the MSI gate",

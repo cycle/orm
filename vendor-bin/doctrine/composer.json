@@ -1,0 +1,6 @@
+{
+    "require": {
+        "doctrine/orm": "^3.5",
+        "symfony/cache": "^7.3 || ^8.0"
+    }
+}

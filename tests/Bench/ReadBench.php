@@ -102,6 +102,30 @@ final class ReadBench
     }
 
     /**
+     * The same 100 rows fetched again while the entities are still in the identity map.
+     */
+    #[Bench(
+        callables: [
+            'doctrine' => [self::class, 'refetchListDoctrine'],
+        ],
+        arguments: [100],
+        calls: 200,
+        iterations: 10,
+        tolerance: \INF,
+    )]
+    public static function refetchList(int $limit): void
+    {
+        CycleEnv::orm()->getRepository(Cycle\User::class)->select()->orderBy('id')->limit($limit)->fetchAll();
+    }
+
+    public static function refetchListDoctrine(int $limit): void
+    {
+        DoctrineEnv::em()->createQuery('SELECT u FROM ' . Doctrine\User::class . ' u ORDER BY u.id')
+            ->setMaxResults($limit)
+            ->getResult();
+    }
+
+    /**
      * Rows through the ORM query layer without entities: Cycle `fetchData()`, Doctrine `getArrayResult()`.
      */
     #[Bench(

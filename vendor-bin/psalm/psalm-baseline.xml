@@ -433,7 +433,8 @@
       <code><![CDATA[$result]]></code>
       <code><![CDATA[$this->paths[$role][$indexName][$value] ?? null]]></code>
       <code><![CDATA[$this->paths[$role][$indexName][$value] ?? null]]></code>
-      <code><![CDATA[$this->storage->offsetGet($entity)]]></code>
+      <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
+      <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
     </MixedReturnStatement>
     <NullableReturnStatement>
       <code><![CDATA[$this->storage]]></code>
@@ -456,7 +457,7 @@
       <code><![CDATA[getData]]></code>
       <code><![CDATA[getData]]></code>
       <code><![CDATA[offsetExists]]></code>
-      <code><![CDATA[offsetGet]]></code>
+      <code><![CDATA[offsetExists]]></code>
       <code><![CDATA[offsetSet]]></code>
       <code><![CDATA[offsetUnset]]></code>
     </PossiblyNullReference>

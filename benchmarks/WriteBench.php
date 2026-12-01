@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cycle\ORM\Benchmarks;
+
+use Cycle\Database\DatabaseInterface;
+use Cycle\ORM\Benchmarks\Support\Environment;
+use Cycle\ORM\Benchmarks\Support\Post;
+use Cycle\ORM\Benchmarks\Support\User;
+use Cycle\ORM\EntityManager;
+use Cycle\ORM\ORM;
+use Tally\Attribute\Before;
+use Tally\Attribute\DataProvider;
+use Tally\Attribute\Expected;
+use Tally\Attribute\Linear;
+use Tally\Attribute\Warmup;
+
+/**
+ * Units of work. Each call starts from an empty heap and runs in a transaction that is rolled back,
+ * so the dataset stays the same; the ORM's own transaction becomes a savepoint.
+ */
+#[Warmup(1)]
+final class WriteBench
+{
+    private ORM $orm;
+    private DatabaseInterface $db;
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function counts(): iterable
+    {
+        yield 'users-10' => [10];
+        yield 'users-100' => [100];
+        yield 'users-1000' => [1000];
+    }
+
+    #[Before]
+    public function boot(): void
+    {
+        $this->orm = Environment::orm();
+        $this->db = $this->orm->getSource(User::class)->getDatabase();
+    }
+
+    #[Expected(instructions: '21.42M', cycles: '31.10M', memory: '182.2KiB')]
+    public function benchInsert(): void
+    {
+        $this->insertUsers(100);
+    }
+
+    /**
+     * The cost of a flush must grow with the number of entities in it, not with its square.
+     */
+    #[DataProvider('counts')]
+    #[Linear('count')]
+    public function benchInsertGrowth(int $count): void
+    {
+        $this->insertUsers($count);
+    }
+
+    /**
+     * 20 users with 5 posts each, saved by cascade from the users.
+     */
+    #[Expected(instructions: '28.98M', cycles: '42.02M', memory: '318.1KiB')]
+    public function benchInsertGraph(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $em = new EntityManager($this->orm);
+        for ($i = 0; $i < 20; ++$i) {
+            $user = Environment::newUser($i);
+            for ($j = 0; $j < 5; ++$j) {
+                $user->posts[] = Environment::newPost($user, $j);
+            }
+            $em->persist($user);
+        }
+        $em->run();
+        $this->db->rollback();
+    }
+
+    /**
+     * 100 users loaded, one field of each changed: 100 UPDATE statements.
+     */
+    #[Expected(instructions: '27.65M', cycles: '39.62M', memory: '260.2KiB')]
+    public function benchUpdate(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $em = new EntityManager($this->orm);
+        foreach ($this->orm->getRepository(User::class)->select()->orderBy('id')->limit(100)->fetchAll() as $user) {
+            $user->name .= ' (edited)';
+            $em->persist($user);
+        }
+        $em->run();
+        $this->db->rollback();
+    }
+
+    /**
+     * 100 posts loaded and deleted one by one.
+     */
+    #[Expected(instructions: '20.27M', cycles: '29.23M', memory: '448.5KiB')]
+    public function benchDelete(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $em = new EntityManager($this->orm);
+        foreach ($this->orm->getRepository(Post::class)->select()->orderBy('id')->limit(100)->fetchAll() as $post) {
+            $em->delete($post);
+        }
+        $em->run();
+        $this->db->rollback();
+    }
+
+    private function insertUsers(int $count): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $em = new EntityManager($this->orm);
+        for ($i = 0; $i < $count; ++$i) {
+            $em->persist(Environment::newUser($i));
+        }
+        $em->run();
+        $this->db->rollback();
+    }
+}

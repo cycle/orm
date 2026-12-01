@@ -1,0 +1,52 @@
+---
+
+name: benchmarks
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - 2.x
+  pull_request: null
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tally:
+    name: Tally
+    # The counts depend on the OS image and the PHP patch release: a change of either needs new expected numbers.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 📦 Check out the codebase
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🛠️ Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo, pdo_sqlite, posix
+          coverage: none
+
+      - name: 📥 Install dependencies with composer
+        uses: ramsey/composer-install@v4
+
+      - name: 📥 Install Tally
+        run: composer bin tally install --no-interaction --no-progress
+
+      - name: 📊 Count the benchmarks
+        run: vendor/bin/tally run --output=runtime/tally-results
+
+      - name: 📤 Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tally-results
+          path: runtime/tally-results
+
+...

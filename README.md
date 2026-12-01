@@ -114,6 +114,11 @@ composer db:down
 `composer test:mysql`, `test:postgres` and `test:sqlserver` run one driver. To reproduce a new issue, generate a case:
 `composer test:new-case -- 123` writes `tests/Regression/Issue123`.
 
+The benchmarks in `benchmarks/` count instructions, cycles and memory with [Tally](https://github.com/phpstan/tally) instead of
+measuring time, and CI fails when a hot path does more work than its expected numbers allow. Tally runs on Linux only:
+`composer bin tally install`, then `composer tally`. Take the expected numbers from the `tally-results` artifact of CI, not
+from your machine: `tally accept <downloaded results>` writes them into the benchmarks.
+
 ## Extensions
 
 | Component | Description | Current Status |

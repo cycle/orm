@@ -1,0 +1,11 @@
+{
+    "require": {
+        "llm/skills": "^1.21",
+        "phpstan/tally": "^1.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "llm/skills": true
+        }
+    }
+}

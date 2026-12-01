@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.19.1](https://github.com/cycle/orm/compare/v2.19.0...v2.19.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **proxy:** handle non-proxy objects in ClasslessProxyFactory::entityToArray() ([#613](https://github.com/cycle/orm/issues/613)) ([38ad4dd](https://github.com/cycle/orm/commit/38ad4dda3a18048b1cf7aed1ecc8c1a3c2f08148))
+* **psalm:** pass static analysis on Psalm 7.24 ([#616](https://github.com/cycle/orm/issues/616)) ([79ffa9f](https://github.com/cycle/orm/commit/79ffa9fdfe950a9edc9d5ad9888eff73d33eddfc))
+
+
+### Performance Improvements
+
+* **entity-factory:** skip typecasting and hydrating an entity already in the heap ([#619](https://github.com/cycle/orm/issues/619)) ([5a36837](https://github.com/cycle/orm/commit/5a36837a37a8ef8d199cccd4d316b646efa30d8d))
+* **heap:** look up a missing entity without throwing an exception ([#615](https://github.com/cycle/orm/issues/615)) ([f35e2d6](https://github.com/cycle/orm/commit/f35e2d613424c7ec879214cfbdeea77355ecd98b))
+* **select:** build the primary key condition of `findByPK()` directly ([#622](https://github.com/cycle/orm/issues/622)) ([1223db6](https://github.com/cycle/orm/commit/1223db6edaaa43c9474336b7901685d29615fbba))
+* **transaction:** resolve the mapper of new entities once per class ([#618](https://github.com/cycle/orm/issues/618)) ([1de3622](https://github.com/cycle/orm/commit/1de362289448dd81be74b2341c8003ac2bdfd3de))
+* **typecast:** reuse the driver timezone for datetime values ([#617](https://github.com/cycle/orm/issues/617)) ([6cc2d43](https://github.com/cycle/orm/commit/6cc2d43d582b106f950ebb46765b97090ddebbf2))
+
+
+### Documentation
+
+* list every Cycle package in the README ([#610](https://github.com/cycle/orm/issues/610)) ([245b29b](https://github.com/cycle/orm/commit/245b29b2dc5d71734cf13edfd20f0a2d2103aedc))
+
 ## [2.19.0](https://github.com/cycle/orm/compare/v2.18.1...v2.19.0) (2026-11-21)
 
 

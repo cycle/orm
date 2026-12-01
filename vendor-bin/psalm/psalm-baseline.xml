@@ -2507,7 +2507,7 @@
   </file>
   <file src="src/Transaction/Pool.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$node?->getRole() ?? $entity]]></code>
+      <code><![CDATA[$node->getRole()]]></code>
     </ArgumentTypeCoercion>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$priorityStorage]]></code>

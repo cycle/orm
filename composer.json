@@ -50,6 +50,7 @@
         "php": ">=8.2",
         "cycle/database": "^2.24",
         "doctrine/instantiator": "^2.0",
+        "internal/destroy": "^1.0",
         "spiral/core": "^3.18"
     },
     "require-dev": {

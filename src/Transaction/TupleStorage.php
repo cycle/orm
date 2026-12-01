@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Transaction;
 
+use Internal\Destroy\Destroyable;
+
 /**
  * @internal
  *
  * @implements \IteratorAggregate<object, Tuple>
  */
-final class TupleStorage implements \IteratorAggregate, \Countable
+final class TupleStorage implements \IteratorAggregate, \Countable, Destroyable
 {
     /** @var array<int, Tuple> */
     private array $storage = [];
@@ -84,5 +86,11 @@ final class TupleStorage implements \IteratorAggregate, \Countable
     public function count(): int
     {
         return \count($this->storage);
+    }
+
+    public function destroy(): void
+    {
+        $this->storage = [];
+        $this->iterators = [];
     }
 }

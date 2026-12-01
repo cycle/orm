@@ -140,15 +140,20 @@ final class TypecastTest
 
     public function testCastDateTimeValue(): void
     {
-        $this->db->shouldReceive('getDriver')->once()->andReturn($driver = m::mock(DriverInterface::class));
+        $db = m::mock(DatabaseInterface::class);
+        $db->shouldReceive('getDriver')->once()->andReturn($driver = m::mock(DriverInterface::class));
         $driver->shouldReceive('getTimezone')->once()->andReturn(new \DateTimeZone('Europe/Berlin'));
+        $typecast = new Typecast('role', $db);
 
-        $this->typecast->setRules(['date' => 'datetime']);
+        $typecast->setRules(['date' => 'datetime', 'updated' => 'datetime']);
 
-        $data = $this->typecast->cast(['date' => '2010-05-10 12:04:10', 'foo' => '2010-05-10']);
+        $data = $typecast->cast(['date' => '2010-05-10 12:04:10', 'updated' => '2010-12-10 08:00:00', 'foo' => '2010-05-10']);
+        $next = $typecast->cast(['date' => '2011-05-10 12:04:10']);
 
         Assert::same($data['date']->format(\DateTimeInterface::ATOM), '2010-05-10T12:04:10+02:00');
+        Assert::same($data['updated']->format(\DateTimeInterface::ATOM), '2010-12-10T08:00:00+01:00');
         Assert::same($data['foo'], '2010-05-10');
+        Assert::same($next['date']->format(\DateTimeInterface::ATOM), '2011-05-10T12:04:10+02:00');
     }
 
     public function testCastValueWithNonExistType(): void
@@ -332,9 +337,9 @@ final class TypecastTest
     #[BeforeTest]
     protected function setUp(): void
     {
-        $this->typecast = new Typecast(
-            'role',
-            $this->db = m::mock(DatabaseInterface::class),
-        );
+        $this->db = m::mock(DatabaseInterface::class);
+        $this->db->allows('getDriver')->andReturn($driver = m::mock(DriverInterface::class));
+        $driver->allows('getTimezone')->andReturn(new \DateTimeZone('UTC'));
+        $this->typecast = new Typecast('role', $this->db);
     }
 }

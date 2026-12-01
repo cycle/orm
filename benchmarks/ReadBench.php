@@ -57,7 +57,7 @@ final class ReadBench
     /**
      * The rows of 100 users that are still in the heap from the previous call.
      */
-    #[Expected(instructions: '3.848M', cycles: '5.389M', memory: '86.30KiB')]
+    #[Expected(instructions: '2.510M', cycles: '3.051M', memory: '86.30KiB')]
     public function benchRefetchList(): void
     {
         $this->orm->getRepository(User::class)->select()->orderBy('id')->limit(100)->fetchAll();

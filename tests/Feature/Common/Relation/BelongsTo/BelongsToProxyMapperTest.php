@@ -98,6 +98,25 @@ class BelongsToProxyMapperTest extends OrmTestCase
         Assert::equals($a->user->email, 'hello@world.com');
     }
 
+    /**
+     * A lazy reference is resolved when read: the heap of that moment counts, not the one at load time.
+     */
+    #[Test]
+    public function testPromiseResolvedAfterHeapCleanIsAttached(): void
+    {
+        $user = (new Select($this->orm, User::class))->wherePK(1)->fetchOne();
+        $profile = (new Select($this->orm, Profile::class))->wherePK(1)->fetchOne();
+        $this->orm->getHeap()->clean();
+
+        $related = $profile->user;
+        Assert::notSame($related, $user);
+
+        $related->email = 'updated@world.com';
+        $this->captureWriteQueries();
+        $this->save($related);
+        $this->assertNumWrites(1);
+    }
+
     #[Test]
     public function testNoWriteOperations(): void
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM;
 
 use Cycle\ORM\Heap\Node;
+use Cycle\ORM\Reference\ReferenceInterface;
 use Cycle\ORM\Relation\ActiveRelationInterface;
 use Cycle\ORM\Relation\DependencyInterface;
 use Cycle\ORM\Relation\RelationInterface;
@@ -128,6 +129,26 @@ final class RelationMap
         }
 
         return $data;
+    }
+
+    /**
+     * Replaces in the node each reference the mapper resolved while hydrating with its entity, as eager loading
+     * leaves it: such a mapper puts the entity into the entity itself, so the node kept the reference alone.
+     * Only the references {@see init()} made are replaced, not the ones given in the data.
+     *
+     * @param array $data The data given to {@see init()}.
+     */
+    public function dropResolvedReferences(Node $node, array $data): void
+    {
+        foreach ($node->getRelations() as $name => $value) {
+            if (\array_key_exists($name, $data) || !$value instanceof ReferenceInterface || !$value->hasValue()) {
+                continue;
+            }
+            $related = $value->getValue();
+            if (\is_object($related) && !\is_iterable($related)) {
+                $node->setRelation($name, $related);
+            }
+        }
     }
 
     /**

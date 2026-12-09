@@ -15,8 +15,16 @@ class PivotedStorage implements \IteratorAggregate, \Countable
     /** @var TEntity[] */
     private array $elements;
 
-    /** @var \SplObjectStorage<TEntity, TPivot> */
-    private \SplObjectStorage $context;
+    /**
+     * Built on first use: until then, a loaded relation keeps its pivots in {@see $pivots}, a list that takes less
+     * than half the memory.
+     *
+     * @var \SplObjectStorage<TEntity, TPivot>|null
+     */
+    private ?\SplObjectStorage $context;
+
+    /** @var list<TPivot>|null The pivot of each element, in the order of the elements. */
+    private ?array $pivots = null;
 
     /**
      * @param TEntity[] $elements
@@ -25,7 +33,21 @@ class PivotedStorage implements \IteratorAggregate, \Countable
     public function __construct(array $elements = [], ?\SplObjectStorage $context = null)
     {
         $this->elements = $elements;
-        $this->context = $context ?? new \SplObjectStorage();
+        $this->context = $context;
+    }
+
+    /**
+     * @internal
+     *
+     * @param list<TEntity> $elements
+     * @param list<TPivot> $pivots The pivot of each element, in the same order.
+     */
+    public static function withPivots(array $elements, array $pivots): self
+    {
+        $storage = new self($elements);
+        $storage->pivots = $pivots;
+
+        return $storage;
     }
 
     /**
@@ -43,6 +65,16 @@ class PivotedStorage implements \IteratorAggregate, \Countable
 
     public function getContext(): \SplObjectStorage
     {
+        if ($this->context !== null) {
+            return $this->context;
+        }
+
+        $this->context = new \SplObjectStorage();
+        foreach ($this->pivots ?? [] as $i => $pivot) {
+            $this->context->offsetSet($this->elements[$i], $pivot);
+        }
+        $this->pivots = null;
+
         return $this->context;
     }
 
@@ -59,7 +91,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function hasContext(object $entity): bool
     {
-        return $this->context->offsetExists($entity);
+        return $this->getContext()->offsetExists($entity);
     }
 
     /**
@@ -71,11 +103,9 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function get(object $entity): object|array|null
     {
-        try {
-            return $this->context->offsetGet($entity);
-        } catch (\UnexpectedValueException) {
-            return null;
-        }
+        $context = $this->getContext();
+
+        return $context->offsetExists($entity) ? $context->offsetGet($entity) : null;
     }
 
     /**
@@ -86,7 +116,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function set(object $entity, object|array $pivot): void
     {
-        $this->context->offsetSet($entity, $pivot);
+        $this->getContext()->offsetSet($entity, $pivot);
     }
 
     public function count(): int

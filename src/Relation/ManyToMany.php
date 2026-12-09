@@ -129,7 +129,7 @@ class ManyToMany extends AbstractRelation
     public function init(EntityFactoryInterface $factory, Node $node, array $data): iterable
     {
         $elements = [];
-        $pivotData = new \SplObjectStorage();
+        $pivots = [];
 
         $iterator = Iterator::createWithServices(
             $this->heap,
@@ -145,10 +145,10 @@ class ManyToMany extends AbstractRelation
                 continue;
             }
 
-            $pivotData[$entity] = $factory->make($this->pivotRole, $pivot, Node::MANAGED);
+            $pivots[] = $factory->make($this->pivotRole, $pivot, Node::MANAGED);
             $elements[] = $entity;
         }
-        $collection = new PivotedStorage($elements, $pivotData);
+        $collection = PivotedStorage::withPivots($elements, $pivots);
         $node->setRelation($this->name, $collection);
 
         return $this->collect($collection);
@@ -309,7 +309,7 @@ class ManyToMany extends AbstractRelation
         $root->destroy();
 
         $elements = [];
-        $pivotData = new \SplObjectStorage();
+        $pivots = [];
         $iterator = Iterator::createWithServices(
             $this->heap,
             $this->ormSchema,
@@ -320,7 +320,7 @@ class ManyToMany extends AbstractRelation
             typecast: true,
         );
         foreach ($iterator as $pivot => $entity) {
-            $pivotData[$entity] = $this->entityFactory->make(
+            $pivots[] = $this->entityFactory->make(
                 $this->schema[Relation::THROUGH_ENTITY],
                 $pivot,
                 Node::MANAGED,
@@ -329,7 +329,7 @@ class ManyToMany extends AbstractRelation
 
             $elements[] = $entity;
         }
-        $result = new PivotedStorage($elements, $pivotData);
+        $result = PivotedStorage::withPivots($elements, $pivots);
         $reference->setValue($result);
         return $result;
     }

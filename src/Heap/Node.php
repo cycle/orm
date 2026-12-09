@@ -221,6 +221,9 @@ final class Node
         unset($this->data, $this->rawData, $this->state, $this->relations);
     }
 
+    /**
+     * Keeps a solid copy only of the values that differ from it: an immutable value is compared by itself.
+     */
     private function updateRawData(): void
     {
         $this->rawData = [];
@@ -228,7 +231,10 @@ final class Node
             if (!\is_object($value)) {
                 continue;
             }
-            $this->rawData[$field] = self::convertToSolid($value);
+            $solid = self::convertToSolid($value);
+            if ($solid !== $value) {
+                $this->rawData[$field] = $solid;
+            }
         }
     }
 }

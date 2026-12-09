@@ -129,6 +129,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
 
         $this->loader->loadData($node, true);
         $result = $node->getResult();
+        $node->release();
 
         // Embedded (same-row) relations: the joined sub-loader can't fetch data on its own,
         // so warm the heap with the embedded entities in a single batch query.

@@ -259,6 +259,30 @@ abstract class AbstractNode
         }
     }
 
+    /**
+     * Unlinks the tree once its result is taken. A child links back to its parent, so a tree left as it is keeps
+     * every row it parsed until the garbage collector runs.
+     *
+     * @internal
+     */
+    public function release(): void
+    {
+        foreach ($this->nodes as $node) {
+            $node->release();
+        }
+        foreach ($this->mergeSubclass as $node) {
+            $node->release();
+        }
+        $this->mergeParent?->release();
+
+        $this->parent = null;
+        $this->nodes = [];
+        $this->mergeParent = null;
+        $this->mergeSubclass = [];
+        $this->indexedData = new MultiKeyCollection();
+        $this->duplicates = [];
+    }
+
     public function __destruct()
     {
         $this->parent = null;

@@ -304,6 +304,9 @@ class ManyToMany extends AbstractRelation
         // load all eager relations, forbid loader to re-fetch data (make it think it was joined)
         $loader->withContext($loader, ['method' => JoinableLoader::INLOAD])->loadData($node);
 
+        $rows = $root->getResult()[0]['output'];
+        $root->release();
+
         $elements = [];
         $pivotData = new \SplObjectStorage();
         $iterator = Iterator::createWithServices(
@@ -311,7 +314,7 @@ class ManyToMany extends AbstractRelation
             $this->ormSchema,
             $this->entityFactory,
             $this->target,
-            $root->getResult()[0]['output'],
+            $rows,
             true,
             typecast: true,
         );

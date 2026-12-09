@@ -949,7 +949,9 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
                     if ($parentCount >= $chunkSize) {
                         // Current row starts a new parent; previous chunk is fully complete.
                         $loader->loadChildren($node, true);
-                        yield from $node->getResult();
+                        $result = $node->getResult();
+                        $node->release();
+                        yield from $result;
                         $node = $loader->createNode();
                         $parentCount = 0;
                     }
@@ -963,7 +965,9 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
 
             if ($parentCount > 0) {
                 $loader->loadChildren($node, true);
-                yield from $node->getResult();
+                $result = $node->getResult();
+                $node->release();
+                yield from $result;
             }
         };
 
@@ -1058,7 +1062,10 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
         $self = $this->addGroupByPK();
         $node = $self->loader->createNode();
         $self->loader->loadData($node, $addRole);
-        return $node->getResult();
+        $result = $node->getResult();
+        $node->release();
+
+        return $result;
     }
 
     /**

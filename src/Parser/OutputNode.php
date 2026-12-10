@@ -28,10 +28,10 @@ abstract class OutputNode extends AbstractNode
         return $this->result;
     }
 
-    public function release(): void
+    public function destroy(): void
     {
         $this->result = [];
-        parent::release();
+        parent::destroy();
     }
 
     /**

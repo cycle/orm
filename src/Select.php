@@ -950,7 +950,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
                         // Current row starts a new parent; previous chunk is fully complete.
                         $loader->loadChildren($node, true);
                         $result = $node->getResult();
-                        $node->release();
+                        $node->destroy();
                         yield from $result;
                         $node = $loader->createNode();
                         $parentCount = 0;
@@ -966,7 +966,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
             if ($parentCount > 0) {
                 $loader->loadChildren($node, true);
                 $result = $node->getResult();
-                $node->release();
+                $node->destroy();
                 yield from $result;
             }
         };
@@ -1063,7 +1063,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
         $node = $self->loader->createNode();
         $self->loader->loadData($node, $addRole);
         $result = $node->getResult();
-        $node->release();
+        $node->destroy();
 
         return $result;
     }

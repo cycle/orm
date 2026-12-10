@@ -305,7 +305,7 @@ class ManyToMany extends AbstractRelation
         $loader->withContext($loader, ['method' => JoinableLoader::INLOAD])->loadData($node);
 
         $rows = $root->getResult()[0]['output'];
-        $root->release();
+        $root->destroy();
 
         $elements = [];
         $pivotData = new \SplObjectStorage();

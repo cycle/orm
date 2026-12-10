@@ -6,6 +6,7 @@ namespace Cycle\ORM\Parser;
 
 use Cycle\ORM\Exception\ParserException;
 use Cycle\ORM\Parser\Traits\DuplicateTrait;
+use Internal\Destroy\Destroyable;
 
 /**
  * Represents data node in a tree with ability to parse line of results, split it into sub
@@ -17,7 +18,7 @@ use Cycle\ORM\Parser\Traits\DuplicateTrait;
  *
  * @internal
  */
-abstract class AbstractNode
+abstract class AbstractNode implements Destroyable
 {
     use DuplicateTrait;
 
@@ -261,19 +262,17 @@ abstract class AbstractNode
 
     /**
      * Unlinks the tree once its result is taken. A child links back to its parent, so a tree left as it is keeps
-     * every row it parsed until the garbage collector runs.
-     *
-     * @internal
+     * every row it parsed until the garbage collector runs. The node is unusable afterwards.
      */
-    public function release(): void
+    public function destroy(): void
     {
         foreach ($this->nodes as $node) {
-            $node->release();
+            $node->destroy();
         }
         foreach ($this->mergeSubclass as $node) {
-            $node->release();
+            $node->destroy();
         }
-        $this->mergeParent?->release();
+        $this->mergeParent?->destroy();
 
         $this->parent = null;
         $this->nodes = [];

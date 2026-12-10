@@ -40,6 +40,8 @@ abstract class AbstractNode
     /**
      * Node location in a tree. Set when node is registered.
      *
+     * @var non-empty-string|null
+     *
      * @internal
      */
     protected ?string $container = null;
@@ -47,7 +49,7 @@ abstract class AbstractNode
     /** @internal */
     protected ?self $parent = null;
 
-    /** @var array<string, AbstractNode> */
+    /** @var array<non-empty-string, AbstractNode> */
     protected array $nodes = [];
 
     protected ?ParentMergeNode $mergeParent = null;
@@ -65,7 +67,7 @@ abstract class AbstractNode
     protected MultiKeyCollection $indexedData;
 
     /**
-     * @param string[] $columns List of columns node must fetch from the row.
+     * @param non-empty-string[] $columns List of columns node must fetch from the row.
      *                           When columns are empty original line will be returned as result.
      * @param string[]|null $outerKeys Defines column name in parent Node to be aggregated.
      */
@@ -176,6 +178,8 @@ abstract class AbstractNode
      * Register new node into NodeTree. Nodes used to convert flat results into tree representation
      * using reference aggregations. Node would not be used to parse incoming row results.
      *
+     * @param non-empty-string|null $container
+     *
      * @throws ParserException
      */
     public function linkNode(?string $container, self $node): void
@@ -209,6 +213,8 @@ abstract class AbstractNode
     /**
      * Register new node into NodeTree. Nodes used to convert flat results into tree representation
      * using reference aggregations. Node will used to parse row results.
+     *
+     * @param non-empty-string|null $container
      *
      * @throws ParserException
      */
@@ -278,6 +284,9 @@ abstract class AbstractNode
      *
      * Attention, data WILL be referenced to new memory location!
      *
+     * @param non-empty-string $container
+     * @param array<non-empty-string, mixed> $data
+     *
      * @throws ParserException
      */
     protected function mount(string $container, string $index, array $criteria, array &$data): void
@@ -322,6 +331,9 @@ abstract class AbstractNode
      *
      * Add added records will be added as array items.
      *
+     * @param non-empty-string $container
+     * @param array<non-empty-string, mixed> $data
+     *
      * @throws ParserException
      */
     protected function mountArray(string $container, string $index, mixed $criteria, array &$data): void
@@ -340,6 +352,8 @@ abstract class AbstractNode
     }
 
     /**
+     * @param array<non-empty-string, mixed> $data
+     *
      * @throws ParserException
      */
     protected function mergeData(string $index, array $criteria, array $data, bool $overwrite): void
@@ -363,11 +377,15 @@ abstract class AbstractNode
 
     /**
      * Register data result.
+     *
+     * @param array<non-empty-string, mixed> $data
      */
     abstract protected function push(array &$data);
 
     /**
      * Fetch record columns from query row, must use data offset to slice required part of query.
+     *
+     * @return array<non-empty-string, mixed>
      */
     protected function fetchData(int $dataOffset, array $line): array
     {

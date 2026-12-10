@@ -13,10 +13,13 @@ use loophp\collection\Collection;
 use loophp\collection\CollectionDecorator;
 use loophp\collection\Contract\Collection as CollectionInterface;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Expect;
 use Testo\Test;
 
+#[Covers(LoophpCollectionFactory::class)]
+#[Covers(LoophpPivotedCollection::class)]
 final class LoophpCollectionFactoryTest extends BaseTest
 {
     #[Test]
@@ -77,7 +80,7 @@ final class LoophpCollectionFactoryTest extends BaseTest
 
         $collection = $this->getFactory()->withCollectionClass($customClass::class)->collect($data);
 
-        Assert::instanceOf($collection, $collection::class);
+        Assert::instanceOf($collection, $customClass::class);
         Assert::same($collection->all(false), ['foo' => 'bar', 'baz' => 'bar']);
     }
 
@@ -167,6 +170,31 @@ final class LoophpCollectionFactoryTest extends BaseTest
         Assert::false($collection->hasPivot($unlinked));
         Assert::count($collection->getPivotContext(), 1);
         Assert::same($collection->getPivotContext()[$linked], ['role' => 'admin']);
+    }
+
+    #[Test]
+    public function pivotsOfLoadedStorageReachCollection(): void
+    {
+        [$a, $b] = [new \stdClass(), new \stdClass()];
+
+        $collection = $this->getFactory()->collect(PivotedStorage::withPivots([$a, $b], [['id' => 1], ['id' => 2]]));
+
+        Assert::instanceOf($collection, LoophpPivotedCollection::class);
+        Assert::same($collection->all(false), [$a, $b]);
+        Assert::same($collection->getPivot($a), ['id' => 1]);
+        Assert::same($collection->getPivot($b), ['id' => 2]);
+    }
+
+    #[Test]
+    public function pivotedCollectionIsBuiltFromIterable(): void
+    {
+        $entity = new \stdClass();
+
+        $collection = LoophpPivotedCollection::fromIterable(new \ArrayIterator([$entity]));
+
+        Assert::same($collection->all(false), [$entity]);
+        Assert::count($collection, 1);
+        Assert::count($collection->getPivotContext(), 0);
     }
 
     #[Test]

@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Cycle\ORM\Tests\Unit\Collection;
 
 use Cycle\ORM\Collection\CollectionFactoryInterface;
-use Testo\Lifecycle\BeforeTest;
 
 abstract class BaseTest
 {
-    private CollectionFactoryInterface $factory;
-
-    public function collectionDataProvider()
+    public function collectionDataProvider(): array
     {
         return [
             'array' => [
@@ -32,15 +29,9 @@ abstract class BaseTest
         ];
     }
 
-    #[BeforeTest]
-    protected function setUp(): void
-    {
-        $this->factory = $this->getFactory();
-    }
-
     abstract protected function getFactory(): CollectionFactoryInterface;
 
-    private function generatorArray()
+    private function generatorArray(): \Generator
     {
         yield 'foo' => 'bar';
         yield 'baz' => 'bar';

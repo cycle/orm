@@ -11,9 +11,11 @@ use Cycle\ORM\Collection\Pivoted\PivotedStorage;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Test;
 
+#[Covers(DoctrineCollectionFactory::class)]
 final class DoctrineCollectionFactoryTest extends BaseTest
 {
     #[Test]
@@ -66,6 +68,32 @@ final class DoctrineCollectionFactoryTest extends BaseTest
 
         Assert::instanceOf($collection, CustomPivotedCollection::class);
         Assert::same($collection->toArray(), $array);
+    }
+
+    #[Test]
+    public function pivotsOfLoadedStorageReachCollection(): void
+    {
+        [$a, $b] = [new \stdClass(), new \stdClass()];
+
+        $collection = $this->getFactory()->collect(PivotedStorage::withPivots([$a, $b], [['id' => 1], ['id' => 2]]));
+
+        Assert::instanceOf($collection, PivotedCollection::class);
+        Assert::same($collection->toArray(), [$a, $b]);
+        Assert::same($collection->getPivot($a), ['id' => 1]);
+        Assert::same($collection->getPivot($b), ['id' => 2]);
+    }
+
+    #[Test]
+    public function customCollectionSharesPivotContextWithStorage(): void
+    {
+        $entity = new \stdClass();
+        $storage = PivotedStorage::withPivots([$entity], [['id' => 1]]);
+
+        $collection = $this->getFactory()->withCollectionClass(CustomPivotedCollection::class)->collect($storage);
+        $collection->setPivot($entity, ['id' => 2]);
+
+        Assert::instanceOf($collection, CustomPivotedCollection::class);
+        Assert::same($storage->get($entity), ['id' => 2]);
     }
 
     #[Test]

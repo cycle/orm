@@ -8,9 +8,11 @@ use Cycle\ORM\Collection\CollectionFactoryInterface;
 use Cycle\ORM\Collection\IlluminateCollectionFactory;
 use Illuminate\Support\Collection;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Test;
 
+#[Covers(IlluminateCollectionFactory::class)]
 final class IlluminateCollectionFactoryTest extends BaseTest
 {
     #[Test]

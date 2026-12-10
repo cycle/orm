@@ -1054,7 +1054,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
 
     /**
      * @param bool $addRole If true, the role name with the key `@role` will be added to the result set.
-     * @return array<array-key, array<non-empty-string, mixed>>
+     * @return list<array<non-empty-string, mixed>>
      */
     protected function loadData(bool $addRole = true): array
     {

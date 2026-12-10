@@ -18,6 +18,8 @@ use Cycle\ORM\Select\Traits\WhereTrait;
 use Cycle\ORM\Service\SourceProviderInterface;
 
 /**
+ * @extends JoinableLoader<ArrayNode>
+ *
  * @internal
  */
 class HasManyLoader extends JoinableLoader

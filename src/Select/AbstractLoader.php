@@ -39,6 +39,8 @@ use JetBrains\PhpStorm\Deprecated;
  * @see Select::load()
  * @see Select::with()
  *
+ * @template-covariant TNode of AbstractNode
+ *
  * @internal
  */
 abstract class AbstractLoader implements LoaderInterface
@@ -243,6 +245,9 @@ abstract class AbstractLoader implements LoaderInterface
         return $loaders[$alias] = $loader;
     }
 
+    /**
+     * @return TNode
+     */
     public function createNode(): AbstractNode
     {
         $node = $this->initNode();
@@ -381,6 +386,8 @@ abstract class AbstractLoader implements LoaderInterface
 
     /**
      * Create input node for the loader.
+     *
+     * @return TNode
      */
     abstract protected function initNode(): AbstractNode;
 

@@ -20,7 +20,7 @@ use Cycle\ORM\Service\SourceProviderInterface;
  *
  * Root load does not load constrain from ORM by default.
  *
- * @method RootNode createNode()
+ * @extends AbstractLoader<RootNode>
  *
  * @internal
  */

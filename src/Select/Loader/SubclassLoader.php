@@ -18,6 +18,8 @@ use Cycle\ORM\Service\SourceProviderInterface;
 /**
  * Load children data.
  *
+ * @extends JoinableLoader<SubclassMergeNode>
+ *
  * @internal
  */
 class SubclassLoader extends JoinableLoader

@@ -18,6 +18,9 @@ use Cycle\ORM\Service\SourceProviderInterface;
 /**
  * Provides ability to load relation data in a form of JOIN or external query.
  *
+ * @template-covariant TNode of AbstractNode
+ * @extends AbstractLoader<TNode>
+ *
  * @internal
  */
 abstract class JoinableLoader extends AbstractLoader implements JoinableInterface

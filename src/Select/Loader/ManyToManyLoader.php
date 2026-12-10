@@ -20,6 +20,10 @@ use Cycle\ORM\Select\Traits\WhereTrait;
 use Cycle\ORM\Service\SourceProviderInterface;
 
 /**
+ * The own node is not the one {@see createNode()} returns: that is the pivot node, with the own node joined into it.
+ *
+ * @extends JoinableLoader<AbstractNode>
+ *
  * @internal
  */
 class ManyToManyLoader extends JoinableLoader

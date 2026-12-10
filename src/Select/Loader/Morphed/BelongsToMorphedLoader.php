@@ -21,6 +21,8 @@ use Cycle\ORM\Service\SourceProviderInterface;
 
 /**
  * Creates an additional query constrain based on parent entity alias.
+ *
+ * @extends AbstractLoader<ProxyNode>
  */
 final class BelongsToMorphedLoader extends AbstractLoader
 {

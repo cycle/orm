@@ -13,6 +13,8 @@ use Cycle\ORM\Select\Traits\ScopeTrait;
 use Cycle\ORM\Service\SourceProviderInterface;
 
 /**
+ * @extends AbstractLoader<StaticNode>
+ *
  * @internal
  */
 final class UpdateLoader extends AbstractLoader

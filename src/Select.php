@@ -11,6 +11,7 @@ use Cycle\Database\Query\SelectQuery;
 use Cycle\Database\StatementInterface;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Select\JoinableLoader;
+use Cycle\ORM\Select\LoaderInterface;
 use Cycle\ORM\Select\Options\LoadOptions;
 use Cycle\ORM\Select\QueryBuilder;
 use Cycle\ORM\Select\RootLoader;
@@ -853,7 +854,19 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      */
     public function fetchAll(): iterable
     {
-        return \iterator_to_array($this->getIterator(), false);
+        $result = $this->loadData();
+        $role = $this->loader->getTarget();
+        // Each row is replaced by its entity in place: no second list, and no row outlives its entity.
+        foreach ($result as &$row) {
+            $row = $this->entityFactory->make(
+                $row[LoaderInterface::ROLE_KEY] ?? $role,
+                $row,
+                Node::MANAGED,
+                typecast: true,
+            );
+        }
+
+        return $result;
     }
 
     /**

@@ -30,7 +30,7 @@ final class RelationBench
     /**
      * 100 posts with their 10 authors in one JOIN query.
      */
-    #[Expected(instructions: '11.07M', cycles: '15.53M', memory: '109.2KiB')]
+    #[Expected(instructions: '11.08M', cycles: '15.44M', memory: '61.13KiB')]
     public function benchBelongsToEager(): void
     {
         $this->orm->getHeap()->clean();
@@ -44,7 +44,7 @@ final class RelationBench
     /**
      * 100 posts, then their 10 authors through lazy references.
      */
-    #[Expected(instructions: '8.226M', cycles: '11.83M', memory: '26.05KiB')]
+    #[Expected(instructions: '8.205M', cycles: '11.76M', memory: '29.72KiB')]
     public function benchBelongsToLazy(): void
     {
         $this->orm->getHeap()->clean();
@@ -57,7 +57,7 @@ final class RelationBench
     /**
      * 20 users with their 200 posts, loaded by a second query.
      */
-    #[Expected(instructions: '14.80M', cycles: '20.54M', memory: '211.7KiB')]
+    #[Expected(instructions: '14.80M', cycles: '20.26M', memory: '119.1KiB')]
     public function benchHasManyEager(): void
     {
         $this->orm->getHeap()->clean();
@@ -70,7 +70,7 @@ final class RelationBench
     /**
      * 20 users with their 200 posts in one JOIN query.
      */
-    #[Expected(instructions: '17.23M', cycles: '23.43M', memory: '211.0KiB')]
+    #[Expected(instructions: '17.22M', cycles: '23.08M', memory: '118.4KiB')]
     public function benchHasManyEagerJoin(): void
     {
         $this->orm->getHeap()->clean();

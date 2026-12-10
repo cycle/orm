@@ -6,12 +6,14 @@ namespace Cycle\ORM\Tests\Unit\Heap;
 
 use Cycle\Database\Injection\ValueInterface;
 use Cycle\ORM\Heap\Node;
-use DateTime;
+use Cycle\ORM\Tests\Fixtures\Enum\TypeStringEnum;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Test;
 
 #[Test]
+#[Covers(Node::class, 'compare')]
 final class NodeComparisonTest
 {
     public function equalValuesProvider(): iterable
@@ -146,6 +148,10 @@ final class NodeComparisonTest
             new \DateTimeImmutable(),
             $this->createNotStringableObject(null, 'foo'),
         ];
+        yield 'Datetime and its string form' => [new \DateTimeImmutable('2026-01-01 12:00:00'), '2026-01-01 12:00:00'];
+        yield 'mutable Datetime and int' => [new \DateTime('@0'), 0];
+        yield 'Not Stringable and string' => [$this->createNotStringableObject(null, 'foo'), 'foo'];
+        yield 'Enum and its backing value' => [TypeStringEnum::User, 'user'];
     }
 
     #[DataProvider('notEqualValuesProvider')]

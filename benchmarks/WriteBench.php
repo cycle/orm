@@ -82,7 +82,7 @@ final class WriteBench
     /**
      * 100 users loaded, one field of each changed: 100 UPDATE statements.
      */
-    #[Expected(instructions: '27.65M', cycles: '39.62M', memory: '260.2KiB')]
+    #[Expected(instructions: '27.64M', cycles: '39.49M', memory: '228.9KiB')]
     public function benchUpdate(): void
     {
         $this->orm->getHeap()->clean();
@@ -99,7 +99,7 @@ final class WriteBench
     /**
      * 100 posts loaded and deleted one by one.
      */
-    #[Expected(instructions: '20.27M', cycles: '29.23M', memory: '448.5KiB')]
+    #[Expected(instructions: '20.22M', cycles: '29.15M', memory: '411.7KiB')]
     public function benchDelete(): void
     {
         $this->orm->getHeap()->clean();

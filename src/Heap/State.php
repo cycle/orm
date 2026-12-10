@@ -111,9 +111,7 @@ final class State
         if ($fields === null) {
             foreach ($this->data as $field => $value) {
                 $this->transactionData[$field] = $value;
-                if (isset($this->transactionRaw[$field])) {
-                    $this->transactionRaw[$field] = Node::convertToSolid($this->data[$field]);
-                }
+                $this->updateTransactionRaw($field, $value);
             }
             $this->state = Node::MANAGED;
             return;
@@ -121,10 +119,8 @@ final class State
         $changes = false;
         foreach ($this->data as $field => $value) {
             if (\in_array($field, $fields, true)) {
-                $this->transactionData[$field] = $this->data[$field];
-                if (\array_key_exists($field, $this->transactionRaw)) {
-                    $this->transactionRaw[$field] = Node::convertToSolid($this->data[$field]);
-                }
+                $this->transactionData[$field] = $value;
+                $this->updateTransactionRaw($field, $value);
                 continue;
             }
             $changes = $changes || Node::compare($value, $this->transactionRaw[$field] ?? $this->transactionData[$field] ?? null) !== 0;
@@ -202,5 +198,18 @@ final class State
     public function __destruct()
     {
         unset($this->relations, $this->storage, $this->data, $this->transactionData);
+    }
+
+    /**
+     * Keeps a solid copy of an object value that differs from it, as {@see Node} does.
+     */
+    private function updateTransactionRaw(string $field, mixed $value): void
+    {
+        $solid = \is_object($value) ? Node::convertToSolid($value) : $value;
+        if ($solid !== $value) {
+            $this->transactionRaw[$field] = $solid;
+        } else {
+            unset($this->transactionRaw[$field]);
+        }
     }
 }

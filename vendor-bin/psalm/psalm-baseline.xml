@@ -1275,7 +1275,6 @@
       <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivotRole]]></code>
       <code><![CDATA[$related]]></code>
-      <code><![CDATA[$root->getResult()[0]['output']]]></code>
       <code><![CDATA[$row]]></code>
       <code><![CDATA[$targetRole]]></code>
       <code><![CDATA[$this->schema[Relation::COLLECTION_TYPE] ?? null]]></code>

@@ -28,6 +28,12 @@ abstract class OutputNode extends AbstractNode
         return $this->result;
     }
 
+    public function destroy(): void
+    {
+        $this->result = [];
+        parent::destroy();
+    }
+
     /**
      * Destructing.
      */

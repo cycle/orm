@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.19.2](https://github.com/cycle/orm/compare/v2.19.1...v2.19.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **collection:** keep the pivots of a storage in its own context when a subclass overrides `getContext()` ([d0f05c1](https://github.com/cycle/orm/commit/d0f05c18ab7826fd1ded8f9af27effd1af2825fe))
+
+
+### Performance Improvements
+
+* **heap:** keep the solid copy of a value only when it differs ([#623](https://github.com/cycle/orm/issues/623)) ([9411f88](https://github.com/cycle/orm/commit/9411f88a47b6c1a33a7ea87ad146e99604a28c09))
+* **many-to-many:** build the pivot context of a loaded relation on first use ([#625](https://github.com/cycle/orm/issues/625)) ([d0f05c1](https://github.com/cycle/orm/commit/d0f05c18ab7826fd1ded8f9af27effd1af2825fe))
+* **many-to-many:** find the unlinked elements through a set of object ids ([d0f05c1](https://github.com/cycle/orm/commit/d0f05c18ab7826fd1ded8f9af27effd1af2825fe))
+* **many-to-many:** walk the elements of a pivoted storage without an iterator ([#631](https://github.com/cycle/orm/issues/631)) ([4bf60a3](https://github.com/cycle/orm/commit/4bf60a3e55c205ffb26dfa0418fceea119516559))
+* **parser:** unlink the node tree once its result is taken ([#627](https://github.com/cycle/orm/issues/627)) ([92d22a7](https://github.com/cycle/orm/commit/92d22a7eda7003f5775ac0cf49e3b70b65fd68e9))
+* **select:** cast the rows of `fetchData()` in place ([36106a9](https://github.com/cycle/orm/commit/36106a9323605476c44e26878a94d6154b641794))
+* **select:** drop each row of `fetchAll()` once its entity is made ([#624](https://github.com/cycle/orm/issues/624)) ([0134861](https://github.com/cycle/orm/commit/013486195305035de2788f07662f5b7ccb5df745))
+* **select:** drop each row of `fetchData()` once it is cast ([f38accf](https://github.com/cycle/orm/commit/f38accf111eff02036269dab8a51cfb69d8b8871))
+
+
+### Code Refactoring
+
+* **heap:** type the result of `Node::convertToSolid()` by its input ([9411f88](https://github.com/cycle/orm/commit/9411f88a47b6c1a33a7ea87ad146e99604a28c09))
+* **parser:** key the parsed rows by `non-empty-string` ([5ce30d7](https://github.com/cycle/orm/commit/5ce30d7ee04be0e8da6562be1c3cc3d20d956c56))
+* **select:** type loader nodes with a template parameter ([1a6eacc](https://github.com/cycle/orm/commit/1a6eacc08981c6ccdd4bedb8648cebf25c2a276b))
+
 ## [2.19.1](https://github.com/cycle/orm/compare/v2.19.0...v2.19.1) (2026-12-01)
 
 

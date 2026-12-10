@@ -19,7 +19,8 @@ use Cycle\ORM\Schema;
  * An ORM over an in-memory SQLite database with 1000 users of 10 posts each.
  *
  * Post `n` belongs to user `ceil(n / 10)`, so the first 100 posts reference 10 users.
- * Each of the first 100 posts has 5 of the first 50 tags; post 101 has all 200 tags.
+ * Each of the 100 articles has 5 of the first 50 tags; article 101 has all 200 tags. Tags hang on articles, not
+ * on posts, so the scenarios of posts load the same relations as before the tags.
  */
 final class Environment
 {
@@ -27,8 +28,8 @@ final class Environment
     public const POSTS_PER_USER = 10;
     public const DATE = '2026-01-01 12:00:00';
     public const TAGS = 200;
-    public const TAGS_PER_POST = 5;
-    public const POST_WITH_ALL_TAGS = 101;
+    public const TAGS_PER_ARTICLE = 5;
+    public const ARTICLE_WITH_ALL_TAGS = 101;
 
     public static function orm(): ORM
     {
@@ -83,16 +84,28 @@ final class Environment
                             Relation::OUTER_KEY => 'id',
                         ],
                     ],
+                ],
+            ],
+            Article::class => [
+                Schema::ROLE => 'article',
+                Schema::MAPPER => Mapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'articles',
+                Schema::PRIMARY_KEY => 'id',
+                Schema::COLUMNS => ['id', 'title'],
+                Schema::TYPECAST => ['id' => 'int'],
+                Schema::SCHEMA => [],
+                Schema::RELATIONS => [
                     'tags' => [
                         Relation::TYPE => Relation::MANY_TO_MANY,
                         Relation::TARGET => Tag::class,
                         Relation::LOAD => Relation::LOAD_PROMISE,
                         Relation::SCHEMA => [
                             Relation::CASCADE => true,
-                            Relation::THROUGH_ENTITY => PostTag::class,
+                            Relation::THROUGH_ENTITY => ArticleTag::class,
                             Relation::INNER_KEY => 'id',
                             Relation::OUTER_KEY => 'id',
-                            Relation::THROUGH_INNER_KEY => 'postId',
+                            Relation::THROUGH_INNER_KEY => 'articleId',
                             Relation::THROUGH_OUTER_KEY => 'tagId',
                         ],
                     ],
@@ -109,14 +122,14 @@ final class Environment
                 Schema::SCHEMA => [],
                 Schema::RELATIONS => [],
             ],
-            PostTag::class => [
-                Schema::ROLE => 'post_tag',
+            ArticleTag::class => [
+                Schema::ROLE => 'article_tag',
                 Schema::MAPPER => Mapper::class,
                 Schema::DATABASE => 'default',
-                Schema::TABLE => 'post_tags',
+                Schema::TABLE => 'article_tags',
                 Schema::PRIMARY_KEY => 'id',
-                Schema::COLUMNS => ['id', 'postId' => 'post_id', 'tagId' => 'tag_id'],
-                Schema::TYPECAST => ['id' => 'int', 'postId' => 'int', 'tagId' => 'int'],
+                Schema::COLUMNS => ['id', 'articleId' => 'article_id', 'tagId' => 'tag_id'],
+                Schema::TYPECAST => ['id' => 'int', 'articleId' => 'int', 'tagId' => 'int'],
                 Schema::SCHEMA => [],
                 Schema::RELATIONS => [],
             ],
@@ -182,27 +195,32 @@ final class Environment
             $db->execute('INSERT INTO posts (user_id, title, body, created_at) VALUES ' . \implode(', ', $posts));
         }
 
+        $db->execute('CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL)');
         $db->execute('CREATE TABLE tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)');
-        $db->execute('CREATE TABLE post_tags (
+        $db->execute('CREATE TABLE article_tags (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            post_id INTEGER NOT NULL REFERENCES posts (id),
+            article_id INTEGER NOT NULL REFERENCES articles (id),
             tag_id INTEGER NOT NULL REFERENCES tags (id)
         )');
-        $db->execute('CREATE INDEX post_tags_post_id ON post_tags (post_id)');
+        $db->execute('CREATE INDEX article_tags_article_id ON article_tags (article_id)');
+        $db->execute('INSERT INTO articles (id, title) VALUES ' . \implode(', ', \array_map(
+            static fn(int $id): string => \sprintf("(%d, 'Article %d')", $id, $id),
+            \range(1, self::ARTICLE_WITH_ALL_TAGS),
+        )));
         $db->execute('INSERT INTO tags (id, name) VALUES ' . \implode(', ', \array_map(
             static fn(int $id): string => \sprintf("(%d, 'Tag %d')", $id, $id),
             \range(1, self::TAGS),
         )));
 
         $links = [];
-        for ($post = 1; $post <= 100; ++$post) {
-            for ($i = 0; $i < self::TAGS_PER_POST; ++$i) {
-                $links[] = \sprintf('(%d, %d)', $post, ($post * 7 + $i * 11) % 50 + 1);
+        for ($article = 1; $article < self::ARTICLE_WITH_ALL_TAGS; ++$article) {
+            for ($i = 0; $i < self::TAGS_PER_ARTICLE; ++$i) {
+                $links[] = \sprintf('(%d, %d)', $article, ($article * 7 + $i * 11) % 50 + 1);
             }
         }
         for ($tag = 1; $tag <= self::TAGS; ++$tag) {
-            $links[] = \sprintf('(%d, %d)', self::POST_WITH_ALL_TAGS, $tag);
+            $links[] = \sprintf('(%d, %d)', self::ARTICLE_WITH_ALL_TAGS, $tag);
         }
-        $db->execute('INSERT INTO post_tags (post_id, tag_id) VALUES ' . \implode(', ', $links));
+        $db->execute('INSERT INTO article_tags (article_id, tag_id) VALUES ' . \implode(', ', $links));
     }
 }

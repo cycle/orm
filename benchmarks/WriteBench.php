@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM\Benchmarks;
 
 use Cycle\Database\DatabaseInterface;
+use Cycle\ORM\Benchmarks\Support\Article;
 use Cycle\ORM\Benchmarks\Support\Environment;
 use Cycle\ORM\Benchmarks\Support\Post;
 use Cycle\ORM\Benchmarks\Support\User;
@@ -113,35 +114,39 @@ final class WriteBench
     }
 
     /**
-     * 20 posts loaded with their 5 tags each, one tag of each unlinked: 20 DELETE statements.
+     * 20 articles loaded with their 5 tags each, one tag of each unlinked: 20 DELETE statements.
      */
     public function benchManyToManyUnlink(): void
     {
         $this->orm->getHeap()->clean();
         $this->db->begin();
         $em = new EntityManager($this->orm);
-        $posts = $this->orm->getRepository(Post::class)->select()->load('tags')->orderBy('id')->limit(20)->fetchAll();
-        foreach ($posts as $post) {
-            \array_shift($post->tags);
-            $em->persist($post);
+        $articles = $this->orm->getRepository(Article::class)->select()
+            ->load('tags')
+            ->orderBy('id')
+            ->limit(20)
+            ->fetchAll();
+        foreach ($articles as $article) {
+            \array_shift($article->tags);
+            $em->persist($article);
         }
         $em->run();
         $this->db->rollback();
     }
 
     /**
-     * A post loaded with its 200 tags, one of them unlinked.
+     * An article loaded with its 200 tags, one of them unlinked.
      */
     public function benchManyToManyUnlinkLarge(): void
     {
         $this->orm->getHeap()->clean();
         $this->db->begin();
-        $post = $this->orm->getRepository(Post::class)->select()
+        $article = $this->orm->getRepository(Article::class)->select()
             ->load('tags')
-            ->wherePK(Environment::POST_WITH_ALL_TAGS)
+            ->wherePK(Environment::ARTICLE_WITH_ALL_TAGS)
             ->fetchOne();
-        \array_shift($post->tags);
-        (new EntityManager($this->orm))->persist($post)->run();
+        \array_shift($article->tags);
+        (new EntityManager($this->orm))->persist($article)->run();
         $this->db->rollback();
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Benchmarks;
 
+use Cycle\ORM\Benchmarks\Support\Article;
 use Cycle\ORM\Benchmarks\Support\Environment;
 use Cycle\ORM\Benchmarks\Support\Post;
 use Cycle\ORM\Benchmarks\Support\User;
@@ -90,12 +91,12 @@ final class RelationBench
     }
 
     /**
-     * 100 posts with their 500 links to 50 tags, loaded by a second query.
+     * 100 articles with their 500 links to 50 tags, loaded by a second query.
      */
     public function benchManyToManyEager(): void
     {
         $this->orm->getHeap()->clean();
-        $this->loadPostsWithTags();
+        $this->loadArticlesWithTags();
     }
 
     /**
@@ -109,12 +110,12 @@ final class RelationBench
             $this->orm = $this->orm->with(heap: new Heap());
             $this->orm->prepareServices();
         });
-        $this->loadPostsWithTags();
+        $this->loadArticlesWithTags();
     }
 
-    private function loadPostsWithTags(): void
+    private function loadArticlesWithTags(): void
     {
-        $this->orm->getRepository(Post::class)->select()
+        $this->orm->getRepository(Article::class)->select()
             ->load('tags')
             ->orderBy('id')
             ->limit(100)

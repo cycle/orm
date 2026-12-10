@@ -994,13 +994,10 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
         }
 
         $mapper = $this->mapperProvider->getMapper($this->loader->getTarget());
-        $data = $this->loadData(false);
-        $result = [];
-        // A row is dropped as soon as it is cast: the rows and their cast copies never take memory together.
-        for ($i = 0, $count = \count($data); $i < $count; ++$i) {
-            $row = $data[$i];
-            $data[$i] = null;
-            $result[] = $mapper->cast($row);
+        $result = $this->loadData(false);
+        // Each row is replaced by its cast copy in place: no second list, and no row outlives its cast.
+        foreach ($result as &$row) {
+            $row = $mapper->cast($row);
         }
 
         return $result;

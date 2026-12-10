@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Collection;
 
-use Cycle\ORM\Collection\Pivoted\PivotedStorage;
 use Cycle\ORM\Exception\CollectionFactoryException;
 use Illuminate\Support\Collection;
 
@@ -44,10 +43,6 @@ final class IlluminateCollectionFactory implements CollectionFactoryInterface
 
     public function collect(iterable $data): Collection
     {
-        if ($data instanceof PivotedStorage) {
-            $data = $data->getElements();
-        }
-
         return new $this->class($data);
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Collection;
 
-use Cycle\ORM\Collection\Pivoted\PivotedStorage;
 use Cycle\ORM\Exception\CollectionFactoryException;
 
 /**
@@ -49,21 +48,8 @@ final class ArrayCollectionFactory implements CollectionFactoryInterface
         return $this;
     }
 
-    /**
-     * @template TKey
-     * @template TValue of array|object
-     *
-     * @param iterable<TKey, TValue> $data
-     *
-     * @return array<TKey, TValue>
-     */
     public function collect(iterable $data): array
     {
-        if ($data instanceof PivotedStorage) {
-            /** @var array<TKey, TValue> */
-            return $data->getElements();
-        }
-
         return match (true) {
             \is_array($data) => $data,
             $data instanceof \Traversable => \iterator_to_array($data),

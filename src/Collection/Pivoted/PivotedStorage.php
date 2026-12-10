@@ -68,22 +68,12 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function getIterator(): \Traversable
     {
-        return new \ArrayIterator($this->elements);
+        return new \ArrayIterator($this->getElements());
     }
 
     public function getContext(): \SplObjectStorage
     {
-        if ($this->context !== null) {
-            return $this->context;
-        }
-
-        $this->context = new \SplObjectStorage();
-        foreach ($this->pivots ?? [] as $i => $pivot) {
-            $this->context->offsetSet($this->elements[$i], $pivot);
-        }
-        $this->pivots = null;
-
-        return $this->context;
+        return $this->context();
     }
 
     /**
@@ -99,7 +89,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function hasContext(object $entity): bool
     {
-        return $this->getContext()->offsetExists($entity);
+        return $this->context()->offsetExists($entity);
     }
 
     /**
@@ -111,8 +101,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function get(object $entity): object|array|null
     {
-        /** @var \SplObjectStorage<TEntity, TPivot> $context */
-        $context = $this->getContext();
+        $context = $this->context();
 
         return $context->offsetExists($entity) ? $context->offsetGet($entity) : null;
     }
@@ -125,11 +114,31 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function set(object $entity, object|array $pivot): void
     {
-        $this->getContext()->offsetSet($entity, $pivot);
+        $this->context()->offsetSet($entity, $pivot);
     }
 
     public function count(): int
     {
         return \count($this->elements);
+    }
+
+    /**
+     * Not {@see getContext()}: a subclass may override it, and the pivots set here must reach the real context.
+     *
+     * @return \SplObjectStorage<TEntity, TPivot>
+     */
+    private function context(): \SplObjectStorage
+    {
+        if ($this->context !== null) {
+            return $this->context;
+        }
+
+        $this->context = new \SplObjectStorage();
+        foreach ($this->pivots ?? [] as $i => $pivot) {
+            $this->context->offsetSet($this->elements[$i], $pivot);
+        }
+        $this->pivots = null;
+
+        return $this->context;
     }
 }

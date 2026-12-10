@@ -110,6 +110,40 @@ final class PivotedStorageTest
         Assert::same($storage->get($entity), ['id' => 1]);
     }
 
+    public function iterationFollowsOverriddenElements(): void
+    {
+        [$kept, $hidden] = [new \stdClass(), new \stdClass()];
+        $storage = new class([$kept, $hidden], $kept) extends PivotedStorage {
+            public function __construct(array $elements, private object $kept)
+            {
+                parent::__construct($elements);
+            }
+
+            public function getElements(): array
+            {
+                return [$this->kept];
+            }
+        };
+
+        Assert::same(\iterator_to_array($storage), [$kept]);
+    }
+
+    public function pivotIsSetInRealContextWhenGetContextIsOverridden(): void
+    {
+        $entity = new \stdClass();
+        $storage = new class([$entity]) extends PivotedStorage {
+            public function getContext(): \SplObjectStorage
+            {
+                return new \SplObjectStorage();
+            }
+        };
+
+        $storage->set($entity, ['id' => 1]);
+
+        Assert::same($storage->get($entity), ['id' => 1]);
+        Assert::true($storage->hasContext($entity));
+    }
+
     public function lastPivotWinsForRepeatedEntity(): void
     {
         $entity = new \stdClass();

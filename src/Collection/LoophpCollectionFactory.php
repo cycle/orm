@@ -68,19 +68,14 @@ final class LoophpCollectionFactory implements CollectionFactoryInterface
 
     public function collect(iterable $data): CollectionInterface
     {
-        if ($data instanceof PivotedStorage) {
-            if ($this->decoratorExists) {
-                if ($this->class === Collection::class || $this->class === CollectionInterface::class) {
-                    return new LoophpPivotedCollection($data->getElements(), $data->getContext());
-                }
-
-                if (\is_a($this->class, LoophpPivotedCollection::class, true)) {
-                    return new $this->class($data->getElements(), $data->getContext());
-                }
+        if ($data instanceof PivotedStorage && $this->decoratorExists) {
+            if ($this->class === Collection::class || $this->class === CollectionInterface::class) {
+                return new LoophpPivotedCollection($data->getElements(), $data->getContext());
             }
 
-            /** @var iterable<TKey, TValue> $data */
-            $data = $data->getElements();
+            if (\is_a($this->class, LoophpPivotedCollection::class, true)) {
+                return new $this->class($data->getElements(), $data->getContext());
+            }
         }
 
         return $this->class::fromIterable($data);

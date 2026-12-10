@@ -202,6 +202,7 @@ final class LoophpCollectionFactoryTest extends BaseTest
     {
         $entity = new \stdClass();
         $storage = PivotedStorage::withPivots([$entity], [['id' => 1]]);
+        PivotAwareDecorator::$storage = null;
 
         $collection = $this->getFactory()->withCollectionClass(PivotAwareDecorator::class)->collect($storage);
 

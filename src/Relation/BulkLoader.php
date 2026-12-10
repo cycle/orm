@@ -113,6 +113,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
             $n = $heap->get($entity) ?? throw new \LogicException("Entity node not found in the heap.");
             // Use Node data to load relations instead of actual entity data
             // to avoid inconsistent state in the Heap
+            /** @var array<non-empty-string, mixed> $data Keyed by the entity fields. */
             $data = $mapper->uncast($n->getData());
             self::normalizeKeys($data, $keys);
             $this->indexEntity($n, $pk, $data, $entity);
@@ -177,6 +178,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
     /**
      * Normalize data by provided keys.
      *
+     * @param array<non-empty-string, mixed> $data
      * @param non-empty-array<non-empty-string> $keys
      */
     private static function normalizeKeys(array &$data, array $keys): void

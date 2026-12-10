@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.24.1@a269933bc8bcd14d304a23c7ecb4a32efe8989c5">
+<files psalm-version="7.34.0@d96d9a49619af79b29167a245b81f4387821dea7">
   <file src="src/Collection/ArrayCollectionFactory.php">
     <DocblockTypeContradiction>
       <code><![CDATA[throw new CollectionFactoryException('Unsupported iterable type.')]]></code>
@@ -17,13 +17,11 @@
       <code><![CDATA[$data->getContext()]]></code>
     </MixedArgumentTypeCoercion>
     <PropertyTypeCoercion>
-      <code><![CDATA[$class === Collection::class ? ArrayCollection::class : $class]]></code>
       <code><![CDATA[ArrayCollection::class]]></code>
     </PropertyTypeCoercion>
   </file>
   <file src="src/Collection/IlluminateCollectionFactory.php">
     <PropertyTypeCoercion>
-      <code><![CDATA[$class]]></code>
       <code><![CDATA[Collection::class]]></code>
     </PropertyTypeCoercion>
     <UnsafeInstantiation>
@@ -38,9 +36,6 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$data->getContext()]]></code>
     </MixedArgumentTypeCoercion>
-    <PossiblyInvalidPropertyAssignmentValue>
-      <code><![CDATA[$class === CollectionInterface::class ? Collection::class : $class]]></code>
-    </PossiblyInvalidPropertyAssignmentValue>
   </file>
   <file src="src/Collection/Pivoted/LoophpPivotedCollection.php">
     <ConstructorSignatureMismatch>
@@ -538,9 +533,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$this->role]]></code>
     </ArgumentTypeCoercion>
-    <ImplementedReturnTypeMismatch>
-      <code><![CDATA[object]]></code>
-    </ImplementedReturnTypeMismatch>
     <InvalidArgument>
       <code><![CDATA[\array_keys($this->columns + $this->parentColumns)]]></code>
     </InvalidArgument>
@@ -590,9 +582,6 @@
     </MixedPropertyTypeCoercion>
   </file>
   <file src="src/Mapper/Mapper.php">
-    <ImplementedReturnTypeMismatch>
-      <code><![CDATA[object]]></code>
-    </ImplementedReturnTypeMismatch>
     <MixedAssignment>
       <code><![CDATA[$this->children]]></code>
       <code><![CDATA[$this->discriminator]]></code>
@@ -768,9 +757,6 @@
     </PropertyTypeCoercion>
   </file>
   <file src="src/Mapper/StdMapper.php">
-    <ImplementedReturnTypeMismatch>
-      <code><![CDATA[object]]></code>
-    </ImplementedReturnTypeMismatch>
     <MissingParamType>
       <code><![CDATA[$entity]]></code>
       <code><![CDATA[$entity]]></code>
@@ -810,9 +796,6 @@
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$role]]></code>
     </ArgumentTypeCoercion>
-    <ImplementedReturnTypeMismatch>
-      <code><![CDATA[object]]></code>
-    </ImplementedReturnTypeMismatch>
     <InvalidReturnStatement>
       <code><![CDATA[match ($class) {
             EntityFactoryInterface::class => $this->entityFactory,
@@ -838,14 +821,12 @@
   </file>
   <file src="src/Parser/AbstractMergeNode.php">
     <MixedArgument>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[static::OVERWRITE_DATA]]></code>
     </MixedArgument>
     <MixedArrayOffset>
       <code><![CDATA[$data[$key]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[$key]]></code>
     </MixedAssignment>
     <PossiblyNullArgument>
@@ -869,7 +850,6 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$criteria]]></code>
       <code><![CDATA[$criteria]]></code>
-      <code><![CDATA[$data]]></code>
     </MixedArgumentTypeCoercion>
     <MixedArrayOffset>
       <code><![CDATA[$data[$key]]]></code>
@@ -995,12 +975,8 @@
     </InvalidClassConstantType>
   </file>
   <file src="src/Parser/Traits/DuplicateTrait.php">
-    <MixedArrayOffset>
-      <code><![CDATA[$data[$key]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$data]]></code>
-      <code><![CDATA[$key]]></code>
     </MixedAssignment>
   </file>
   <file src="src/Parser/Typecast.php">
@@ -1096,11 +1072,7 @@
     <DocblockTypeContradiction>
       <code><![CDATA[\is_scalar($keyValue)]]></code>
     </DocblockTypeContradiction>
-    <InaccessibleMethod>
-      <code><![CDATA[push]]></code>
-    </InaccessibleMethod>
     <MixedArgument>
-      <code><![CDATA[$data]]></code>
       <code><![CDATA[$pool]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
@@ -1114,11 +1086,9 @@
       <code><![CDATA[$data[$pk[0]]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$data]]></code>
       <code><![CDATA[$data[$k]]]></code>
       <code><![CDATA[$ids[]]]></code>
       <code><![CDATA[$overwrite[$name]]]></code>
-      <code><![CDATA[$result]]></code>
       <code><![CDATA[$result]]></code>
     </MixedAssignment>
     <MixedReturnStatement>
@@ -1133,9 +1103,6 @@
     <PropertyNotSetInConstructor>
       <code><![CDATA[$loader]]></code>
     </PropertyNotSetInConstructor>
-    <UndefinedMethod>
-      <code><![CDATA[getResult]]></code>
-    </UndefinedMethod>
   </file>
   <file src="src/Relation/Embedded.php">
     <ArgumentTypeCoercion>
@@ -1156,7 +1123,6 @@
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$data[$key]]]></code>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[$original]]></code>
       <code><![CDATA[$related]]></code>
       <code><![CDATA[$related]]></code>
@@ -1170,7 +1136,6 @@
       <code><![CDATA[(array) $orm->getSchema()->define($target, SchemaInterface::PRIMARY_KEY)]]></code>
     </MixedPropertyTypeCoercion>
     <MixedReturnStatement>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[$reference->getValue()]]></code>
     </MixedReturnStatement>
     <MixedReturnTypeCoercion>
@@ -1221,7 +1186,6 @@
     </MixedArrayTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$deleted[]]]></code>
-      <code><![CDATA[$elements[]]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
@@ -1296,7 +1260,6 @@
             )]]></code>
     </InvalidArgument>
     <InvalidReturnStatement>
-      <code><![CDATA[$entity]]></code>
       <code><![CDATA[$relatedStorage->get($parent)]]></code>
     </InvalidReturnStatement>
     <MixedArgument>
@@ -1304,8 +1267,6 @@
       <code><![CDATA[$data->toArray()]]></code>
       <code><![CDATA[$entity]]></code>
       <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$factory->make($this->pivotRole, $pivot, Node::MANAGED)]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$original]]></code>
@@ -1317,12 +1278,6 @@
       <code><![CDATA[$root->getResult()[0]['output']]]></code>
       <code><![CDATA[$row]]></code>
       <code><![CDATA[$targetRole]]></code>
-      <code><![CDATA[$this->entityFactory->make(
-                $this->schema[Relation::THROUGH_ENTITY],
-                $pivot,
-                Node::MANAGED,
-                typecast: true,
-            )]]></code>
       <code><![CDATA[$this->schema[Relation::COLLECTION_TYPE] ?? null]]></code>
       <code><![CDATA[$this->schema[Relation::THROUGH_ENTITY]]]></code>
     </MixedArgument>
@@ -1345,7 +1300,6 @@
       <code><![CDATA[$pivot['@']]]></code>
       <code><![CDATA[$pivot['@']]]></code>
       <code><![CDATA[$pivot[LoaderInterface::ROLE_KEY]]]></code>
-      <code><![CDATA[$root->getResult()[0]['output']]]></code>
     </MixedArrayAccess>
     <MixedArrayAssignment>
       <code><![CDATA[$pivot['@']]]></code>
@@ -1367,15 +1321,12 @@
       <code><![CDATA[$elements[]]]></code>
       <code><![CDATA[$entity]]></code>
       <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$entity]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$original]]></code>
       <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivot]]></code>
-      <code><![CDATA[$pivotData[$entity]]]></code>
-      <code><![CDATA[$pivotData[$entity]]]></code>
       <code><![CDATA[$pivotRole]]></code>
       <code><![CDATA[$pivots]]></code>
       <code><![CDATA[$related]]></code>
@@ -1520,7 +1471,6 @@
       <code><![CDATA[$data]]></code>
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[$role]]></code>
       <code><![CDATA[$scope[$this->outerKeys[$i]]]]></code>
     </MixedAssignment>
@@ -1857,7 +1807,6 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$name]]></code>
       <code><![CDATA[$name]]></code>
-      <code><![CDATA[$rows()]]></code>
     </MixedArgumentTypeCoercion>
     <MixedArrayTypeCoercion>
       <code><![CDATA[$pk[$key]]]></code>
@@ -1869,14 +1818,11 @@
       <code><![CDATA[$subOption]]></code>
       <code><![CDATA[$subOption]]></code>
       <code><![CDATA[$value]]></code>
-      <code><![CDATA[$values]]></code>
     </MixedAssignment>
     <MixedReturnStatement>
       <code><![CDATA[$row[$p]]]></code>
-      <code><![CDATA[$this->entityFactory->make($this->loader->getTarget(), $data[0], Node::MANAGED, typecast: true)]]></code>
     </MixedReturnStatement>
     <MixedReturnTypeCoercion>
-      <code><![CDATA[$node->getResult()]]></code>
       <code><![CDATA[Iterator::createWithServices(
             $this->heap,
             $this->schema,
@@ -1887,8 +1833,6 @@
             typecast: true,
         )]]></code>
       <code><![CDATA[Iterator<TEntity>]]></code>
-      <code><![CDATA[\array_map([$mapper, 'cast'], $this->loadData(false))]]></code>
-      <code><![CDATA[array<array-key, array<non-empty-string, mixed>>]]></code>
       <code><![CDATA[array<array-key, array<non-empty-string, mixed>>]]></code>
     </MixedReturnTypeCoercion>
     <PossiblyInvalidArgument>
@@ -2392,9 +2336,6 @@
     </MixedArgumentTypeCoercion>
   </file>
   <file src="src/Service/Implementation/EntityFactory.php">
-    <ImplementedReturnTypeMismatch>
-      <code><![CDATA[object]]></code>
-    </ImplementedReturnTypeMismatch>
     <MixedArgument>
       <code><![CDATA[$role]]></code>
     </MixedArgument>

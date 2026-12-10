@@ -13,12 +13,13 @@ abstract class AbstractMergeNode extends AbstractNode
 {
     protected const OVERWRITE_DATA = false;
 
+    /** @var list<array<non-empty-string, mixed>> */
     protected array $results = [];
 
     /**
-     * @param string[] $columns
-     * @param string[] $primaryKeys
-     * @param string[] $innerKeys Inner relation keys (for example user_id)
+     * @param non-empty-string[] $columns
+     * @param non-empty-string[] $primaryKeys
+     * @param non-empty-string[] $innerKeys Inner relation keys (for example user_id)
      * @param string[]|null $outerKeys Outer (parent) relation keys (for example id = parent.id)
      */
     public function __construct(

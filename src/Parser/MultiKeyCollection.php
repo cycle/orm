@@ -56,7 +56,7 @@ final class MultiKeyCollection
     }
 
     /**
-     * @return array<array-key, array>
+     * @return array<array-key, array<non-empty-string, mixed>>
      */
     public function getItemsSubset(string $index, array $values): array
     {
@@ -68,6 +68,9 @@ final class MultiKeyCollection
         return $this->lastItemKeys[$index];
     }
 
+    /**
+     * @param array<non-empty-string, mixed> $data
+     */
     public function addItem(string $index, array &$data): void
     {
         $pool = &$this->data[$index];
@@ -141,7 +144,7 @@ final class MultiKeyCollection
     }
 
     /**
-     * @return array<array-key, array>
+     * @return array<array-key, array<non-empty-string, mixed>>
      */
     private function getValues(array &$dataSet, array $keys): array
     {

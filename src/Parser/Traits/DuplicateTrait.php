@@ -13,7 +13,7 @@ namespace Cycle\ORM\Parser\Traits;
 trait DuplicateTrait
 {
     /**
-     * @var string[]
+     * @var non-empty-string[]
      *
      * @internal
      */
@@ -23,7 +23,7 @@ trait DuplicateTrait
     protected array $duplicates = [];
 
     /**
-     * @param string[] $columns
+     * @param non-empty-string[] $columns
      */
     protected function setDuplicateCriteria(array $columns): void
     {
@@ -35,8 +35,8 @@ trait DuplicateTrait
      * replicated by many result rows (duplicated). To ensure proper data links we have to
      * deduplicate such records. This method use reference based feedback loop.
      *
-     * @param array $data Reference to parsed record data, reference will be pointed to valid and
-     *                    existed data segment if such data was already parsed.
+     * @param array<non-empty-string, mixed> $data Reference to parsed record data, reference will be pointed
+     *        to valid and existed data segment if such data was already parsed.
      *
      * @return bool Return true if data is unique.
      */
@@ -51,6 +51,10 @@ trait DuplicateTrait
             : $this->deduplicateMultiple($this->duplicateCriteria, $data);
     }
 
+    /**
+     * @param non-empty-string[] $keys
+     * @param array<non-empty-string, mixed> $data
+     */
     private function deduplicateMultiple(array $keys, array &$data): bool
     {
         $zoom = &$this->duplicates;
@@ -77,6 +81,10 @@ trait DuplicateTrait
         return false;
     }
 
+    /**
+     * @param non-empty-string $key
+     * @param array<non-empty-string, mixed> $data
+     */
     private function deduplicateSingle(string $key, array &$data): bool
     {
         $criteria = (string) $data[$key];

@@ -14,9 +14,9 @@ use Cycle\ORM\Exception\ParserException;
 final class ArrayNode extends AbstractNode
 {
     /**
-     * @param string[] $columns
-     * @param string[] $primaryKeys
-     * @param string[] $innerKeys Inner relation key (for example user_id)
+     * @param non-empty-string[] $columns
+     * @param non-empty-string[] $primaryKeys
+     * @param non-empty-string[] $innerKeys Inner relation key (for example user_id)
      * @param string[]|null $outerKeys Outer (parent) relation key (for example id = parent.id)
      */
     public function __construct(

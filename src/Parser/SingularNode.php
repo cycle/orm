@@ -14,9 +14,9 @@ use Cycle\ORM\Exception\ParserException;
 final class SingularNode extends AbstractNode
 {
     /**
-     * @param string[] $columns
-     * @param string[] $primaryKeys
-     * @param string[] $innerKeys Inner relation keys (for example user_id)
+     * @param non-empty-string[] $columns
+     * @param non-empty-string[] $primaryKeys
+     * @param non-empty-string[] $innerKeys Inner relation keys (for example user_id)
      * @param string[]|null $outerKeys Outer (parent) relation keys (for example id = parent.id)
      * @param string|null $role Pitched role name (for polymorphic relations)
      */

@@ -43,6 +43,16 @@ final class Node
     }
 
     /**
+     * @template T
+     *
+     * @param T $value
+     *
+     * @return (T is ValueInterface
+     *     ? string
+     *     : (T is \DateTimeInterface
+     *         ? \DateTimeImmutable
+     *         : (T is \Stringable ? string : T)))
+     *
      * @internal
      */
     public static function convertToSolid(mixed $value): mixed
@@ -88,9 +98,13 @@ final class Node
             }
             // Object and string/int
             if ($ta[1] === 'string' || $ta[0] === 'integer') {
-                $a = (string) self::convertToSolid($a);
-                $b = (string) self::convertToSolid($b);
-                return $a <=> $b;
+                $a = self::convertToSolid($a);
+                $b = self::convertToSolid($b);
+                // A date, an enum or another object with no string form is never equal to a scalar.
+                if (!\is_scalar($a) || !\is_scalar($b)) {
+                    return -1;
+                }
+                return (string) $a <=> (string) $b;
             }
             return -1;
         }

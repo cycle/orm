@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Benchmarks;
 
+use Cycle\ORM\Benchmarks\Support\Article;
 use Cycle\ORM\Benchmarks\Support\Environment;
 use Cycle\ORM\Benchmarks\Support\Post;
 use Cycle\ORM\Benchmarks\Support\User;
@@ -64,6 +65,18 @@ final class RelationBench
         $this->orm->getRepository(User::class)->select()
             ->load('posts')
             ->where('id', '<=', 20)
+            ->fetchAll();
+    }
+
+    /**
+     * 100 articles with their tags, loaded by a second query: 300 links to 50 tags, each tag shared by 6 articles.
+     */
+    public function benchManyToManyEager(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->orm->getRepository(Article::class)->select()
+            ->load('tags')
+            ->where('id', '<=', 100)
             ->fetchAll();
     }
 

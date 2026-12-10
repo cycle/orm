@@ -221,7 +221,7 @@ class ManyToMany extends AbstractRelation
             return $related;
         }
         // Merge pivots
-        foreach ($related as $item) {
+        foreach ($related->getElements() as $item) {
             if ($related->hasContext($item)) {
                 continue;
             }
@@ -413,7 +413,7 @@ class ManyToMany extends AbstractRelation
 
         $relationName = $tuple->node->getRole() . '.' . $this->name . ':' . $this->pivotRole;
         $pStates = [];
-        foreach ($related as $item) {
+        foreach ($related instanceof PivotedStorage ? $related->getElements() : $related as $item) {
             $pivot = $related->get($item);
             if ($pivot !== null) {
                 $pTuple = $pool->offsetGet($pivot);

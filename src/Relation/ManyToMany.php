@@ -304,6 +304,7 @@ class ManyToMany extends AbstractRelation
         // load all eager relations, forbid loader to re-fetch data (make it think it was joined)
         $loader->withContext($loader, ['method' => JoinableLoader::INLOAD])->loadData($node);
 
+        /** @var list<array<non-empty-string, mixed>> $rows */
         $rows = $root->getResult()[0]['output'];
         $root->destroy();
 

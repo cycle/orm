@@ -198,6 +198,19 @@ final class LoophpCollectionFactoryTest extends BaseTest
     }
 
     #[Test]
+    public function customDecoratorReceivesPivotedStorage(): void
+    {
+        $entity = new \stdClass();
+        $storage = PivotedStorage::withPivots([$entity], [['id' => 1]]);
+
+        $collection = $this->getFactory()->withCollectionClass(PivotAwareDecorator::class)->collect($storage);
+
+        Assert::instanceOf($collection, PivotAwareDecorator::class);
+        Assert::same($collection->all(false), [$entity]);
+        Assert::same(PivotAwareDecorator::$storage, $storage);
+    }
+
+    #[Test]
     public function withDecoratorClassKeepsOriginalFactory(): void
     {
         $factory = $this->getFactory();
@@ -214,3 +227,17 @@ final class LoophpCollectionFactoryTest extends BaseTest
 }
 
 class CustomLoophpPivotedCollection extends LoophpPivotedCollection {}
+
+class PivotAwareDecorator extends CollectionDecorator
+{
+    public static ?PivotedStorage $storage = null;
+
+    public static function fromIterable(iterable $iterable): static
+    {
+        if ($iterable instanceof PivotedStorage) {
+            self::$storage = $iterable;
+        }
+
+        return parent::fromIterable($iterable);
+    }
+}

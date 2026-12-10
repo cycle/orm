@@ -94,12 +94,13 @@ class ManyToMany extends AbstractRelation
         $tuple->state->setRelation($this->getName(), $related);
 
         // un-link old elements
-        if (\count($original) > 0) {
+        $originalElements = $original->getElements();
+        if ($originalElements !== []) {
             $relatedIds = [];
             foreach ($related->getElements() as $item) {
                 $relatedIds[\spl_object_id($item)] = true;
             }
-            foreach ($original->getElements() as $item) {
+            foreach ($originalElements as $item) {
                 if (!isset($relatedIds[\spl_object_id($item)])) {
                     $pivot = $original->get($item);
                     $this->deleteChild($pool, $pivot, $item);

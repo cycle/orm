@@ -37,7 +37,7 @@ final class ReadBench
         $this->orm = Environment::orm();
     }
 
-    #[Expected(instructions: '152.4K', cycles: '234.7K', memory: '5.359KiB')]
+    #[Expected(instructions: '144.3K', cycles: '220.7K', memory: '5.328KiB')]
     public function benchFindByPk(): void
     {
         $this->orm->getHeap()->clean();
@@ -66,7 +66,7 @@ final class ReadBench
     /**
      * 100 rows through the query layer without entities.
      */
-    #[Expected(instructions: '2.246M', cycles: '2.548M', memory: '129.9KiB')]
+    #[Expected(instructions: '2.249M', cycles: '2.519M', memory: '86.30KiB')]
     public function benchFetchData(): void
     {
         $this->orm->getRepository(User::class)->select()->orderBy('id')->limit(100)->fetchData();

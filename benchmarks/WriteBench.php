@@ -116,6 +116,7 @@ final class WriteBench
     /**
      * 20 articles loaded with their 5 tags each, one tag of each unlinked: 20 DELETE statements.
      */
+    #[Expected(instructions: '26.54M', cycles: '36.66M', memory: '284.5KiB')]
     public function benchManyToManyUnlink(): void
     {
         $this->orm->getHeap()->clean();
@@ -137,6 +138,7 @@ final class WriteBench
     /**
      * An article loaded with its 200 tags, one of them unlinked.
      */
+    #[Expected(instructions: '60.33M', cycles: '81.99M', memory: '613.1KiB')]
     public function benchManyToManyUnlinkLarge(): void
     {
         $this->orm->getHeap()->clean();

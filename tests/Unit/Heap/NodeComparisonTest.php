@@ -8,9 +8,9 @@ use Cycle\Database\Injection\ValueInterface;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Tests\Fixtures\Enum\TypeStringEnum;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Test;
-use Testo\Codecov\Covers;
 
 #[Test]
 #[Covers(Node::class, 'compare')]

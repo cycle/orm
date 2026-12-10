@@ -13,10 +13,13 @@ use loophp\collection\Collection;
 use loophp\collection\CollectionDecorator;
 use loophp\collection\Contract\Collection as CollectionInterface;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Expect;
 use Testo\Test;
 
+#[Covers(LoophpCollectionFactory::class)]
+#[Covers(LoophpPivotedCollection::class)]
 final class LoophpCollectionFactoryTest extends BaseTest
 {
     #[Test]
@@ -77,7 +80,7 @@ final class LoophpCollectionFactoryTest extends BaseTest
 
         $collection = $this->getFactory()->withCollectionClass($customClass::class)->collect($data);
 
-        Assert::instanceOf($collection, $collection::class);
+        Assert::instanceOf($collection, $customClass::class);
         Assert::same($collection->all(false), ['foo' => 'bar', 'baz' => 'bar']);
     }
 
@@ -170,6 +173,45 @@ final class LoophpCollectionFactoryTest extends BaseTest
     }
 
     #[Test]
+    public function pivotsOfLoadedStorageReachCollection(): void
+    {
+        [$a, $b] = [new \stdClass(), new \stdClass()];
+
+        $collection = $this->getFactory()->collect(PivotedStorage::withPivots([$a, $b], [['id' => 1], ['id' => 2]]));
+
+        Assert::instanceOf($collection, LoophpPivotedCollection::class);
+        Assert::same($collection->all(false), [$a, $b]);
+        Assert::same($collection->getPivot($a), ['id' => 1]);
+        Assert::same($collection->getPivot($b), ['id' => 2]);
+    }
+
+    #[Test]
+    public function pivotedCollectionIsBuiltFromIterable(): void
+    {
+        $entity = new \stdClass();
+
+        $collection = LoophpPivotedCollection::fromIterable(new \ArrayIterator([$entity]));
+
+        Assert::same($collection->all(false), [$entity]);
+        Assert::count($collection, 1);
+        Assert::count($collection->getPivotContext(), 0);
+    }
+
+    #[Test]
+    public function customDecoratorReceivesPivotedStorage(): void
+    {
+        $entity = new \stdClass();
+        $storage = PivotedStorage::withPivots([$entity], [['id' => 1]]);
+        PivotAwareDecorator::$storage = null;
+
+        $collection = $this->getFactory()->withCollectionClass(PivotAwareDecorator::class)->collect($storage);
+
+        Assert::instanceOf($collection, PivotAwareDecorator::class);
+        Assert::same($collection->all(false), [$entity]);
+        Assert::same(PivotAwareDecorator::$storage, $storage);
+    }
+
+    #[Test]
     public function withDecoratorClassKeepsOriginalFactory(): void
     {
         $factory = $this->getFactory();
@@ -186,3 +228,17 @@ final class LoophpCollectionFactoryTest extends BaseTest
 }
 
 class CustomLoophpPivotedCollection extends LoophpPivotedCollection {}
+
+class PivotAwareDecorator extends CollectionDecorator
+{
+    public static ?PivotedStorage $storage = null;
+
+    public static function fromIterable(iterable $iterable): static
+    {
+        if ($iterable instanceof PivotedStorage) {
+            self::$storage = $iterable;
+        }
+
+        return parent::fromIterable($iterable);
+    }
+}

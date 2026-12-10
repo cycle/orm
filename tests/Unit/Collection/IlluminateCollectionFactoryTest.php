@@ -6,11 +6,14 @@ namespace Cycle\ORM\Tests\Unit\Collection;
 
 use Cycle\ORM\Collection\CollectionFactoryInterface;
 use Cycle\ORM\Collection\IlluminateCollectionFactory;
+use Cycle\ORM\Collection\Pivoted\PivotedStorage;
 use Illuminate\Support\Collection;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Data\DataProvider;
 use Testo\Test;
 
+#[Covers(IlluminateCollectionFactory::class)]
 final class IlluminateCollectionFactoryTest extends BaseTest
 {
     #[Test]
@@ -54,6 +57,19 @@ final class IlluminateCollectionFactoryTest extends BaseTest
     }
 
     #[Test]
+    public function customCollectionReceivesPivotedStorage(): void
+    {
+        $entity = new \stdClass();
+        $storage = PivotedStorage::withPivots([$entity], [['id' => 1]]);
+
+        $collection = $this->getFactory()->withCollectionClass(PivotAwareCollection::class)->collect($storage);
+
+        Assert::instanceOf($collection, PivotAwareCollection::class);
+        Assert::same($collection->all(), [$entity]);
+        Assert::same($collection->storage, $storage);
+    }
+
+    #[Test]
     public function withCollectionClassKeepsOriginalFactory(): void
     {
         $factory = $this->getFactory();
@@ -70,3 +86,17 @@ final class IlluminateCollectionFactoryTest extends BaseTest
 }
 
 class CustomCollection extends Collection {}
+
+class PivotAwareCollection extends Collection
+{
+    public ?PivotedStorage $storage = null;
+
+    public function __construct($items = [])
+    {
+        if ($items instanceof PivotedStorage) {
+            $this->storage = $items;
+        }
+
+        parent::__construct($items);
+    }
+}

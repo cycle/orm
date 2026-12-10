@@ -19,9 +19,11 @@ use Cycle\ORM\Transaction\Pool;
 use Cycle\ORM\Transaction\Tuple;
 use Cycle\Testing\Database\Memory;
 use Testo\Assert;
+use Testo\Codecov\Covers;
 use Testo\Test;
 
 #[Test]
+#[Covers(ManyToMany::class)]
 final class ManyToManyTest
 {
     public function emptyCollectionOfOneWayRelationIsResolvedAtOnce(): void

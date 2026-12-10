@@ -45,9 +45,9 @@ final class ReadBench
     }
 
     #[DataProvider('rows')]
-    #[ExpectedFor('rows-10', instructions: '664.7K', cycles: '982.2K', memory: '9.156KiB')]
-    #[ExpectedFor('rows-100', instructions: '6.020M', cycles: '8.768M', memory: '54.31KiB')]
-    #[ExpectedFor('rows-1000', instructions: '59.66M', cycles: '86.69M', memory: '497.1KiB')]
+    #[ExpectedFor('rows-10', instructions: '650.7K', cycles: '954.8K', memory: '4.273KiB')]
+    #[ExpectedFor('rows-100', instructions: '5.914M', cycles: '8.539M', memory: '9.273KiB')]
+    #[ExpectedFor('rows-1000', instructions: '58.64M', cycles: '84.33M', memory: '54.90KiB')]
     public function benchFindList(int $limit): void
     {
         $this->orm->getHeap()->clean();
@@ -57,7 +57,7 @@ final class ReadBench
     /**
      * The rows of 100 users that are still in the heap from the previous call.
      */
-    #[Expected(instructions: '2.510M', cycles: '3.051M', memory: '86.30KiB')]
+    #[Expected(instructions: '2.443M', cycles: '2.907M', memory: '86.30KiB')]
     public function benchRefetchList(): void
     {
         $this->orm->getRepository(User::class)->select()->orderBy('id')->limit(100)->fetchAll();

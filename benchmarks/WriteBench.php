@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM\Benchmarks;
 
 use Cycle\Database\DatabaseInterface;
+use Cycle\ORM\Benchmarks\Support\Article;
 use Cycle\ORM\Benchmarks\Support\Environment;
 use Cycle\ORM\Benchmarks\Support\Post;
 use Cycle\ORM\Benchmarks\Support\User;
@@ -109,6 +110,45 @@ final class WriteBench
             $em->delete($post);
         }
         $em->run();
+        $this->db->rollback();
+    }
+
+    /**
+     * 20 articles loaded with their 5 tags each, one tag of each unlinked: 20 DELETE statements.
+     */
+    #[Expected(instructions: '26.54M', cycles: '36.66M', memory: '284.5KiB')]
+    public function benchManyToManyUnlink(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $em = new EntityManager($this->orm);
+        $articles = $this->orm->getRepository(Article::class)->select()
+            ->load('tags')
+            ->orderBy('id')
+            ->limit(20)
+            ->fetchAll();
+        foreach ($articles as $article) {
+            \array_shift($article->tags);
+            $em->persist($article);
+        }
+        $em->run();
+        $this->db->rollback();
+    }
+
+    /**
+     * An article loaded with its 200 tags, one of them unlinked.
+     */
+    #[Expected(instructions: '60.33M', cycles: '81.99M', memory: '613.1KiB')]
+    public function benchManyToManyUnlinkLarge(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $article = $this->orm->getRepository(Article::class)->select()
+            ->load('tags')
+            ->wherePK(Environment::ARTICLE_WITH_ALL_TAGS)
+            ->fetchOne();
+        \array_shift($article->tags);
+        (new EntityManager($this->orm))->persist($article)->run();
         $this->db->rollback();
     }
 

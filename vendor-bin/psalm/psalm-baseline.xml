@@ -1265,10 +1265,6 @@
     <MixedArgument>
       <code><![CDATA[$d]]></code>
       <code><![CDATA[$data->toArray()]]></code>
-      <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$item]]></code>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[$original]]></code>
       <code><![CDATA[$original->getContext()->offsetGet($item)]]></code>
       <code><![CDATA[$pivot]]></code>
@@ -1305,8 +1301,6 @@
       <code><![CDATA[$pivots[]]]></code>
     </MixedArrayAssignment>
     <MixedArrayOffset>
-      <code><![CDATA[$pivotData[$entity]]]></code>
-      <code><![CDATA[$pivotData[$entity]]]></code>
       <code><![CDATA[$pivotMappers[$pivotRole]]]></code>
       <code><![CDATA[$targetMappers[$targetRole]]]></code>
     </MixedArrayOffset>
@@ -1320,8 +1314,6 @@
       <code><![CDATA[$elements[]]]></code>
       <code><![CDATA[$entity]]></code>
       <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$item]]></code>
-      <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$original]]></code>
       <code><![CDATA[$pivot]]></code>

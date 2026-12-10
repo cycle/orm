@@ -1782,7 +1782,7 @@
       <code><![CDATA[$this->loader->getTarget()]]></code>
     </ArgumentTypeCoercion>
     <InvalidReturnStatement>
-      <code><![CDATA[\iterator_to_array($this->getIterator(), false)]]></code>
+      <code><![CDATA[$result]]></code>
     </InvalidReturnStatement>
     <InvalidReturnType>
       <code><![CDATA[\Generator<int, TEntity>]]></code>

@@ -854,14 +854,11 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      */
     public function fetchAll(): iterable
     {
-        $data = $this->loadData();
+        $result = $this->loadData();
         $role = $this->loader->getTarget();
-        $result = [];
-        // A row is dropped as soon as its entity is made: the rows and the entities never take memory together.
-        for ($i = 0, $count = \count($data); $i < $count; ++$i) {
-            $row = $data[$i];
-            $data[$i] = null;
-            $result[] = $this->entityFactory->make(
+        // Each row is replaced by its entity in place: no second list, and no row outlives its entity.
+        foreach ($result as &$row) {
+            $row = $this->entityFactory->make(
                 $row[LoaderInterface::ROLE_KEY] ?? $role,
                 $row,
                 Node::MANAGED,

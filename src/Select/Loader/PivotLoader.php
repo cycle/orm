@@ -15,6 +15,8 @@ use Cycle\ORM\Select\Traits\WhereTrait;
 /**
  * Loads given entity table without any specific condition.
  *
+ * @extends JoinableLoader<ArrayNode>
+ *
  * @internal
  */
 class PivotLoader extends JoinableLoader

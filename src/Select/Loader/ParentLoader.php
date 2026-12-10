@@ -17,6 +17,8 @@ use Cycle\ORM\Service\SourceProviderInterface;
 /**
  * Load parent data.
  *
+ * @extends JoinableLoader<ParentMergeNode>
+ *
  * @internal
  */
 class ParentLoader extends JoinableLoader

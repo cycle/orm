@@ -13,11 +13,15 @@ abstract class OutputNode extends AbstractNode
 {
     /**
      * Array used to aggregate all nested node results in a form of tree.
+     *
+     * @var list<array>
      */
     protected array $result = [];
 
     /**
      * Get resulted data tree.
+     *
+     * @return list<array>
      */
     public function getResult(): array
     {

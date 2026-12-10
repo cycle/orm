@@ -23,6 +23,8 @@ use Cycle\ORM\Service\SourceProviderInterface;
  * Please note that OUTER and INNER keys defined from perspective of parent (reversed for our
  * purposes).
  *
+ * @extends JoinableLoader<SingularNode>
+ *
  * @internal
  */
 class HasOneLoader extends JoinableLoader

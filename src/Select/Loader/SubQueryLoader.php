@@ -15,6 +15,8 @@ use Cycle\ORM\Service\SourceProviderInterface;
 /**
  * Wrap JoinableLoader with subquery
  *
+ * @extends JoinableLoader<RootNode>
+ *
  * @internal
  */
 final class SubQueryLoader extends JoinableLoader

@@ -16,6 +16,8 @@ use Cycle\ORM\Select\Traits\WhereTrait;
 /**
  * Load parent data. Similar to HasOne but use POSTLOAD as default method.
  *
+ * @extends JoinableLoader<SingularNode>
+ *
  * @internal
  */
 class BelongsToLoader extends JoinableLoader

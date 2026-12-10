@@ -107,6 +107,43 @@ final class ManyToManyTest
         Assert::same($storage->get($tag)->id, 10);
     }
 
+    public function relatedElementsTakeMissingPivotsFromOriginal(): void
+    {
+        [$kept, $added] = [new \stdClass(), new \stdClass()];
+        $original = PivotedStorage::withPivots([$kept], [['id' => 1]]);
+        $related = new PivotedStorage([$kept, $added]);
+
+        $result = $this->relation($this->orm())->extractRelated($related, $original);
+
+        Assert::same($result, $related);
+        Assert::same($result->get($kept), ['id' => 1]);
+        Assert::false($result->hasContext($added));
+    }
+
+    public function relatedPivotIsKeptOverOriginal(): void
+    {
+        $tag = new \stdClass();
+        $original = PivotedStorage::withPivots([$tag], [['id' => 1]]);
+        $related = PivotedStorage::withPivots([$tag], [['id' => 2]]);
+
+        $result = $this->relation($this->orm())->extractRelated($related, $original);
+
+        Assert::same($result->get($tag), ['id' => 2]);
+    }
+
+    public function unloadedReferenceIsResolvedWithoutLoading(): void
+    {
+        $orm = $this->orm();
+        $tuple = $this->tuple();
+        $reference = new Reference('tag', ['id' => 1]);
+        $tuple->node->setRelation('tags', $reference);
+
+        $this->relation($orm)->prepare(new Pool($orm), $tuple, $reference, false);
+
+        Assert::false($reference->hasValue());
+        Assert::same($tuple->state->getRelationStatus('tags'), RelationInterface::STATUS_RESOLVED);
+    }
+
     private function tuple(): Tuple
     {
         $node = new Node(Node::MANAGED, ['id' => 1], 'user');

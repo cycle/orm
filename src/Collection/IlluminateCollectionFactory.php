@@ -44,6 +44,10 @@ final class IlluminateCollectionFactory implements CollectionFactoryInterface
 
     public function collect(iterable $data): Collection
     {
-        return new $this->class($data instanceof PivotedStorage ? $data->getElements() : $data);
+        if ($data instanceof PivotedStorage) {
+            $data = $data->getElements();
+        }
+
+        return new $this->class($data);
     }
 }

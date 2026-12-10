@@ -39,8 +39,13 @@ class PivotedStorage implements \IteratorAggregate, \Countable
     /**
      * @internal
      *
-     * @param list<TEntity> $elements
-     * @param list<TPivot> $pivots The pivot of each element, in the same order.
+     * @template E of object
+     * @template P of object|array
+     *
+     * @param list<E> $elements
+     * @param list<P> $pivots The pivot of each element, in the same order.
+     *
+     * @return self<E, P>
      */
     public static function withPivots(array $elements, array $pivots): self
     {
@@ -58,6 +63,9 @@ class PivotedStorage implements \IteratorAggregate, \Countable
         return $this->elements;
     }
 
+    /**
+     * @return \Traversable<array-key, TEntity>
+     */
     public function getIterator(): \Traversable
     {
         return new \ArrayIterator($this->elements);
@@ -103,6 +111,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
      */
     public function get(object $entity): object|array|null
     {
+        /** @var \SplObjectStorage<TEntity, TPivot> $context */
         $context = $this->getContext();
 
         return $context->offsetExists($entity) ? $context->offsetGet($entity) : null;

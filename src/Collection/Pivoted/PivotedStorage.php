@@ -58,9 +58,9 @@ class PivotedStorage implements \IteratorAggregate, \Countable
         return $this->elements;
     }
 
-    public function getIterator(): \Generator
+    public function getIterator(): \Traversable
     {
-        yield from $this->getElements();
+        return new \ArrayIterator($this->elements);
     }
 
     public function getContext(): \SplObjectStorage

@@ -7,11 +7,13 @@ namespace Cycle\ORM\Benchmarks;
 use Cycle\ORM\Benchmarks\Support\Environment;
 use Cycle\ORM\Benchmarks\Support\Post;
 use Cycle\ORM\Benchmarks\Support\User;
+use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\ORM;
 use Cycle\ORM\Select;
 use Tally\Attribute\Before;
 use Tally\Attribute\Expected;
 use Tally\Attribute\Warmup;
+use Tally\Meter;
 
 /**
  * Reading entities with their relations. Every call starts from an empty heap.
@@ -20,6 +22,13 @@ use Tally\Attribute\Warmup;
 final class RelationBench
 {
     private ORM $orm;
+
+    /** @var list<ORM> */
+    private array $previous = [];
+
+    public function __construct(
+        private readonly Meter $meter,
+    ) {}
 
     #[Before]
     public function boot(): void
@@ -77,6 +86,38 @@ final class RelationBench
         $this->orm->getRepository(User::class)->select()
             ->load('posts', ['method' => Select::SINGLE_QUERY])
             ->where('id', '<=', 20)
+            ->fetchAll();
+    }
+
+    /**
+     * 100 posts with their 500 links to 50 tags, loaded by a second query.
+     */
+    public function benchManyToManyEager(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->loadPostsWithTags();
+    }
+
+    /**
+     * The same load, for the memory the loaded graph keeps: each call gets an ORM with an empty heap and the
+     * previous ORM stays alive, so no entity is freed inside the count.
+     */
+    public function benchManyToManyEagerMemory(): void
+    {
+        $this->meter->exclude(function (): void {
+            $this->previous[] = $this->orm;
+            $this->orm = $this->orm->with(heap: new Heap());
+            $this->orm->prepareServices();
+        });
+        $this->loadPostsWithTags();
+    }
+
+    private function loadPostsWithTags(): void
+    {
+        $this->orm->getRepository(Post::class)->select()
+            ->load('tags')
+            ->orderBy('id')
+            ->limit(100)
             ->fetchAll();
     }
 }

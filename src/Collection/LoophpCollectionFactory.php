@@ -78,6 +78,6 @@ final class LoophpCollectionFactory implements CollectionFactoryInterface
             }
         }
 
-        return $this->class::fromIterable($data);
+        return $this->class::fromIterable($data instanceof PivotedStorage ? $data->getElements() : $data);
     }
 }

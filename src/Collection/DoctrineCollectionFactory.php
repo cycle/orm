@@ -61,6 +61,7 @@ final class DoctrineCollectionFactory implements CollectionFactoryInterface
 
         $data = match (true) {
             \is_array($data) => $data,
+            $data instanceof PivotedStorage => $data->getElements(),
             $data instanceof \Traversable => \iterator_to_array($data),
             default => throw new CollectionFactoryException('Unsupported iterable type.'),
         };

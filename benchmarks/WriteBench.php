@@ -112,6 +112,39 @@ final class WriteBench
         $this->db->rollback();
     }
 
+    /**
+     * 20 posts loaded with their 5 tags each, one tag of each unlinked: 20 DELETE statements.
+     */
+    public function benchManyToManyUnlink(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $em = new EntityManager($this->orm);
+        $posts = $this->orm->getRepository(Post::class)->select()->load('tags')->orderBy('id')->limit(20)->fetchAll();
+        foreach ($posts as $post) {
+            \array_shift($post->tags);
+            $em->persist($post);
+        }
+        $em->run();
+        $this->db->rollback();
+    }
+
+    /**
+     * A post loaded with its 200 tags, one of them unlinked.
+     */
+    public function benchManyToManyUnlinkLarge(): void
+    {
+        $this->orm->getHeap()->clean();
+        $this->db->begin();
+        $post = $this->orm->getRepository(Post::class)->select()
+            ->load('tags')
+            ->wherePK(Environment::POST_WITH_ALL_TAGS)
+            ->fetchOne();
+        \array_shift($post->tags);
+        (new EntityManager($this->orm))->persist($post)->run();
+        $this->db->rollback();
+    }
+
     private function insertUsers(int $count): void
     {
         $this->orm->getHeap()->clean();

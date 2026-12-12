@@ -63,6 +63,23 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
     }
 
     #[Test]
+    public function referenceOfDetachedChildQueriesNothing(): void
+    {
+        $profile = (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+        $this->orm->getHeap()->detach($profile);
+
+        $user->profile = new Reference('profile', ['user_id' => 1]);
+        $this->captureReadQueries();
+        $this->captureWriteQueries();
+        $this->save($user);
+        $this->assertNumReads(0);
+        $this->assertNumWrites(0);
+
+        Assert::same($this->storedProfiles(), [[1, 1, 'image.png']]);
+    }
+
+    #[Test]
     public function changeChild(): void
     {
         (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();

@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cycle\ORM\Tests\Feature\Common\Relation\HasOne;
+
+use Cycle\ORM\Heap\Heap;
+use Cycle\ORM\Mapper\StdMapper;
+use Cycle\ORM\Reference\Reference;
+use Cycle\ORM\Relation;
+use Cycle\ORM\Schema;
+use Cycle\ORM\Select;
+use Cycle\Testing\ORM\OrmTestCase;
+use Testo\Assert;
+use Testo\Lifecycle\BeforeTest;
+use Testo\Test;
+
+/**
+ * A lazy HasOne whose child is already in the heap: the mapper resolves it while hydrating,
+ * and the node keeps the child entity instead of the reference.
+ */
+final class HasOneResolvedReferenceTest extends OrmTestCase
+{
+    #[Test]
+    public function nodeKeepsChildResolvedFromHeap(): void
+    {
+        $profile = (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        Assert::same($user->profile, $profile);
+        Assert::same($this->orm->getHeap()->get($user)->getRelation('profile'), $profile);
+    }
+
+    #[Test]
+    public function saveAfterLoadQueriesNothing(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $this->captureReadQueries();
+        $this->captureWriteQueries();
+        $this->save($user);
+        $this->assertNumReads(0);
+        $this->assertNumWrites(0);
+    }
+
+    #[Test]
+    public function referenceOfSameChildQueriesNothing(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $user->profile = new Reference('profile', ['user_id' => 1]);
+        $this->captureReadQueries();
+        $this->captureWriteQueries();
+        $this->save($user);
+        $this->assertNumReads(0);
+        $this->assertNumWrites(0);
+    }
+
+    #[Test]
+    public function changeChild(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $user->profile->image = 'changed.png';
+        $this->captureWriteQueries();
+        $this->save($user);
+        $this->assertNumWrites(1);
+
+        Assert::same($this->storedProfiles(), [[1, 1, 'changed.png']]);
+    }
+
+    #[Test]
+    public function replaceChild(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $profile = $this->orm->make('profile', ['image' => 'new.png']);
+        $user->profile = $profile;
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, null, 'image.png'], [2, 1, 'new.png']]);
+        Assert::same($this->orm->getHeap()->get($user)->getRelation('profile'), $profile);
+    }
+
+    #[Test]
+    public function removeChild(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $user->profile = null;
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);
+    }
+
+    /**
+     * @return list<array{int, int|null, string}>
+     */
+    private function storedProfiles(): array
+    {
+        $rows = (new Select($this->orm->withHeap(new Heap()), 'profile'))->orderBy('id')->fetchData();
+        return \array_map(
+            static fn(array $row): array => [
+                (int) $row['id'],
+                $row['user_id'] === null ? null : (int) $row['user_id'],
+                $row['image'],
+            ],
+            $rows,
+        );
+    }
+
+    #[BeforeTest]
+    public function setUp(): void
+    {
+        $this->makeTable('user', ['id' => 'primary', 'email' => 'string']);
+        $this->getDatabase()->table('user')->insertMultiple(['email'], [['first@world.com']]);
+        $this->makeTable('profile', ['id' => 'primary', 'user_id' => 'integer,null', 'image' => 'string']);
+        $this->getDatabase()->table('profile')->insertMultiple(['user_id', 'image'], [[1, 'image.png']]);
+
+        $this->orm = $this->withSchema(new Schema([
+            'user' => [
+                Schema::MAPPER => StdMapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'user',
+                Schema::PRIMARY_KEY => 'id',
+                Schema::COLUMNS => ['id', 'email'],
+                Schema::RELATIONS => [
+                    'profile' => [
+                        Relation::TYPE => Relation::HAS_ONE,
+                        Relation::TARGET => 'profile',
+                        Relation::LOAD => Relation::LOAD_PROMISE,
+                        Relation::SCHEMA => [
+                            Relation::CASCADE => true,
+                            Relation::NULLABLE => true,
+                            Relation::INNER_KEY => 'id',
+                            Relation::OUTER_KEY => 'user_id',
+                        ],
+                    ],
+                ],
+            ],
+            'profile' => [
+                Schema::MAPPER => StdMapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'profile',
+                Schema::PRIMARY_KEY => 'id',
+                Schema::FIND_BY_KEYS => ['user_id'],
+                Schema::COLUMNS => ['id', 'user_id', 'image'],
+                Schema::RELATIONS => [],
+            ],
+        ]));
+    }
+}

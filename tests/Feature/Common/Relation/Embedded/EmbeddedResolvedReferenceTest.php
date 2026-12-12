@@ -71,16 +71,6 @@ final class EmbeddedResolvedReferenceTest extends OrmTestCase
         Assert::same($this->storedCredentials(), ['new', 'secret']);
     }
 
-    /**
-     * @return array{string, string}
-     */
-    private function storedCredentials(): array
-    {
-        $row = $this->getDatabase()->table('user')->select('creds_username', 'creds_password')
-            ->where('id', 1)->fetchAll()[0];
-        return [$row['creds_username'], $row['creds_password']];
-    }
-
     #[BeforeTest]
     public function setUp(): void
     {
@@ -120,5 +110,15 @@ final class EmbeddedResolvedReferenceTest extends OrmTestCase
                 Schema::RELATIONS => [],
             ],
         ]));
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private function storedCredentials(): array
+    {
+        $row = $this->getDatabase()->table('user')->select('creds_username', 'creds_password')
+            ->where('id', 1)->fetchAll()[0];
+        return [$row['creds_username'], $row['creds_password']];
     }
 }

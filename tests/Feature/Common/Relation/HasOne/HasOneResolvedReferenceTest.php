@@ -44,6 +44,10 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
         $this->assertNumWrites(0);
     }
 
+    /**
+     * The node holds the child entity, not a reference, so `HasOne::prepare()` skips the scope comparison
+     * and resolves the assigned reference with loading allowed: the heap still answers it before a SELECT.
+     */
     #[Test]
     public function referenceOfSameChildQueriesNothing(): void
     {

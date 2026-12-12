@@ -6,6 +6,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\HasOne;
 
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\StdMapper;
+use Cycle\ORM\Reference\EmptyReference;
 use Cycle\ORM\Reference\Reference;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
@@ -114,6 +115,29 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
         $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
 
         $user->profile = null;
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);
+    }
+
+    #[Test]
+    public function emptyReferenceRemovesChild(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $user->profile = new EmptyReference('profile', null);
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);
+    }
+
+    #[Test]
+    public function emptyReferenceRemovesEagerLoadedChild(): void
+    {
+        $user = (new Select($this->orm, 'user'))->load('profile')->wherePK(1)->fetchOne();
+
+        $user->profile = new EmptyReference('profile', null);
         $this->save($user);
 
         Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);

@@ -87,12 +87,6 @@ final class BelongsToResolvedReferenceTest extends OrmTestCase
         Assert::same($this->orm->getHeap()->get($profile)->getRelation('user'), $second);
     }
 
-    private function storedUserId(): int
-    {
-        $orm = $this->orm->withHeap(new Heap());
-        return (int) (new Select($orm, 'profile'))->wherePK(1)->fetchData()[0]['user_id'];
-    }
-
     #[BeforeTest]
     public function setUp(): void
     {
@@ -143,5 +137,11 @@ final class BelongsToResolvedReferenceTest extends OrmTestCase
                 ],
             ],
         ]));
+    }
+
+    private function storedUserId(): int
+    {
+        $orm = $this->orm->withHeap(new Heap());
+        return (int) (new Select($orm, 'profile'))->wherePK(1)->fetchData()[0]['user_id'];
     }
 }

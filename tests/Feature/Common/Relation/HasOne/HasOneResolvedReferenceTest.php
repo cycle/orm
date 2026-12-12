@@ -98,22 +98,6 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
         Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);
     }
 
-    /**
-     * @return list<array{int, int|null, string}>
-     */
-    private function storedProfiles(): array
-    {
-        $rows = (new Select($this->orm->withHeap(new Heap()), 'profile'))->orderBy('id')->fetchData();
-        return \array_map(
-            static fn(array $row): array => [
-                (int) $row['id'],
-                $row['user_id'] === null ? null : (int) $row['user_id'],
-                $row['image'],
-            ],
-            $rows,
-        );
-    }
-
     #[BeforeTest]
     public function setUp(): void
     {
@@ -153,5 +137,21 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
                 Schema::RELATIONS => [],
             ],
         ]));
+    }
+
+    /**
+     * @return list<array{int, int|null, string}>
+     */
+    private function storedProfiles(): array
+    {
+        $rows = (new Select($this->orm->withHeap(new Heap()), 'profile'))->orderBy('id')->fetchData();
+        return \array_map(
+            static fn(array $row): array => [
+                (int) $row['id'],
+                $row['user_id'] === null ? null : (int) $row['user_id'],
+                $row['image'],
+            ],
+            $rows,
+        );
     }
 }

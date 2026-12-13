@@ -1932,10 +1932,6 @@
       <code><![CDATA[$this->options['orderBy'] ?? $this->schema[Relation::ORDER_BY] ?? []]]></code>
       <code><![CDATA[$this->options['where'] ?? $this->schema[Relation::WHERE] ?? []]]></code>
       <code><![CDATA[$throughOuterKeys[$i]]]></code>
-      <code><![CDATA[[
-                'load' => $loader->isLoaded(),
-                'method' => $options['method'] ?? self::JOIN,
-            ] + ($options['pivot'] ?? [])]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$relation]]></code>
@@ -1950,9 +1946,6 @@
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$set]]></code>
     </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$options['pivot'] ?? []]]></code>
-    </MixedOperand>
     <MoreSpecificReturnType>
       <code><![CDATA[static]]></code>
     </MoreSpecificReturnType>

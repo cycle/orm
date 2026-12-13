@@ -73,12 +73,19 @@ class ManyToManyLoader extends JoinableLoader
     {
         /** @var ManyToManyLoader $loader */
         $loader = parent::withContext($parent, $options);
+        /** @var array $pivot */
+        $pivot = $options['pivot'] ?? [];
+        if (isset($options['using']) && !isset($pivot['as']) && !isset($pivot['using'])) {
+            // Reuse the pivot joined by with() without the eager loading prefix.
+            $pivot['as'] = $loader->getAlias() . '_pivot';
+        }
+
         $loader->pivot = $loader->pivot->withContext(
             $loader,
             [
                 'load' => $loader->isLoaded(),
                 'method' => $options['method'] ?? self::JOIN,
-            ] + ($options['pivot'] ?? []),
+            ] + $pivot,
         );
 
         return $loader;

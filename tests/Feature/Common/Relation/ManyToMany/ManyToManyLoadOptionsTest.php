@@ -16,6 +16,7 @@ use Cycle\ORM\Tests\Fixtures\TagContext;
 use Cycle\ORM\Tests\Fixtures\User;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
+use Testo\Data\DataSet;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
@@ -211,13 +212,15 @@ final class ManyToManyLoadOptionsTest extends OrmTestCase
     }
 
     #[Test]
-    public function loadUsingAJoinedRelationReadsItsColumns(): void
+    #[DataSet([[], []])]
+    #[DataSet([['pivot' => ['as' => 'links']], ['pivot' => ['using' => 'links']]])]
+    public function loadUsingAJoinedRelationReadsItsColumns(array $joinOptions, array $loadOptions): void
     {
         $this->orm = $this->withTagSchema([]);
 
         [$a, $b] = (new Select($this->orm, User::class))
-            ->with('tags', ['as' => 'picked', 'where' => ['@.level' => ['>=' => 5]]])
-            ->load('tags', ['using' => 'picked', 'pivot' => ['using' => 'picked_pivot']])
+            ->with('tags', ['as' => 'picked', 'where' => ['@.level' => ['>=' => 5]]] + $joinOptions)
+            ->load('tags', ['using' => 'picked'] + $loadOptions)
             ->orderBy('user.id')
             ->fetchAll();
 

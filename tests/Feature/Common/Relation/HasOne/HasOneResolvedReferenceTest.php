@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Tests\Feature\Common\Relation\HasOne;
 
+use Cycle\ORM\Exception\RelationException;
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\StdMapper;
 use Cycle\ORM\Reference\EmptyReference;
@@ -13,6 +14,7 @@ use Cycle\ORM\Schema;
 use Cycle\ORM\Select;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
+use Testo\Expect;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
@@ -160,6 +162,35 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
         Assert::same($this->storedProfiles(), [[1, null, 'image.png'], [2, 1, 'new.png']]);
     }
 
+    /**
+     * Only the scope of a reference to the target role says that it points to the same child.
+     */
+    #[Test]
+    public function referenceToAnotherRoleIsRejected(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $user->profile = new Reference('profile:copy', ['user_id' => 1]);
+
+        Expect::exception(RelationException::class);
+        $this->save($user);
+    }
+
+    #[Test]
+    public function referenceWithNullKeyOfParentWithZeroKeyLoadsChild(): void
+    {
+        $this->getDatabase()->table('user')->insertOne(['id' => 0, 'email' => 'zero@world.com']);
+        $this->getDatabase()->table('profile')->insertOne(['user_id' => 0, 'image' => 'zero.png']);
+        (new Select($this->orm, 'profile'))->where('user_id', 0)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(0)->fetchOne();
+
+        $user->profile = new Reference('profile', ['user_id' => null]);
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, 1, 'image.png'], [2, null, 'zero.png']]);
+    }
+
     #[Test]
     public function emptyReferenceRemovesEagerLoadedChild(): void
     {
@@ -201,6 +232,15 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
                 ],
             ],
             'profile' => [
+                Schema::MAPPER => StdMapper::class,
+                Schema::DATABASE => 'default',
+                Schema::TABLE => 'profile',
+                Schema::PRIMARY_KEY => 'id',
+                Schema::FIND_BY_KEYS => ['user_id'],
+                Schema::COLUMNS => ['id', 'user_id', 'image'],
+                Schema::RELATIONS => [],
+            ],
+            'profile:copy' => [
                 Schema::MAPPER => StdMapper::class,
                 Schema::DATABASE => 'default',
                 Schema::TABLE => 'profile',

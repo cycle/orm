@@ -72,6 +72,21 @@ final class MergeCommandTest
         Assert::count($command, 1);
     }
 
+    public function mergesSameDatabaseColumnsWithoutYieldingTheChildAgain(): void
+    {
+        $db = $this->db();
+        $primary = $this->insert($db, ['id' => 1]);
+        $child = $this->insert($db, ['name' => 'merged']);
+        $foreign = $this->insert($this->db(), ['name' => 'foreign']);
+        $command = new MergeCommand($primary);
+        $command->addCommand($child);
+        $command->addCommand($foreign);
+
+        Assert::same(\iterator_to_array($command), [$primary, $foreign]);
+        Assert::same($primary->getStoreData(), ['name' => 'merged', 'id' => 1]);
+        Assert::same($child->getDatabase(), $db);
+    }
+
     public function commandsOfAnotherDatabaseAreYieldedAfterPrimary(): void
     {
         $db = $this->db();

@@ -68,18 +68,17 @@ final class MergeCommand implements CommandInterface, \IteratorAggregate, \Count
 
     public function getIterator(): \Generator
     {
-        // Build primary command
+        $commands = [$this->primary];
         foreach ($this->commands as $command) {
             if (!$command instanceof StoreCommand || $command->getDatabase() !== $this->primary->getDatabase()) {
+                $commands[] = $command;
                 continue;
             }
             foreach ($command->getStoreData() as $column => $value) {
                 $this->primary->registerColumn($column, $value);
             }
-            $command->setDatabase(null);
         }
-        yield $this->primary;
-        yield from $this->commands;
+        yield from $commands;
     }
 
     public function count(): int

@@ -134,7 +134,7 @@ final class RelationMap
     /**
      * Replaces in the node each reference the mapper resolved while hydrating with its entity, as eager loading
      * leaves it: such a mapper puts the entity into the entity itself, so the node kept the reference alone.
-     * Only the references {@see init()} made are replaced, not the ones given in the data.
+     * The relations given in the data are left as they are.
      *
      * @param array $data The data given to {@see init()}.
      */

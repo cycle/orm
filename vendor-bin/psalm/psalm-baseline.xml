@@ -921,9 +921,6 @@
     </MixedAssignment>
   </file>
   <file src="src/Parser/Typecast.php">
-    <DocblockTypeContradiction>
-      <code><![CDATA[$reflection->getParameters()[1]]]></code>
-    </DocblockTypeContradiction>
     <MixedArgument>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
@@ -944,16 +941,10 @@
       <code><![CDATA[$e->getCode()]]></code>
       <code><![CDATA[$e->getCode()]]></code>
     </PossiblyInvalidArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getName]]></code>
-    </PossiblyNullReference>
     <PossiblyUndefinedVariable>
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$key]]></code>
     </PossiblyUndefinedVariable>
-    <RedundantConditionGivenDocblockType>
-      <code><![CDATA[$reflection->getParameters()[1]?->getType()]]></code>
-    </RedundantConditionGivenDocblockType>
   </file>
   <file src="src/Reference/Promise.php">
     <MixedArgument>

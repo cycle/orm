@@ -46,8 +46,8 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
     }
 
     /**
-     * The node holds the child entity, not a reference, so `HasOne::prepare()` skips the scope comparison
-     * and resolves the assigned reference with loading allowed: the heap still answers it before a SELECT.
+     * The node holds the child entity, not a reference, so `HasOne::prepare()` compares the scope of the reference
+     * assigned with the parent keys and looks the child up in the heap only.
      */
     #[Test]
     public function referenceOfSameChildQueriesNothing(): void
@@ -130,6 +130,34 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
         $this->save($user);
 
         Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);
+    }
+
+    #[Test]
+    public function referenceResolvedToNullRemovesChild(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $reference = new Reference('profile', ['user_id' => 1]);
+        $reference->setValue(null);
+        $user->profile = $reference;
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, null, 'image.png']]);
+    }
+
+    #[Test]
+    public function referenceResolvedToAnotherChildReplacesChild(): void
+    {
+        (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+
+        $reference = new Reference('profile', ['user_id' => 1]);
+        $reference->setValue($this->orm->make('profile', ['image' => 'new.png']));
+        $user->profile = $reference;
+        $this->save($user);
+
+        Assert::same($this->storedProfiles(), [[1, null, 'image.png'], [2, 1, 'new.png']]);
     }
 
     #[Test]

@@ -40,14 +40,24 @@ class HasOne extends AbstractRelation
         $original = $node->getRelation($this->getName());
         $tuple->state->setRelation($this->getName(), $related);
 
-        if ($original !== null && !$load && $this->isSameChild($original, $related, $node)) {
-            if (\is_object($original) && !$original instanceof ReferenceInterface && $this->heap->get($original) !== null) {
+        if ($original instanceof ReferenceInterface) {
+            $same = !$load && $this->compareReferences($original, $related);
+            if (!$same) {
+                $original = $this->resolve($original, true);
+                $node->setRelation($this->getName(), $original);
+            }
+        } else {
+            $same = \is_object($original) && !$load && $this->isSameChild($related, $node);
+            if ($same && $this->heap->get($original) !== null) {
                 // The reference points to the child in the node, which the heap still holds: store its changes.
                 \assert($related instanceof ReferenceInterface);
                 $related->setValue($original);
                 $related = $original;
                 $tuple->state->setRelation($this->getName(), $related);
             }
+        }
+
+        if ($same) {
             $original = $related instanceof ReferenceInterface ? $this->resolve($related, false) : $related;
             if ($original === null) {
                 // not found in heap
@@ -55,9 +65,6 @@ class HasOne extends AbstractRelation
                 $tuple->state->setRelationStatus($this->getName(), RelationInterface::STATUS_RESOLVED);
                 return;
             }
-            $node->setRelation($this->getName(), $original);
-        } elseif ($original instanceof ReferenceInterface) {
-            $original = $this->resolve($original, true);
             $node->setRelation($this->getName(), $original);
         }
 
@@ -108,12 +115,8 @@ class HasOne extends AbstractRelation
      * The node holds the child entity instead of its reference after eager loading: the child may have left the heap
      * since, so the reference assigned is compared with the parent keys, not loaded.
      */
-    private function isSameChild(mixed $original, mixed $related, Node $node): bool
+    private function isSameChild(mixed $related, Node $node): bool
     {
-        if ($original instanceof ReferenceInterface) {
-            return $this->compareReferences($original, $related);
-        }
-
         // A reference with a value, an empty one included, resolves without a query, so it takes the usual path,
         // as does one to another role, which the usual path rejects.
         if (!$related instanceof ReferenceInterface || $related->hasValue() || $related->getRole() !== $this->target) {

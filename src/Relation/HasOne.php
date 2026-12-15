@@ -41,8 +41,9 @@ class HasOne extends AbstractRelation
         $tuple->state->setRelation($this->getName(), $related);
 
         if ($original !== null && !$load && $this->isSameChild($original, $related, $node)) {
-            if (!$original instanceof ReferenceInterface && $this->heap->get($original) !== null) {
+            if (\is_object($original) && !$original instanceof ReferenceInterface && $this->heap->get($original) !== null) {
                 // The reference points to the child in the node, which the heap still holds: store its changes.
+                \assert($related instanceof ReferenceInterface);
                 $related->setValue($original);
                 $related = $original;
                 $tuple->state->setRelation($this->getName(), $related);
@@ -104,18 +105,6 @@ class HasOne extends AbstractRelation
     }
 
     /**
-     * A driver may return the parent key as a string, as SQL Server does, unlike a reference built by hand:
-     * integers and strings are compared as strings, as the heap indexes them, so `'1e2'` and `'100'` still differ.
-     * Other values must be identical: a miss only costs the usual path.
-     */
-    private static function isSameKey(mixed $a, mixed $b): bool
-    {
-        return (\is_int($a) || \is_string($a)) && (\is_int($b) || \is_string($b))
-            ? (string) $a === (string) $b
-            : $a === $b;
-    }
-
-    /**
      * The node holds the child entity instead of its reference after eager loading: the child may have left the heap
      * since, so the reference assigned is compared with the parent keys, not loaded.
      */
@@ -132,21 +121,7 @@ class HasOne extends AbstractRelation
         }
 
         $scope = $this->getReferenceScope($node);
-        if ($scope === null || $scope === []) {
-            return false;
-        }
 
-        $relatedScope = $related->getScope();
-        if (\count($relatedScope) !== \count($scope)) {
-            return false;
-        }
-
-        foreach ($scope as $key => $value) {
-            if (!\array_key_exists($key, $relatedScope) || !self::isSameKey($value, $relatedScope[$key])) {
-                return false;
-            }
-        }
-
-        return true;
+        return $scope !== null && $scope !== [] && self::isSameScope($scope, $related->getScope());
     }
 }

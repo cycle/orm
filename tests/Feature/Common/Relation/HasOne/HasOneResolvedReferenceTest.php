@@ -206,8 +206,9 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
     #[BeforeTest]
     public function setUp(): void
     {
-        $this->makeTable('user', ['id' => 'primary', 'email' => 'string']);
-        $this->getDatabase()->table('user')->insertMultiple(['email'], [['first@world.com']]);
+        // Not an identity column: a parent with key 0 is inserted, which MySQL and SQL Server refuse for one.
+        $this->makeTable('user', ['id' => 'integer', 'email' => 'string'], pk: ['id']);
+        $this->getDatabase()->table('user')->insertMultiple(['id', 'email'], [[1, 'first@world.com']]);
         $this->makeTable('profile', ['id' => 'primary', 'user_id' => 'integer,null', 'image' => 'string']);
         $this->getDatabase()->table('profile')->insertMultiple(['user_id', 'image'], [[1, 'image.png']]);
 

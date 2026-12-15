@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Tests\Unit\Relation;
 
+use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Heap\State;
 use Cycle\ORM\ORMInterface;
@@ -88,6 +89,7 @@ final class HasOneTest
         $orm->allows('getSchema')->andReturn($this->schema);
         $orm->allows('getService')->with(MapperProviderInterface::class)->andReturn(m::mock(MapperProviderInterface::class));
         $orm->allows('getService')->with(EntityProviderInterface::class)->andReturn(m::mock(EntityProviderInterface::class));
+        $orm->allows('getHeap')->andReturn(new Heap());
 
         return new HasOne($orm, 'user', 'profile', 'profile', [
             Relation::INNER_KEY => 'id',

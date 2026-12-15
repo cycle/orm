@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Relation;
 
+use Cycle\ORM\Heap\HeapInterface;
+use Cycle\ORM\Heap\Node;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Reference\ReferenceInterface;
 use Cycle\ORM\Relation\Traits\HasSomeTrait;
@@ -22,9 +24,12 @@ class HasOne extends AbstractRelation
     use HasSomeTrait;
     use ToOneTrait;
 
+    private HeapInterface $heap;
+
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         $this->entityProvider = $orm->getService(EntityProviderInterface::class);
+        $this->heap = $orm->getHeap();
 
         parent::__construct($orm, $role, $name, $target, $schema);
     }
@@ -36,16 +41,29 @@ class HasOne extends AbstractRelation
         $tuple->state->setRelation($this->getName(), $related);
 
         if ($original instanceof ReferenceInterface) {
-            if (!$load && $this->compareReferences($original, $related)) {
-                $original = $related instanceof ReferenceInterface ? $this->resolve($related, false) : $related;
-                if ($original === null) {
-                    // not found in heap
-                    $node->setRelation($this->getName(), $related);
-                    $tuple->state->setRelationStatus($this->getName(), RelationInterface::STATUS_RESOLVED);
-                    return;
-                }
-            } else {
+            $same = !$load && $this->compareReferences($original, $related);
+            if (!$same) {
                 $original = $this->resolve($original, true);
+                $node->setRelation($this->getName(), $original);
+            }
+        } else {
+            $same = \is_object($original) && !$load && $this->isSameChild($related, $node);
+            if ($same && $this->heap->get($original) !== null) {
+                // The reference points to the child in the node, which the heap still holds: store its changes.
+                \assert($related instanceof ReferenceInterface);
+                $related->setValue($original);
+                $related = $original;
+                $tuple->state->setRelation($this->getName(), $related);
+            }
+        }
+
+        if ($same) {
+            $original = $related instanceof ReferenceInterface ? $this->resolve($related, false) : $related;
+            if ($original === null) {
+                // not found in heap
+                $node->setRelation($this->getName(), $related);
+                $tuple->state->setRelationStatus($this->getName(), RelationInterface::STATUS_RESOLVED);
+                return;
             }
             $node->setRelation($this->getName(), $original);
         }
@@ -91,5 +109,22 @@ class HasOne extends AbstractRelation
         $rTuple = $pool->offsetGet($related);
         $this->applyChanges($tuple, $rTuple);
         $rTuple->state->setRelationStatus($this->getTargetRelationName(), RelationInterface::STATUS_RESOLVED);
+    }
+
+    /**
+     * The node holds the child entity instead of its reference after eager loading: the child may have left the heap
+     * since, so the reference assigned is compared with the parent keys, not loaded.
+     */
+    private function isSameChild(mixed $related, Node $node): bool
+    {
+        // A reference with a value, an empty one included, resolves without a query, so it takes the usual path,
+        // as does one to another role, which the usual path rejects.
+        if (!$related instanceof ReferenceInterface || $related->hasValue() || $related->getRole() !== $this->target) {
+            return false;
+        }
+
+        $scope = $this->getReferenceScope($node);
+
+        return $scope !== null && $scope !== [] && self::isSameScope($scope, $related->getScope());
     }
 }

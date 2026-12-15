@@ -60,6 +60,24 @@ final class HasOneEagerReferenceTest extends OrmTestCase
         Assert::same($this->storedProfiles(), [[1, 1, 'image.png']]);
     }
 
+    /**
+     * A scope with other keys than the parent keys does not say it is the same child, even when it finds it.
+     */
+    #[Test]
+    public function referenceWithOtherScopeIsLoaded(): void
+    {
+        $user = (new Select($this->orm, 'user'))->load('profile')->wherePK(1)->fetchOne();
+        $profile = $user->profile;
+
+        $user->profile = $reference = new Reference('profile', ['user_id' => 1, 'image' => 'image.png']);
+        $this->captureReadQueries();
+        $this->save($user);
+        $this->assertNumReads(1);
+
+        Assert::same($reference->getValue(), $profile);
+        Assert::same($this->storedProfiles(), [[1, 1, 'image.png']]);
+    }
+
     #[Test]
     public function emptyReferenceRemovesChild(): void
     {

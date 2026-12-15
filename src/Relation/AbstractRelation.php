@@ -79,6 +79,26 @@ abstract class AbstractRelation implements ActiveRelationInterface, \Stringable
         return \sprintf('`%s` (%s)->%s', $this->name, $this::class, $this->target);
     }
 
+    /**
+     * Compares two scopes key by key, in any order. A driver may return a key as a string, as SQL Server does,
+     * unlike a reference built by hand: integers and strings are compared as strings, as the heap indexes them,
+     * so `'1e2'` and `'100'` still differ. Other values must be identical: a miss only costs a query.
+     */
+    protected static function isSameScope(array $a, array $b): bool
+    {
+        if (\count($a) !== \count($b)) {
+            return false;
+        }
+
+        foreach (\array_keys($a) as $key) {
+            if (!\array_key_exists($key, $b) || !self::isSameKey($a[$key], $b[$key])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     protected function isNullable(): bool
     {
         // return $this->schema[Relation::NULLABLE] ?? false;
@@ -133,26 +153,6 @@ abstract class AbstractRelation implements ActiveRelationInterface, \Stringable
             return self::isSameScope($related->getScope(), $original->getScope());
         }
         return false;
-    }
-
-    /**
-     * Compares two scopes key by key, in any order. A driver may return a key as a string, as SQL Server does,
-     * unlike a reference built by hand: integers and strings are compared as strings, as the heap indexes them,
-     * so `'1e2'` and `'100'` still differ. Other values must be identical: a miss only costs a query.
-     */
-    protected static function isSameScope(array $a, array $b): bool
-    {
-        if (\count($a) !== \count($b)) {
-            return false;
-        }
-
-        foreach (\array_keys($a) as $key) {
-            if (!\array_key_exists($key, $b) || !self::isSameKey($a[$key], $b[$key])) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static function isSameKey(mixed $a, mixed $b): bool

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Tests\Unit\Relation;
 
+use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Heap\Node;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Reference\Reference;
@@ -63,6 +64,7 @@ final class MorphedHasOneTest
         $orm->allows('getSchema')->andReturn(m::mock(SchemaInterface::class));
         $orm->allows('getService')->with(MapperProviderInterface::class)->andReturn(m::mock(MapperProviderInterface::class));
         $orm->allows('getService')->with(EntityProviderInterface::class)->andReturn(m::mock(EntityProviderInterface::class));
+        $orm->allows('getHeap')->andReturn(new Heap());
 
         return new MorphedHasOne($orm, 'user', 'image', 'image', [
             Relation::INNER_KEY => 'id',

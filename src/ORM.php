@@ -9,7 +9,7 @@ use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\HeapInterface;
 use Cycle\ORM\Heap\HookableHeapInterface;
 use Cycle\ORM\Heap\Node;
-use Cycle\ORM\Mapper\RelationCleanerInterface;
+use Cycle\ORM\Mapper\RelationCleaningMapperInterface;
 use Cycle\ORM\Select\SourceInterface;
 use Cycle\ORM\Service\EntityFactoryInterface;
 use Cycle\ORM\Service\EntityProviderInterface;
@@ -295,7 +295,7 @@ final class ORM implements ORMInterface, Destroyable
                         $role = $node->getRole();
                         if (!isset($cleaners[$role])) {
                             $mapper = $mapperProvider->getMapper($role);
-                            $cleaners[$role] = $mapper instanceof RelationCleanerInterface
+                            $cleaners[$role] = $mapper instanceof RelationCleaningMapperInterface
                                 ? $mapper->getRelationCleaner() ?? false
                                 : false;
                         }

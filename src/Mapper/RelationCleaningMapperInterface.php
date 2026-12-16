@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Mapper;
 
+use Cycle\ORM\MapperInterface;
+
 /**
  * A mapper that can unset the relation properties of its entities, so that `Heap::clean()` frees a graph of linked
  * entities at once instead of leaving it to the garbage collector.
  *
  * @see \Cycle\ORM\Options::withCleanHeapRelations()
  */
-interface RelationCleanerInterface
+interface RelationCleaningMapperInterface extends MapperInterface
 {
     /**
      * Gives what unsets the relation properties of an entity of the mapper's role, or NULL if the role has no

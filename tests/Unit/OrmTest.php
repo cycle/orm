@@ -12,7 +12,7 @@ use Cycle\ORM\FactoryInterface;
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\Node;
-use Cycle\ORM\Mapper\RelationCleanerInterface;
+use Cycle\ORM\Mapper\RelationCleaningMapperInterface;
 use Cycle\ORM\MapperInterface;
 use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
@@ -163,11 +163,11 @@ final class OrmTest
     public function mapperGivesRelationCleanerOncePerRole(): void
     {
         $cleaned = [];
-        $user = \Mockery::mock(MapperInterface::class, RelationCleanerInterface::class);
+        $user = \Mockery::mock(RelationCleaningMapperInterface::class);
         $user->shouldReceive('getRelationCleaner')->once()->andReturn(static function (object $e) use (&$cleaned): void {
             $cleaned[] = $e;
         });
-        $tag = \Mockery::mock(MapperInterface::class, RelationCleanerInterface::class);
+        $tag = \Mockery::mock(RelationCleaningMapperInterface::class);
         $tag->shouldReceive('getRelationCleaner')->once()->andReturnNull();
         $factory = \Mockery::mock(FactoryInterface::class);
         $factory->shouldReceive('mapper')->andReturnUsing(

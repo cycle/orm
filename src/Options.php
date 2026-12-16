@@ -58,7 +58,7 @@ final class Options
 
     /**
      * If TRUE, `Heap::clean()` unsets the relation properties of every entity it forgets, through mappers that
-     * implement {@see Mapper\RelationCleanerInterface}, so a graph of linked entities is freed at once
+     * implement {@see Mapper\RelationCleaningMapperInterface}, so a graph of linked entities is freed at once
      * instead of waiting for the garbage collector. An entity is not usable with its relations after the clean.
      * `Heap::destroy()` and `ORM::destroy()` clean the heap the same way. A heap that is cloned or just goes out of
      * scope unsets nothing.

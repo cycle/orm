@@ -14,7 +14,7 @@ use Cycle\ORM\SchemaInterface;
  *
  * Supports table inheritance using hidden entity field.
  */
-class Mapper extends DatabaseMapper implements RelationCleanerInterface
+class Mapper extends DatabaseMapper implements RelationCleaningMapperInterface
 {
     use SingleTableTrait;
 

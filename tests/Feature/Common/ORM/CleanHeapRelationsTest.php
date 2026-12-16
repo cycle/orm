@@ -70,6 +70,57 @@ final class CleanHeapRelationsTest extends OrmTestCase
     }
 
     #[Test]
+    public function cleanDropsReferenceOfLazyRelation(): void
+    {
+        $this->useMapper(Mapper::class, clean: true);
+        $profile = (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+
+        $this->orm->getHeap()->clean();
+
+        $this->captureReadQueries();
+        try {
+            $profile->user;
+            Assert::fail('The relation must not resolve after the clean.');
+        } catch (\RuntimeException) {
+        }
+        $this->assertNumReads(0);
+    }
+
+    #[Test]
+    public function cleanUnsetsPrivateRelation(): void
+    {
+        $this->useMapper(Mapper::class, clean: true);
+        $user = (new Select($this->orm, 'user'))->load('privateRelation')->wherePK(1)->fetchOne();
+        $property = new \ReflectionProperty(User::class, 'privateRelation');
+        Assert::true($property->isInitialized($user));
+
+        $this->orm->getHeap()->clean();
+
+        Assert::false($property->isInitialized($user));
+    }
+
+    /**
+     * An entity the user made is of the entity class itself, not of its proxy.
+     */
+    #[Test]
+    public function cleanUnsetsRelationsOfEntityMadeByUser(): void
+    {
+        $this->useMapper(Mapper::class, clean: true);
+        $user = new User();
+        $user->email = 'new@world.com';
+        $user->balance = 1;
+        $user->profile = new LinkedProfile();
+        $user->profile->image = 'new.png';
+        $this->save($user);
+
+        $this->orm->getHeap()->clean();
+
+        Assert::false((new \ReflectionProperty(User::class, 'profile'))->isInitialized($user));
+        Assert::false(\property_exists($user, '__cycle_orm_rel_data'));
+        Assert::same($user->email, 'new@world.com');
+    }
+
+    #[Test]
     public function relationsStayWithoutOption(): void
     {
         $this->useMapper(Mapper::class, clean: false);
@@ -154,6 +205,16 @@ final class CleanHeapRelationsTest extends OrmTestCase
                         Relation::TARGET => 'profile',
                         Relation::SCHEMA => [
                             Relation::CASCADE => true,
+                            Relation::INNER_KEY => 'id',
+                            Relation::OUTER_KEY => 'user_id',
+                        ],
+                    ],
+                    'privateRelation' => [
+                        Relation::TYPE => Relation::HAS_ONE,
+                        Relation::TARGET => 'profile',
+                        Relation::SCHEMA => [
+                            Relation::CASCADE => true,
+                            Relation::NULLABLE => true,
                             Relation::INNER_KEY => 'id',
                             Relation::OUTER_KEY => 'user_id',
                         ],

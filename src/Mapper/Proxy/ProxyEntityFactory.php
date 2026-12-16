@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Mapper\Proxy;
 
+use Cycle\ORM\EntityProxyInterface;
 use Cycle\ORM\Mapper\Proxy\Hydrator\ClassPropertiesExtractor;
 use Cycle\ORM\Mapper\Proxy\Hydrator\ClosureHydrator;
 use Cycle\ORM\Mapper\Proxy\Hydrator\PropertyMap;
@@ -24,9 +25,6 @@ class ProxyEntityFactory
 
     /** @var PropertyMap[] */
     private array $classProperties = [];
-
-    /** @var array<class-string, list<array{\Closure, list<string>}>> Bound unsetters of relation properties. */
-    private array $cleaners = [];
 
     private Instantiator $instantiator;
     private \Closure $initializer;
@@ -68,30 +66,29 @@ class ProxyEntityFactory
     }
 
     /**
-     * Unsets the relation properties of an entity, as {@see create()} leaves them, and drops the references
-     * a proxy keeps for them.
+     * Creates what unsets the relation properties of an entity and drops the references a proxy keeps for them.
+     * A property holding NULL stays: it links nothing.
+     *
+     * @return null|\Closure(object): void NULL if there are no relations.
      */
-    public function cleanRelations(RelationMap $relMap, object $entity): void
+    public function createRelationCleaner(RelationMap $relMap): ?\Closure
     {
-        $class = $entity::class;
-        if (!isset($this->cleaners[$class])) {
-            $this->cleaners[$class] = [];
-            $scopes = $this->getEntityProperties($entity, $relMap)[ClassPropertiesExtractor::KEY_RELATIONS];
-            /** @var array<string, list<string>> $properties */
-            $properties = $scopes->getProperties();
-            foreach ($properties as $scope => $names) {
-                $cleaner = \Closure::bind($this->initializer, null, $scope === '' ? $class : $scope);
-                \assert($cleaner !== null);
-                $this->cleaners[$class][] = [$cleaner, $names];
-            }
+        if ($relMap->getRelations() === []) {
+            return null;
         }
 
-        foreach ($this->cleaners[$class] as [$cleaner, $names]) {
-            $cleaner($entity, $names);
-        }
-        if (\property_exists($entity, '__cycle_orm_rel_data')) {
-            $entity->__cycle_orm_rel_data = [];
-        }
+        /** @var array<class-string, list<\Closure(object): void>> $cleaners */
+        $cleaners = [];
+
+        return function (object $entity) use ($relMap, &$cleaners): void {
+            foreach ($cleaners[$entity::class] ??= $this->bindRelationCleaners($relMap, $entity) as $cleaner) {
+                $cleaner($entity);
+            }
+            if ($entity instanceof EntityProxyInterface) {
+                /** @psalm-suppress NoInterfaceProperties {@see EntityProxyTrait} declares it. */
+                $entity->__cycle_orm_rel_data = [];
+            }
+        };
     }
 
     /**
@@ -209,6 +206,32 @@ class ProxyEntityFactory
         }
 
         return $className;
+    }
+
+    /**
+     * Binds an unsetter to each scope the relation properties of the entity class are declared in.
+     *
+     * @return list<\Closure(object): void>
+     */
+    private function bindRelationCleaners(RelationMap $relMap, object $entity): array
+    {
+        $result = [];
+        /** @var array<string, list<string>> $scopes */
+        $scopes = $this->getEntityProperties($entity, $relMap)[ClassPropertiesExtractor::KEY_RELATIONS]->getProperties();
+        foreach ($scopes as $scope => $names) {
+            $cleaner = \Closure::bind(static function (object $entity) use ($names): void {
+                foreach ($names as $name) {
+                    // The unset of a property already unset, as of a lazy relation, would call `__unset()` of the proxy.
+                    if (isset($entity->$name)) {
+                        unset($entity->$name);
+                    }
+                }
+            }, null, $scope === PropertyMap::PUBLIC_CLASS ? $entity::class : $scope);
+            \assert($cleaner !== null);
+            $result[] = $cleaner;
+        }
+
+        return $result;
     }
 
     /**

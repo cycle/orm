@@ -68,8 +68,8 @@ class Mapper extends DatabaseMapper implements RelationCleanerInterface
         return $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
-    public function cleanRelations(object $entity): void
+    public function getRelationCleaner(): ?\Closure
     {
-        $this->entityFactory->cleanRelations($this->relationMap, $entity);
+        return $this->entityFactory->createRelationCleaner($this->relationMap);
     }
 }

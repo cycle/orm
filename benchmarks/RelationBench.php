@@ -9,6 +9,7 @@ use Cycle\ORM\Benchmarks\Support\Environment;
 use Cycle\ORM\Benchmarks\Support\Post;
 use Cycle\ORM\Benchmarks\Support\User;
 use Cycle\ORM\Heap\Heap;
+use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
 use Cycle\ORM\Select;
 use Tally\Attribute\Before;
@@ -113,6 +114,21 @@ final class RelationBench
             $this->orm->prepareServices();
         });
         $this->loadArticlesWithTags();
+    }
+
+    /**
+     * Cleaning a heap of 20 users, each linked with 10 of 200 posts, with the relations of every entity unset.
+     */
+    public function benchCleanHeapRelations(): void
+    {
+        $this->meter->exclude(function (): void {
+            if (!$this->orm->getService(Options::class)->cleanHeapRelations) {
+                $this->orm = $this->orm->with(options: (new Options())->withCleanHeapRelations(true));
+                $this->orm->prepareServices();
+            }
+            $this->orm->getRepository(User::class)->select()->load('posts')->where('id', '<=', 20)->fetchAll();
+        });
+        $this->orm->getHeap()->clean();
     }
 
     private function loadArticlesWithTags(): void

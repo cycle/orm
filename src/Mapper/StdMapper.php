@@ -60,10 +60,14 @@ final class StdMapper extends DatabaseMapper implements RelationCleanerInterface
         );
     }
 
-    public function cleanRelations(object $entity): void
+    public function getRelationCleaner(): ?\Closure
     {
-        foreach ($this->relationMap->getRelations() as $name => $relation) {
-            unset($entity->{$name});
-        }
+        $names = \array_keys($this->relationMap->getRelations());
+
+        return $names === [] ? null : static function (object $entity) use ($names): void {
+            foreach ($names as $name) {
+                unset($entity->{$name});
+            }
+        };
     }
 }

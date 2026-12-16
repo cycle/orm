@@ -286,12 +286,21 @@ final class ORM implements ORMInterface, Destroyable
 
         if ($this->heap instanceof HookableHeapInterface) {
             $mapperProvider = $this->mapperProvider;
+            /** @var array<non-empty-string, (\Closure(object): void)|false> $cleaners FALSE: nothing to unset. */
+            $cleaners = [];
             $this->heap->setHook(
                 HeapHook::Clean,
                 $this->options->cleanHeapRelations
-                    ? static function (object $entity, Node $node) use ($mapperProvider): void {
-                        $mapper = $mapperProvider->getMapper($node->getRole());
-                        $mapper instanceof RelationCleanerInterface and $mapper->cleanRelations($entity);
+                    ? static function (object $entity, Node $node) use ($mapperProvider, &$cleaners): void {
+                        $role = $node->getRole();
+                        if (!isset($cleaners[$role])) {
+                            $mapper = $mapperProvider->getMapper($role);
+                            $cleaners[$role] = $mapper instanceof RelationCleanerInterface
+                                ? $mapper->getRelationCleaner() ?? false
+                                : false;
+                        }
+                        $cleaner = $cleaners[$role];
+                        $cleaner instanceof \Closure and $cleaner($entity);
                     }
                 : null,
             );

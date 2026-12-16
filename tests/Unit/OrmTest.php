@@ -8,9 +8,12 @@ use Cycle\Database\Config\DatabaseConfig;
 use Cycle\Database\DatabaseManager;
 use Cycle\ORM\Config\RelationConfig;
 use Cycle\ORM\Factory;
+use Cycle\ORM\FactoryInterface;
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\Node;
+use Cycle\ORM\Mapper\RelationCleanerInterface;
+use Cycle\ORM\MapperInterface;
 use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
 use Cycle\ORM\Schema;
@@ -152,6 +155,37 @@ final class OrmTest
         Assert::same($cleaned, [$entity]);
         Assert::false($heap->has($entity));
         Assert::null($heap->setHook(HeapHook::Clean, null));
+    }
+
+    /**
+     * A role without relations gives no cleaner, and is not asked again either.
+     */
+    public function mapperGivesRelationCleanerOncePerRole(): void
+    {
+        $cleaned = [];
+        $user = \Mockery::mock(MapperInterface::class, RelationCleanerInterface::class);
+        $user->shouldReceive('getRelationCleaner')->once()->andReturn(static function (object $e) use (&$cleaned): void {
+            $cleaned[] = $e;
+        });
+        $tag = \Mockery::mock(MapperInterface::class, RelationCleanerInterface::class);
+        $tag->shouldReceive('getRelationCleaner')->once()->andReturnNull();
+        $factory = \Mockery::mock(FactoryInterface::class);
+        $factory->shouldReceive('mapper')->andReturnUsing(
+            static fn(ORM $orm, string $role): MapperInterface => $role === 'user' ? $user : $tag,
+        );
+        $orm = new ORM($factory, new Schema([]), options: (new Options())->withCleanHeapRelations(true));
+        $users = [new \stdClass(), new \stdClass(), new \stdClass()];
+        $heap = $orm->getHeap();
+        $heap->attach($users[0], new Node(Node::MANAGED, ['id' => 1], 'user'));
+        $heap->attach($users[1], new Node(Node::MANAGED, ['id' => 2], 'user'));
+        $heap->attach(new \stdClass(), new Node(Node::MANAGED, ['id' => 1], 'tag'));
+        $heap->attach(new \stdClass(), new Node(Node::MANAGED, ['id' => 2], 'tag'));
+
+        $heap->clean();
+        $heap->attach($users[2], new Node(Node::MANAGED, ['id' => 3], 'user'));
+        $heap->clean();
+
+        Assert::same($cleaned, $users);
     }
 
     public function unknownServiceIsRejected(): never

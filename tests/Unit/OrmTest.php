@@ -8,8 +8,13 @@ use Cycle\Database\Config\DatabaseConfig;
 use Cycle\Database\DatabaseManager;
 use Cycle\ORM\Config\RelationConfig;
 use Cycle\ORM\Factory;
+use Cycle\ORM\FactoryInterface;
 use Cycle\ORM\Heap\Heap;
+use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\Node;
+use Cycle\ORM\Mapper\DisposingMapperInterface;
+use Cycle\ORM\MapperInterface;
+use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
 use Cycle\ORM\Schema;
 use Cycle\ORM\Service\MapperProviderInterface;
@@ -109,6 +114,74 @@ final class OrmTest
         Assert::false($clone->getHeap()->has($entity));
         Assert::true($heap->has($entity));
         Assert::notSame($clone->getService(MapperProviderInterface::class), $orm->getService(MapperProviderInterface::class));
+    }
+
+    /**
+     * Without {@see ORM::prepareServices()} the providers and the heap hook still link back to the ORM.
+     */
+    public function destroyFreesOrmWithoutGarbageCollector(): void
+    {
+        $heap = new Heap();
+        $orm = new ORM(
+            factory: new Factory(
+                new DatabaseManager(new DatabaseConfig([])),
+                RelationConfig::getDefault(),
+                new SimpleFactory(),
+            ),
+            schema: new Schema([]),
+            heap: $heap,
+            options: (new Options())->withDisposeOnHeapClean(true),
+        );
+        $weak = \WeakReference::create($orm);
+
+        $orm->destroy();
+        unset($orm);
+
+        Assert::null($weak->get());
+    }
+
+    public function destroyDestroysGivenHeap(): void
+    {
+        $heap = $this->heapWith($entity = new \stdClass());
+        $orm = $this->createOrm(heap: $heap);
+        $disposed = [];
+        $hook = static function (object $e) use (&$disposed): void {
+            $disposed[] = $e;
+        };
+        $heap->setHook(HeapHook::Clean, $hook);
+
+        $orm->destroy();
+
+        Assert::same($disposed, [$entity]);
+        Assert::false($heap->has($entity));
+        Assert::null($heap->setHook(HeapHook::Clean, null));
+    }
+
+    public function heapCleanSkipsMapperUnableToDispose(): void
+    {
+        $disposed = [];
+        $user = \Mockery::mock(DisposingMapperInterface::class);
+        $user->shouldReceive('dispose')->andReturnUsing(static function (object $e) use (&$disposed): void {
+            $disposed[] = $e;
+        });
+        $tag = \Mockery::mock(MapperInterface::class);
+        $factory = \Mockery::mock(FactoryInterface::class);
+        $factory->shouldReceive('mapper')->andReturnUsing(
+            static fn(ORM $orm, string $role): MapperInterface => $role === 'user' ? $user : $tag,
+        );
+        $orm = new ORM($factory, new Schema([]), options: (new Options())->withDisposeOnHeapClean(true));
+        $users = [new \stdClass(), new \stdClass(), new \stdClass()];
+        $heap = $orm->getHeap();
+        $heap->attach($users[0], new Node(Node::MANAGED, ['id' => 1], 'user'));
+        $heap->attach($users[1], new Node(Node::MANAGED, ['id' => 2], 'user'));
+        $heap->attach(new \stdClass(), new Node(Node::MANAGED, ['id' => 1], 'tag'));
+        $heap->attach(new \stdClass(), new Node(Node::MANAGED, ['id' => 2], 'tag'));
+
+        $heap->clean();
+        $heap->attach($users[2], new Node(Node::MANAGED, ['id' => 3], 'user'));
+        $heap->clean();
+
+        Assert::same($disposed, $users);
     }
 
     public function unknownServiceIsRejected(): never

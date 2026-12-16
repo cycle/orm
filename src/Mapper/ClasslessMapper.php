@@ -7,7 +7,7 @@ namespace Cycle\ORM\Mapper;
 use Cycle\ORM\Mapper\Proxy\ClasslessProxyFactory;
 use Cycle\ORM\ORMInterface;
 
-final class ClasslessMapper extends DatabaseMapper
+final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInterface
 {
     protected ClasslessProxyFactory $entityFactory;
 
@@ -48,5 +48,10 @@ final class ClasslessMapper extends DatabaseMapper
     public function fetchRelations(object $entity): array
     {
         return $this->entityFactory->extractRelations($this->relationMap, $entity);
+    }
+
+    public function dispose(object $entity): void
+    {
+        $this->entityFactory->dispose($this->relationMap, $entity);
     }
 }

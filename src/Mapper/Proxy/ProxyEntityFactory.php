@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Mapper\Proxy;
 
+use Cycle\ORM\EntityProxyInterface;
 use Cycle\ORM\Mapper\Proxy\Hydrator\ClassPropertiesExtractor;
 use Cycle\ORM\Mapper\Proxy\Hydrator\ClosureHydrator;
 use Cycle\ORM\Mapper\Proxy\Hydrator\PropertyMap;
@@ -24,6 +25,9 @@ class ProxyEntityFactory
 
     /** @var PropertyMap[] */
     private array $classProperties = [];
+
+    /** @var array<class-string, list<\Closure(object): void>> Unsetters of relation properties, one per scope. */
+    private array $relationUnsetters = [];
 
     private Instantiator $instantiator;
     private \Closure $initializer;
@@ -62,6 +66,26 @@ class ProxyEntityFactory
         }
 
         return $proxy;
+    }
+
+    /**
+     * Unsets the relation properties of an entity and the state of a proxy. Field values stay, and so does
+     * a relation property holding NULL: it links nothing.
+     */
+    public function dispose(RelationMap $relMap, object $entity): void
+    {
+        foreach ($this->relationUnsetters[$entity::class] ??= $this->bindRelationUnsetters($relMap, $entity) as $unsetter) {
+            $unsetter($entity);
+        }
+        /**
+         * The map leads to every mapper and the database: an entity the user keeps would hold them. It is not set on
+         * a proxy already disposed of, where the unset would call `__unset()`, which reads the map.
+         *
+         * @psalm-suppress NoInterfaceProperties {@see EntityProxyTrait} declares them.
+         */
+        if ($entity instanceof EntityProxyInterface && isset($entity->__cycle_orm_rel_map)) {
+            unset($entity->__cycle_orm_rel_data, $entity->__cycle_orm_rel_map);
+        }
     }
 
     /**
@@ -179,6 +203,32 @@ class ProxyEntityFactory
         }
 
         return $className;
+    }
+
+    /**
+     * Binds an unsetter to each scope the relation properties of the entity class are declared in.
+     *
+     * @return list<\Closure(object): void>
+     */
+    private function bindRelationUnsetters(RelationMap $relMap, object $entity): array
+    {
+        $result = [];
+        /** @var array<string, list<string>> $scopes */
+        $scopes = $this->getEntityProperties($entity, $relMap)[ClassPropertiesExtractor::KEY_RELATIONS]->getProperties();
+        foreach ($scopes as $scope => $names) {
+            $unsetter = \Closure::bind(static function (object $entity) use ($names): void {
+                foreach ($names as $name) {
+                    // The unset of a property already unset, as of a lazy relation, would call `__unset()` of the proxy.
+                    if (isset($entity->$name)) {
+                        unset($entity->$name);
+                    }
+                }
+            }, null, $scope === PropertyMap::PUBLIC_CLASS ? $entity::class : $scope);
+            \assert($unsetter !== null);
+            $result[] = $unsetter;
+        }
+
+        return $result;
     }
 
     /**

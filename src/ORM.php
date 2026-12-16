@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Cycle\ORM;
 
 use Cycle\ORM\Heap\Heap;
+use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\HeapInterface;
+use Cycle\ORM\Heap\HookableHeapInterface;
 use Cycle\ORM\Heap\Node;
+use Cycle\ORM\Mapper\DisposingMapperInterface;
 use Cycle\ORM\Select\SourceInterface;
 use Cycle\ORM\Service\EntityFactoryInterface;
 use Cycle\ORM\Service\EntityProviderInterface;
@@ -28,12 +31,13 @@ use Cycle\ORM\Service\SourceProviderInterface;
 use Cycle\ORM\Service\TypecastProviderInterface;
 use Cycle\ORM\Transaction\CommandGenerator;
 use Cycle\ORM\Transaction\CommandGeneratorInterface;
+use Internal\Destroy\Destroyable;
 use JetBrains\PhpStorm\ExpectedValues;
 
 /**
  * Central class ORM, provides access to various pieces of the system and manages schema state.
  */
-final class ORM implements ORMInterface
+final class ORM implements ORMInterface, Destroyable
 {
     private HeapInterface $heap;
     private CommandGeneratorInterface $commandGenerator;
@@ -57,8 +61,8 @@ final class ORM implements ORMInterface
     ) {
         $this->heap = $heap ?? new Heap();
         $this->commandGenerator = $commandGenerator ?? new CommandGenerator();
-        $this->resetRegistry();
         $this->options = $options ?? new Options();
+        $this->resetRegistry();
     }
 
     public function resolveRole(string|object $entity): string
@@ -168,7 +172,10 @@ final class ORM implements ORMInterface
         ?HeapInterface $heap = null,
         ?Options $options = null,
     ): ORMInterface {
-        $heap ??= clone $this->heap;
+        // A heap serves one ORM: it has a single clean hook, and the new ORM sets its own.
+        if ($heap === null || $heap === $this->heap) {
+            $heap = clone $this->heap;
+        }
         $heap->clean();
 
         return new self(
@@ -219,6 +226,23 @@ final class ORM implements ORMInterface
     }
 
     /**
+     * Destroys the heap and unlinks the services that link back to this ORM, so it is freed without waiting for the
+     * garbage collector. The ORM is unusable afterwards.
+     */
+    public function destroy(): void
+    {
+        $this->heap instanceof Destroyable ? $this->heap->destroy() : $this->heap->clean();
+
+        unset(
+            $this->relationProvider,
+            $this->mapperProvider,
+            $this->repositoryProvider,
+            $this->entityProvider,
+            $this->entityFactory,
+        );
+    }
+
+    /**
      * Reset related objects cache.
      */
     public function __clone()
@@ -262,5 +286,28 @@ final class ORM implements ORMInterface
             $this->indexProvider,
             $this->roleResolver,
         );
+
+        if ($this->heap instanceof HookableHeapInterface) {
+            $mapperProvider = $this->mapperProvider;
+            /** @var array<non-empty-string, (\Closure(object): void)|false> $disposers FALSE: the mapper cannot dispose. */
+            $disposers = [];
+            $this->heap->setHook(
+                HeapHook::Clean,
+                $this->options->disposeOnHeapClean
+                    ? static function (object $entity, Node $node) use ($mapperProvider, &$disposers): void {
+                        $role = $node->getRole();
+                        if (!isset($disposers[$role])) {
+                            $mapper = $mapperProvider->getMapper($role);
+                            $disposers[$role] = $mapper instanceof DisposingMapperInterface
+                                ? $mapper->dispose(...)
+                                : false;
+                        }
+                        /** @var (\Closure(object): void)|false $disposer */
+                        $disposer = $disposers[$role];
+                        $disposer === false or $disposer($entity);
+                    }
+                : null,
+            );
+        }
     }
 }

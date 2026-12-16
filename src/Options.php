@@ -22,6 +22,11 @@ final class Options
     public bool $groupByToDeduplicate = false;
 
     /**
+     * @readonly
+     */
+    public bool $disposeOnHeapClean = false;
+
+    /**
      * If TRUE, ORM will ignore relations on uninitialized Entity properties.
      * In this case, `unset($entity->relation)` will not change the relation when saving,
      * and it will hydrate it if the relation is loaded in the query.
@@ -48,6 +53,22 @@ final class Options
     {
         $clone = clone $this;
         $clone->groupByToDeduplicate = $value;
+        return $clone;
+    }
+
+    /**
+     * If TRUE, `Heap::clean()` disposes of every entity it forgets, through mappers that implement
+     * {@see Mapper\DisposingMapperInterface}, so a graph of linked entities is freed at once instead of waiting for
+     * the garbage collector. After the clean such an object must not be used as an entity of the ORM, and its field
+     * values are not guaranteed. `Heap::destroy()` and `ORM::destroy()` clean the heap the same way. A heap that is
+     * cloned or just goes out of scope disposes of nothing.
+     *
+     * If FALSE, `Heap::clean()` only forgets the entities.
+     */
+    public function withDisposeOnHeapClean(bool $value): static
+    {
+        $clone = clone $this;
+        $clone->disposeOnHeapClean = $value;
         return $clone;
     }
 }

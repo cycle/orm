@@ -62,6 +62,37 @@ final class ClasslessProxyFactoryTest
         Assert::same($entity->posts, ['plain']);
     }
 
+    public function disposeDropsReferenceAndValueOfRelations(): void
+    {
+        $factory = new ClasslessProxyFactory();
+        $relMap = $this->relationMap();
+        $entity = $factory->create($relMap, 'classless_user', ['id']);
+        $entity->id = 1;
+        $entity->posts = new Reference('post', ['user_id' => 1]);
+        $entity->tags = ['tag'];
+
+        $factory->dispose($relMap, $entity);
+
+        Assert::same($factory->entityToArray($entity), ['id' => 1]);
+        Assert::false(isset($entity->__cycle_orm_rel_map));
+    }
+
+    public function disposeUnsetsRelationsOfObjectMadeByUser(): void
+    {
+        $factory = new ClasslessProxyFactory();
+        $std = (object) ['id' => 1, 'posts' => ['post']];
+        $custom = new class {
+            public int $id = 1;
+            private array $posts = ['post'];
+        };
+
+        $factory->dispose($this->relationMap(), $std);
+        $factory->dispose($this->relationMap(), $custom);
+
+        Assert::same((array) $std, ['id' => 1]);
+        Assert::same($factory->entityToArray($custom), ['id' => 1]);
+    }
+
     public function extractRelationsReturnsEveryRelation(): void
     {
         $factory = new ClasslessProxyFactory();

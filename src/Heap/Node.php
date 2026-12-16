@@ -32,6 +32,7 @@ final class Node
 
     /**
      * @param array<string, mixed> $data
+     * @param non-empty-string $role
      */
     public function __construct(
         #[ExpectedValues(valuesFromClass: self::class)]
@@ -134,6 +135,9 @@ final class Node
         return 1;
     }
 
+    /**
+     * @return non-empty-string $role
+     */
     public function getRole(): string
     {
         return $this->role;

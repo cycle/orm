@@ -1671,8 +1671,6 @@
       <code><![CDATA[$role]]></code>
       <code><![CDATA[$schema]]></code>
       <code><![CDATA[$schema]]></code>
-      <code><![CDATA[$schema->aliases]]></code>
-      <code><![CDATA[$schema->schema]]></code>
       <code><![CDATA[$target]]></code>
       <code><![CDATA[$target]]></code>
       <code><![CDATA[$target]]></code>

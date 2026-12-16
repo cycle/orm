@@ -74,7 +74,7 @@ final class ClasslessProxyFactoryTest
         $factory->dispose($relMap, $entity);
 
         Assert::same($factory->entityToArray($entity), ['id' => 1]);
-        Assert::same($entity->__cycle_orm_rel_map->getRelations(), []);
+        Assert::false(isset($entity->__cycle_orm_rel_map));
     }
 
     public function disposeUnsetsRelationsOfObjectMadeByUser(): void

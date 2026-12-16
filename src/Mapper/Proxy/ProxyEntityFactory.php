@@ -29,7 +29,6 @@ class ProxyEntityFactory
     /** @var array<class-string, list<\Closure(object): void>> Unsetters of relation properties, one per scope. */
     private array $relationUnsetters = [];
 
-    private RelationMap $emptyRelationMap;
     private Instantiator $instantiator;
     private \Closure $initializer;
 
@@ -37,7 +36,6 @@ class ProxyEntityFactory
         private ClosureHydrator $hydrator,
         private ClassPropertiesExtractor $propertiesExtractor,
     ) {
-        $this->emptyRelationMap = RelationMap::empty();
         $this->instantiator = new Instantiator();
         $this->initializer = static function (object $entity, array $properties): void {
             foreach ($properties as $name) {
@@ -71,7 +69,7 @@ class ProxyEntityFactory
     }
 
     /**
-     * Unsets the relation properties of an entity and empties the state of a proxy. Field values stay, and so does
+     * Unsets the relation properties of an entity and the state of a proxy. Field values stay, and so does
      * a relation property holding NULL: it links nothing.
      */
     public function dispose(RelationMap $relMap, object $entity): void
@@ -79,15 +77,14 @@ class ProxyEntityFactory
         foreach ($this->relationUnsetters[$entity::class] ??= $this->bindRelationUnsetters($relMap, $entity) as $unsetter) {
             $unsetter($entity);
         }
-        if ($entity instanceof EntityProxyInterface) {
-            /** @psalm-suppress NoInterfaceProperties {@see EntityProxyTrait} declares it. */
-            $entity->__cycle_orm_rel_data = [];
-            /**
-             * The map of the role leads to every mapper and the database: an entity the user keeps would hold them.
-             *
-             * @psalm-suppress NoInterfaceProperties
-             */
-            $entity->__cycle_orm_rel_map = $this->emptyRelationMap;
+        /**
+         * The map leads to every mapper and the database: an entity the user keeps would hold them. It is not set on
+         * a proxy already disposed of, where the unset would call `__unset()`, which reads the map.
+         *
+         * @psalm-suppress NoInterfaceProperties {@see EntityProxyTrait} declares them.
+         */
+        if ($entity instanceof EntityProxyInterface && isset($entity->__cycle_orm_rel_map)) {
+            unset($entity->__cycle_orm_rel_data, $entity->__cycle_orm_rel_map);
         }
     }
 

@@ -18,13 +18,6 @@ class ClasslessProxyFactory
     /** @var array<class-string, \Closure(object, RelationMap): void> Unsetters of relation properties. */
     private array $relationUnsetters = [];
 
-    private RelationMap $emptyRelationMap;
-
-    public function __construct()
-    {
-        $this->emptyRelationMap = RelationMap::empty();
-    }
-
     /**
      * Create empty entity
      *
@@ -53,20 +46,18 @@ class ClasslessProxyFactory
     }
 
     /**
-     * Unsets the relation properties of an entity and empties the state of a proxy. Field values stay.
+     * Unsets the relation properties of an entity and the state of a proxy. Field values stay.
      */
     public function dispose(RelationMap $relMap, object $entity): void
     {
         ($this->relationUnsetters[$entity::class] ??= $this->bindRelationUnsetter($entity::class))($entity, $relMap);
         if ($entity instanceof EntityProxyInterface) {
-            /** @psalm-suppress NoInterfaceProperties {@see ClasslessProxyTrait} declares it. */
-            $entity->__cycle_orm_rel_data = [];
             /**
-             * The map of the role leads to every mapper and the database: an entity the user keeps would hold them.
+             * The map leads to every mapper and the database: an entity the user keeps would hold them.
              *
-             * @psalm-suppress NoInterfaceProperties
+             * @psalm-suppress NoInterfaceProperties {@see ClasslessProxyTrait} declares them.
              */
-            $entity->__cycle_orm_rel_map = $this->emptyRelationMap;
+            unset($entity->__cycle_orm_rel_data, $entity->__cycle_orm_rel_map);
         }
     }
 

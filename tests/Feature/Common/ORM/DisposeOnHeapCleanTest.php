@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM\Tests\Feature\Common\ORM;
 
 use Cycle\ORM\Mapper\ClasslessMapper;
+use Cycle\ORM\Mapper\DisposingMapperInterface;
 use Cycle\ORM\Mapper\Mapper;
 use Cycle\ORM\Mapper\StdMapper;
 use Cycle\ORM\Options;
@@ -99,8 +100,35 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
         $this->orm->getHeap()->clean();
 
         $this->captureReadQueries();
-        Assert::null(@$profile->user);
+        try {
+            $profile->user;
+            Assert::fail('The relation is read from a disposed entity.');
+        } catch (\Error $e) {
+            Assert::string($e->getMessage())->contains('must not be accessed before initialization');
+        }
         $this->assertNumReads(0);
+    }
+
+    /**
+     * An entity can be in the heaps of two ORMs, and each of them disposes of it.
+     *
+     * @param class-string $mapper
+     */
+    #[Test]
+    #[DataSet([Mapper::class], 'proxy')]
+    #[DataSet([StdMapper::class], 'std')]
+    #[DataSet([ClasslessMapper::class], 'classless')]
+    public function entityIsDisposedOfTwice(string $mapper): void
+    {
+        $this->useMapper($mapper, dispose: true);
+        [, $profile] = $this->loadPair();
+        $disposer = $this->orm->getMapper('profile');
+        \assert($disposer instanceof DisposingMapperInterface);
+
+        $disposer->dispose($profile);
+        $disposer->dispose($profile);
+
+        Assert::same($profile->image, 'image.png');
     }
 
     #[Test]
@@ -118,11 +146,15 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
 
     /**
      * An entity the user made is of the entity class itself, not of its proxy.
+     *
+     * @param class-string $mapper
      */
     #[Test]
-    public function cleanUnsetsRelationsOfEntityMadeByUser(): void
+    #[DataSet([Mapper::class], 'proxy')]
+    #[DataSet([ClasslessMapper::class], 'classless')]
+    public function cleanUnsetsRelationsOfEntityMadeByUser(string $mapper): void
     {
-        $this->useMapper(Mapper::class, dispose: true);
+        $this->useMapper($mapper, dispose: true);
         $user = new User();
         $user->email = 'new@world.com';
         $user->balance = 1;
@@ -222,7 +254,8 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
         unset($orm);
         \gc_collect_cycles();
 
-        Assert::null($mapper->get());
+        // Not `Assert::null()`: on a failure it would render the whole ORM and run out of memory.
+        Assert::true($mapper->get() === null);
         Assert::same($user->email, 'hello@world.com');
     }
 
@@ -252,7 +285,7 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
      */
     private function useMapper(string $mapper, bool $dispose): void
     {
-        $entity = static fn(string $class): array => $mapper === Mapper::class ? [Schema::ENTITY => $class] : [];
+        $entity = static fn(string $class): array => $mapper === StdMapper::class ? [] : [Schema::ENTITY => $class];
 
         $this->orm = $this->withSchema(new Schema([
             'user' => $entity(User::class) + [

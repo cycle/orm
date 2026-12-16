@@ -148,6 +148,7 @@ class ProxyEntityFactory
     {
         $result = [];
         foreach ((array) $entity as $key => $value) {
+            $key = (string) $key;
             $result[$key[0] === "\0" ? \substr($key, \strrpos($key, "\0", 1) + 1) : $key] = $value;
         }
 

@@ -39,9 +39,9 @@ interface MapperInterface
     /**
      * Hydrate entity with dataset.
      *
-     * @template T
+     * @template T of object
      *
-     * @param object<T> $entity
+     * @param T $entity
      * @param array $data Prepared (typecasted) data
      *
      * @return T

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.41.0@35fbd67ccfa9dcc634493673b0c24a5d684c57fe">
+<files psalm-version="7.42.0@deecc8e86e48a33d1e9f6ac199041085344def1d">
   <file src="src/Collection/DoctrineCollectionFactory.php">
     <IncompatibleTypeParameters>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
@@ -174,6 +174,10 @@
       <code><![CDATA[$name]]></code>
       <code><![CDATA[$name]]></code>
     </MixedAssignment>
+    <MixedOperand>
+      <code><![CDATA[$name]]></code>
+      <code><![CDATA[$name]]></code>
+    </MixedOperand>
     <RedundantCondition>
       <code><![CDATA[$this->waitScope]]></code>
       <code><![CDATA[\property_exists($this, 'waitScope')]]></code>
@@ -463,6 +467,7 @@
     <MixedAssignment>
       <code><![CDATA[$result[$field]]]></code>
       <code><![CDATA[$result[$field]]]></code>
+      <code><![CDATA[$solid]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
@@ -515,17 +520,15 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$this->role]]></code>
     </ArgumentTypeCoercion>
-    <InvalidArgument>
-      <code><![CDATA[\array_keys($this->columns + $this->parentColumns)]]></code>
-    </InvalidArgument>
     <MissingParamType>
-      <code><![CDATA[$entity]]></code>
       <code><![CDATA[$entity]]></code>
     </MissingParamType>
     <MixedArgument>
       <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$entity]]></code>
     </MixedArgument>
+    <MixedArgumentTypeCoercion>
+      <code><![CDATA[\array_keys($this->columns + $this->parentColumns)]]></code>
+    </MixedArgumentTypeCoercion>
   </file>
   <file src="src/Mapper/DatabaseMapper.php">
     <ArgumentTypeCoercion>
@@ -577,14 +580,9 @@
     <MixedArgument>
       <code><![CDATA[$currentData]]></code>
     </MixedArgument>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$key]]></code>
-      <code><![CDATA[$key]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$currentData]]></code>
       <code><![CDATA[$currentData[$key]]]></code>
-      <code><![CDATA[$field]]></code>
       <code><![CDATA[$relations]]></code>
       <code><![CDATA[$result[$key[0] === "\0" ? \substr($key, \strrpos($key, "\0", 1) + 1) : $key]]]></code>
       <code><![CDATA[$value]]></code>
@@ -697,8 +695,6 @@
       <code><![CDATA[$currentData]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[$key]]></code>
-      <code><![CDATA[$key]]></code>
       <code><![CDATA[$properties]]></code>
       <code><![CDATA[$scope === '' ? $class : $scope]]></code>
     </MixedArgumentTypeCoercion>
@@ -735,7 +731,6 @@
   <file src="src/Mapper/StdMapper.php">
     <MissingParamType>
       <code><![CDATA[$entity]]></code>
-      <code><![CDATA[$entity]]></code>
     </MissingParamType>
     <MixedArgument>
       <code><![CDATA[$entity]]></code>
@@ -744,9 +739,6 @@
     <MixedAssignment>
       <code><![CDATA[$v]]></code>
     </MixedAssignment>
-    <MixedReturnStatement>
-      <code><![CDATA[$entity]]></code>
-    </MixedReturnStatement>
   </file>
   <file src="src/Mapper/Traits/SingleTableTrait.php">
     <MixedArrayOffset>
@@ -761,11 +753,6 @@
       <code><![CDATA[$class]]></code>
       <code><![CDATA[$key]]></code>
     </MixedAssignment>
-  </file>
-  <file src="src/MapperInterface.php">
-    <InvalidDocblock>
-      <code><![CDATA[object<T>]]></code>
-    </InvalidDocblock>
   </file>
   <file src="src/ORM.php">
     <ArgumentTypeCoercion>
@@ -1059,6 +1046,7 @@
     </MixedArgumentTypeCoercion>
     <MixedArrayOffset>
       <code><![CDATA[$data[$pk[0]]]]></code>
+      <code><![CDATA[$result[$data[$k]]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$data[$k]]]></code>
@@ -1070,6 +1058,7 @@
       <code><![CDATA[$result]]></code>
     </MixedReturnStatement>
     <PossiblyInvalidArgument>
+      <code><![CDATA[$ids]]></code>
       <code><![CDATA[$options]]></code>
     </PossiblyInvalidArgument>
     <PropertyNotSetInConstructor>
@@ -1173,6 +1162,9 @@
             $this->schema[Relation::COLLECTION_TYPE] ?? null,
         )->collect($data)]]></code>
     </MixedReturnStatement>
+    <PossiblyInvalidArgument>
+      <code><![CDATA[$related]]></code>
+    </PossiblyInvalidArgument>
     <PossiblyNullArgument>
       <code><![CDATA[$original]]></code>
       <code><![CDATA[$related]]></code>
@@ -1724,6 +1716,9 @@
       <code><![CDATA[?string]]></code>
       <code><![CDATA[array]]></code>
     </MixedReturnTypeCoercion>
+    <UnsupportedPropertyReferenceUsage>
+      <code><![CDATA[$this->subclasses[$item[self::PARENT]][$role] = &$this->subclasses[$role]]]></code>
+    </UnsupportedPropertyReferenceUsage>
   </file>
   <file src="src/Select.php">
     <ArgumentTypeCoercion>
@@ -1752,6 +1747,7 @@
     <MixedArgument>
       <code><![CDATA[$row]]></code>
       <code><![CDATA[$row]]></code>
+      <code><![CDATA[$row[LoaderInterface::ROLE_KEY] ?? $role]]></code>
       <code><![CDATA[$subOption]]></code>
       <code><![CDATA[$subOption]]></code>
     </MixedArgument>
@@ -1774,6 +1770,7 @@
       <code><![CDATA[$row[$p]]]></code>
     </MixedReturnStatement>
     <MixedReturnTypeCoercion>
+      <code><![CDATA[$result]]></code>
       <code><![CDATA[Iterator::createWithServices(
             $this->heap,
             $this->schema,
@@ -2120,6 +2117,7 @@
     </MixedAssignment>
     <MixedOperand>
       <code><![CDATA[$alias]]></code>
+      <code><![CDATA[$alias]]></code>
       <code><![CDATA[$options['as']]]></code>
     </MixedOperand>
     <PossiblyNullArrayOffset>
@@ -2267,16 +2265,6 @@
       <code><![CDATA[getAlias]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/Select/Traits/OrderByTrait.php">
-    <InvalidNullableReturnType>
-      <code><![CDATA[SelectQuery]]></code>
-    </InvalidNullableReturnType>
-  </file>
-  <file src="src/Select/Traits/WhereTrait.php">
-    <InvalidNullableReturnType>
-      <code><![CDATA[SelectQuery]]></code>
-    </InvalidNullableReturnType>
-  </file>
   <file src="src/Select/UpdateLoader.php">
     <MixedArgument>
       <code><![CDATA[$this->define(SchemaInterface::COLUMNS)]]></code>
@@ -2287,6 +2275,14 @@
     </MixedArgumentTypeCoercion>
   </file>
   <file src="src/Service/Implementation/EntityFactory.php">
+    <InvalidReturnStatement>
+      <code><![CDATA[$e]]></code>
+      <code><![CDATA[$mapper->hydrate($e, $relMap->init($this, $node, $castedData))]]></code>
+      <code><![CDATA[$relationData === [] ? $e : $mapper->hydrate($e, $relationData)]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[object]]></code>
+    </InvalidReturnType>
     <MixedArgument>
       <code><![CDATA[$role]]></code>
     </MixedArgument>
@@ -2305,13 +2301,15 @@
       <code><![CDATA[$pk]]></code>
       <code><![CDATA[$role]]></code>
     </MixedAssignment>
-    <NoValue>
-      <code><![CDATA[return $mapper->hydrate($e, $relMap->init($this, $node, $castedData));]]></code>
-    </NoValue>
     <PossiblyInvalidArgument>
       <code><![CDATA[$role]]></code>
       <code><![CDATA[$role]]></code>
     </PossiblyInvalidArgument>
+  </file>
+  <file src="src/Service/Implementation/EntityProvider.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$role]]></code>
+    </ArgumentTypeCoercion>
   </file>
   <file src="src/Service/Implementation/IndexProvider.php">
     <MixedArgument>

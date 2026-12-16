@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Cycle\ORM;
 
+use Cycle\ORM\Heap\HeapInterface;
 use Cycle\ORM\Heap\Node;
-use Cycle\ORM\Reference\ReferenceInterface;
+use Cycle\ORM\Reference\EmptyReference;
 use Cycle\ORM\Relation\ActiveRelationInterface;
+use Cycle\ORM\Relation\BelongsTo;
 use Cycle\ORM\Relation\DependencyInterface;
+use Cycle\ORM\Relation\Embedded;
+use Cycle\ORM\Relation\HasOne;
+use Cycle\ORM\Relation\RefersTo;
 use Cycle\ORM\Relation\RelationInterface;
 use Cycle\ORM\Relation\SameRowRelationInterface;
 use Cycle\ORM\Relation\ShadowBelongsTo;
@@ -33,11 +38,28 @@ final class RelationMap
     /** @var array<non-empty-string, SameRowRelationInterface> */
     private array $embedded = [];
 
-    private function __construct(array $innerRelations, array $outerRelations)
-    {
+    /**
+     * Relations whose reference resolves to a single entity, so it can be taken from the heap by its scope.
+     * A collection cannot: the heap does not know whether it holds all of its items.
+     * Empty unless {@see Options::$resolveRelationsFromHeap} gave a heap.
+     *
+     * @var array<array-key, true>
+     */
+    private array $toOne = [];
+
+    private function __construct(
+        array $innerRelations,
+        array $outerRelations,
+        private readonly ?HeapInterface $heap = null,
+    ) {
         $this->innerRelations = $innerRelations;
 
         foreach ($innerRelations as $name => $relation) {
+            if ($heap !== null && ($relation instanceof BelongsTo || $relation instanceof RefersTo
+                || $relation instanceof HasOne || $relation instanceof Embedded)) {
+                $this->toOne[$name] = true;
+            }
+
             if ($relation instanceof DependencyInterface) {
                 $this->dependencies[$name] = $relation;
             } elseif ($relation instanceof SameRowRelationInterface) {
@@ -48,7 +70,10 @@ final class RelationMap
         }
     }
 
-    public static function build(OrmInterface $orm, string $role): self
+    /**
+     * @param HeapInterface|null $heap The heap to take lazy to-one relations from, if any.
+     */
+    public static function build(OrmInterface $orm, string $role, ?HeapInterface $heap = null): self
     {
         $factory = $orm->getFactory();
         $schema = $orm->getSchema();
@@ -76,7 +101,7 @@ final class RelationMap
             $parent = $schema->define($parent, SchemaInterface::PARENT);
         }
 
-        $result = new self($relations, $outerRelations);
+        $result = new self($relations, $outerRelations, $heap);
 
         foreach ($outerRelations as $outerRole => $relations) {
             foreach ($relations as $container => $relationSchema) {
@@ -112,7 +137,14 @@ final class RelationMap
                     continue;
                 }
 
-                $data[$name] = $relation->initReference($node);
+                $reference = $relation->initReference($node);
+                $data[$name] = $reference;
+                // A to-one entity already in the heap is set as eager loading sets it, and the reference is dropped.
+                // The lookup is the one `resolve($reference, false)` makes, without its calls.
+                if (isset($this->toOne[$name]) && !$reference->hasValue() && !$reference instanceof EmptyReference) {
+                    \assert($this->heap !== null);
+                    $data[$name] = $this->heap->find($reference->getRole(), $reference->getScope()) ?? $reference;
+                }
                 $node->setRelation($name, $data[$name]);
                 continue;
             }
@@ -129,26 +161,6 @@ final class RelationMap
         }
 
         return $data;
-    }
-
-    /**
-     * Replaces in the node each reference the mapper resolved while hydrating with its entity, as eager loading
-     * leaves it: such a mapper puts the entity into the entity itself, so the node kept the reference alone.
-     * The relations given in the data are left as they are.
-     *
-     * @param array $data The data given to {@see init()}.
-     */
-    public function dropResolvedReferences(Node $node, array $data): void
-    {
-        foreach ($node->getRelations() as $name => $value) {
-            if (\array_key_exists($name, $data) || !$value instanceof ReferenceInterface || !$value->hasValue()) {
-                continue;
-            }
-            $related = $value->getValue();
-            if (\is_object($related) && !\is_iterable($related)) {
-                $node->setRelation($name, $related);
-            }
-        }
     }
 
     /**

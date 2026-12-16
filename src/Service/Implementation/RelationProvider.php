@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM\Service\Implementation;
 
 use Cycle\ORM\Exception\ORMException;
+use Cycle\ORM\Heap\HeapInterface;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\RelationMap;
 use Cycle\ORM\Service\RelationProviderInterface;
@@ -17,8 +18,12 @@ final class RelationProvider implements RelationProviderInterface
     /** @var array<non-empty-string, RelationMap> */
     private array $relMaps = [];
 
+    /**
+     * @param HeapInterface|null $heap The heap relation maps take lazy to-one relations from, if any.
+     */
     public function __construct(
         private ?ORMInterface $orm,
+        private readonly ?HeapInterface $heap = null,
     ) {}
 
     /**
@@ -33,7 +38,7 @@ final class RelationProvider implements RelationProviderInterface
             throw new ORMException('Relation Map is not prepared.');
         }
 
-        return $this->relMaps[$entity] = RelationMap::build($this->orm, $entity);
+        return $this->relMaps[$entity] = RelationMap::build($this->orm, $entity, $this->heap);
     }
 
     public function prepareRelationMaps(): void

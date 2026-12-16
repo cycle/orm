@@ -100,9 +100,6 @@ final class EntityFactory implements EntityFactoryInterface
         /** Entity should be attached before {@see RelationMap::init()} running */
         $this->heap->attach($e, $node, $this->indexProvider->getIndexes($rRole));
 
-        $e = $mapper->hydrate($e, $relMap->init($this, $node, $castedData));
-        $relMap->dropResolvedReferences($node, $castedData);
-
-        return $e;
+        return $mapper->hydrate($e, $relMap->init($this, $node, $castedData));
     }
 }

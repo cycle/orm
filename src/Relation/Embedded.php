@@ -132,11 +132,7 @@ final class Embedded implements SameRowRelationInterface
         $original = $tuple->node->getRelation($this->getName());
 
         if ($related instanceof ReferenceInterface) {
-            // The node holds the entity a mapper resolved while hydrating, even if the mapper kept the reference.
-            if (
-                $related === $original
-                || ($original !== null && $related->hasValue() && $related->getValue() === $original)
-            ) {
+            if ($related === $original) {
                 if (!$related->hasValue() || $this->resolve($related, false) === null) {
                     // do not update non resolved and non changed promises
                     return;

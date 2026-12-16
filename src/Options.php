@@ -27,6 +27,11 @@ final class Options
     public bool $disposeOnHeapClean = false;
 
     /**
+     * @readonly
+     */
+    public bool $resolveRelationsFromHeap = false;
+
+    /**
      * If TRUE, ORM will ignore relations on uninitialized Entity properties.
      * In this case, `unset($entity->relation)` will not change the relation when saving,
      * and it will hydrate it if the relation is loaded in the query.
@@ -69,6 +74,21 @@ final class Options
     {
         $clone = clone $this;
         $clone->disposeOnHeapClean = $value;
+        return $clone;
+    }
+
+    /**
+     * If TRUE, a lazy to-one relation (BelongsTo, RefersTo, HasOne, Embedded) whose entity is already in the heap
+     * gets that entity while the entity is created, as eager loading sets it, and keeps no reference.
+     * Such a relation no longer resolves when first read, and the related entities link each other at once:
+     * see {@see withDisposeOnHeapClean()} to free them on `Heap::clean()` without the garbage collector.
+     *
+     * If FALSE, the relation keeps a reference until it is read.
+     */
+    public function withResolveRelationsFromHeap(bool $value): static
+    {
+        $clone = clone $this;
+        $clone->resolveRelationsFromHeap = $value;
         return $clone;
     }
 }

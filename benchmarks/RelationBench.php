@@ -66,6 +66,21 @@ final class RelationBench
     }
 
     /**
+     * 100 posts whose 10 authors are already in the heap, for the memory the loaded posts keep. As in
+     * {@see benchManyToManyEagerMemory()}, no entity is freed inside the count.
+     */
+    public function benchBelongsToFromHeapMemory(): void
+    {
+        $this->meter->exclude(function (): void {
+            $this->previous[] = $this->orm;
+            $this->orm = $this->orm->with(heap: new Heap());
+            $this->orm->prepareServices();
+            $this->orm->getRepository(User::class)->select()->where('id', '<=', 10)->fetchAll();
+        });
+        $this->orm->getRepository(Post::class)->select()->orderBy('id')->limit(100)->fetchAll();
+    }
+
+    /**
      * 20 users with their 200 posts, loaded by a second query.
      */
     #[Expected(instructions: '14.78M', cycles: '20.19M', memory: '16.57KiB')]

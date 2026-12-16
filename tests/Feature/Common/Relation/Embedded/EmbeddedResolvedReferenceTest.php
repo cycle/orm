@@ -6,6 +6,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\Embedded;
 
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\StdMapper;
+use Cycle\ORM\Options;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
 use Cycle\ORM\Select;
@@ -15,8 +16,8 @@ use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
 /**
- * A lazy embedding already in the heap: the mapper resolves it while hydrating,
- * and the node keeps the embedded entity instead of the reference.
+ * A lazy embedding already in the heap: the embedding is taken from the heap before hydrating,
+ * so the entity and the node hold it as after eager loading, and no reference is kept.
  */
 final class EmbeddedResolvedReferenceTest extends OrmTestCase
 {
@@ -110,6 +111,7 @@ final class EmbeddedResolvedReferenceTest extends OrmTestCase
                 Schema::RELATIONS => [],
             ],
         ]));
+        $this->orm = $this->orm->with(options: (new Options())->withResolveRelationsFromHeap(true));
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\HasOne;
 
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\StdMapper;
+use Cycle\ORM\Options;
 use Cycle\ORM\Reference\Reference;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
@@ -16,7 +17,7 @@ use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
 /**
- * A lazy HasOne with a string parent key, whose child the mapper resolved from the heap while hydrating.
+ * A lazy HasOne with a string parent key, whose child is taken from the heap before hydrating.
  */
 final class HasOneStringKeyResolvedReferenceTest extends OrmTestCase
 {
@@ -94,6 +95,7 @@ final class HasOneStringKeyResolvedReferenceTest extends OrmTestCase
                 Schema::RELATIONS => [],
             ],
         ]));
+        $this->orm = $this->orm->with(options: (new Options())->withResolveRelationsFromHeap(true));
     }
 
     /**

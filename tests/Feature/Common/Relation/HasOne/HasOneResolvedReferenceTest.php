@@ -7,6 +7,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\HasOne;
 use Cycle\ORM\Exception\RelationException;
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\StdMapper;
+use Cycle\ORM\Options;
 use Cycle\ORM\Reference\EmptyReference;
 use Cycle\ORM\Reference\Reference;
 use Cycle\ORM\Relation;
@@ -19,8 +20,8 @@ use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
 /**
- * A lazy HasOne whose child is already in the heap: the mapper resolves it while hydrating,
- * and the node keeps the child entity instead of the reference.
+ * A lazy HasOne whose child is already in the heap: the child is taken from the heap before hydrating,
+ * so the entity and the node hold it as after eager loading, and no reference is kept.
  */
 final class HasOneResolvedReferenceTest extends OrmTestCase
 {
@@ -250,6 +251,7 @@ final class HasOneResolvedReferenceTest extends OrmTestCase
                 Schema::RELATIONS => [],
             ],
         ]));
+        $this->orm = $this->orm->with(options: (new Options())->withResolveRelationsFromHeap(true));
     }
 
     /**

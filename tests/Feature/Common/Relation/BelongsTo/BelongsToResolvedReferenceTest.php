@@ -6,6 +6,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\BelongsTo;
 
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\StdMapper;
+use Cycle\ORM\Options;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
 use Cycle\ORM\Select;
@@ -15,8 +16,8 @@ use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
 /**
- * A lazy BelongsTo whose parent is already in the heap: the mapper resolves it while hydrating,
- * and the node keeps the parent entity instead of the reference.
+ * A lazy BelongsTo whose parent is already in the heap: the parent is taken from the heap before hydrating,
+ * so the entity and the node hold it as after eager loading, and no reference is kept.
  */
 final class BelongsToResolvedReferenceTest extends OrmTestCase
 {
@@ -87,6 +88,25 @@ final class BelongsToResolvedReferenceTest extends OrmTestCase
         Assert::same($this->orm->getHeap()->get($profile)->getRelation('user'), $second);
     }
 
+    /**
+     * The parent and the child link each other once both are loaded: the clean unsets those links on both sides.
+     */
+    #[Test]
+    public function heapCleanUnsetsRelationsOfBothSides(): void
+    {
+        $this->orm = $this->orm->with(options: (new Options())
+            ->withResolveRelationsFromHeap(true)
+            ->withDisposeOnHeapClean(true));
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+        $profile = (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
+
+        $this->orm->getHeap()->clean();
+
+        Assert::false(\property_exists($profile, 'user'));
+        Assert::false(\property_exists($user, 'profile'));
+        Assert::same($profile->image, 'image.png');
+    }
+
     #[BeforeTest]
     public function setUp(): void
     {
@@ -137,6 +157,7 @@ final class BelongsToResolvedReferenceTest extends OrmTestCase
                 ],
             ],
         ]));
+        $this->orm = $this->orm->with(options: (new Options())->withResolveRelationsFromHeap(true));
     }
 
     private function storedUserId(): int

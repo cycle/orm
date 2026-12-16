@@ -299,8 +299,9 @@ final class ORM implements ORMInterface, Destroyable
                                 ? $mapper->dispose(...)
                                 : false;
                         }
+                        /** @var (\Closure(object): void)|false $disposer */
                         $disposer = $disposers[$role];
-                        $disposer instanceof \Closure and $disposer($entity);
+                        $disposer === false or $disposer($entity);
                     }
                 : null,
             );

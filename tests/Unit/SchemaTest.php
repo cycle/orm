@@ -86,6 +86,36 @@ final class SchemaTest
         Assert::same($restored->toArray(), $schema->toArray());
     }
 
+    public function exportedSchemaKeepsInheritedRoles(): void
+    {
+        $schema = new Schema([
+            'person' => [SchemaInterface::ENTITY => 'person'],
+            'employee' => [SchemaInterface::ENTITY => 'employee', SchemaInterface::PARENT => 'person'],
+            'manager' => [SchemaInterface::ENTITY => 'manager', SchemaInterface::PARENT => 'employee'],
+        ]);
+
+        $restored = eval('return ' . \var_export($schema, true) . ';');
+
+        Assert::same($restored->getInheritedRoles('person'), ['employee' => ['manager' => []]]);
+        Assert::same($restored->getInheritedRoles('employee'), ['manager' => []]);
+    }
+
+    public function exportedSchemaKeepsTheClassOfSingleTableChild(): void
+    {
+        $schema = new Schema([
+            'user' => [
+                SchemaInterface::ENTITY => User::class,
+                SchemaInterface::CHILDREN => ['profile' => Profile::class],
+            ],
+            'profile' => [SchemaInterface::ENTITY => Profile::class],
+        ]);
+
+        $restored = eval('return ' . \var_export($schema, true) . ';');
+
+        Assert::same($schema->define('profile', SchemaInterface::ENTITY), Profile::class);
+        Assert::same($restored->define('profile', SchemaInterface::ENTITY), Profile::class);
+    }
+
     public function testSchemaNull(): void
     {
         $schema = new Schema([

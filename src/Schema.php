@@ -146,11 +146,16 @@ final class Schema implements SchemaInterface
         return $this->subclasses[$parent] ?? [];
     }
 
+    /**
+     * @param array{schema: array, aliases: array, classes: class-string[], subclasses: array<string, array>} $an_array
+     */
     public static function __set_state(array $an_array): self
     {
         $schema = new self([]);
         $schema->schema = $an_array['schema'];
         $schema->aliases = $an_array['aliases'];
+        $schema->classes = $an_array['classes'];
+        $schema->subclasses = $an_array['subclasses'];
 
         return $schema;
     }

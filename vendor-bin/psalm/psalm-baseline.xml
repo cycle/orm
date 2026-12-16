@@ -1523,7 +1523,7 @@
       <code><![CDATA[$target]]></code>
       <code><![CDATA[$targetRelations]]></code>
       <code><![CDATA[$targetRelations]]></code>
-      <code><![CDATA[$this->define($role, self::RELATIONS)]]></code>
+      <code><![CDATA[$this->define($role, self::RELATIONS) ?? []]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$key]]></code>

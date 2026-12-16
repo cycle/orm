@@ -25,6 +25,9 @@ class ProxyEntityFactory
     /** @var PropertyMap[] */
     private array $classProperties = [];
 
+    /** @var array<class-string, list<array{\Closure, list<string>}>> Bound unsetters of relation properties. */
+    private array $cleaners = [];
+
     private Instantiator $instantiator;
     private \Closure $initializer;
 
@@ -62,6 +65,33 @@ class ProxyEntityFactory
         }
 
         return $proxy;
+    }
+
+    /**
+     * Unsets the relation properties of an entity, as {@see create()} leaves them, and drops the references
+     * a proxy keeps for them.
+     */
+    public function cleanRelations(RelationMap $relMap, object $entity): void
+    {
+        $class = $entity::class;
+        if (!isset($this->cleaners[$class])) {
+            $this->cleaners[$class] = [];
+            $scopes = $this->getEntityProperties($entity, $relMap)[ClassPropertiesExtractor::KEY_RELATIONS];
+            /** @var array<string, list<string>> $properties */
+            $properties = $scopes->getProperties();
+            foreach ($properties as $scope => $names) {
+                $cleaner = \Closure::bind($this->initializer, null, $scope === '' ? $class : $scope);
+                \assert($cleaner !== null);
+                $this->cleaners[$class][] = [$cleaner, $names];
+            }
+        }
+
+        foreach ($this->cleaners[$class] as [$cleaner, $names]) {
+            $cleaner($entity, $names);
+        }
+        if (\property_exists($entity, '__cycle_orm_rel_data')) {
+            $entity->__cycle_orm_rel_data = [];
+        }
     }
 
     /**

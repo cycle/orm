@@ -420,7 +420,6 @@
       <code><![CDATA[$k]]></code>
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$key]]></code>
-      <code><![CDATA[$this->storage]]></code>
       <code><![CDATA[$values]]></code>
       <code><![CDATA[$values]]></code>
     </MixedAssignment>
@@ -434,9 +433,6 @@
     <NullableReturnStatement>
       <code><![CDATA[$this->storage]]></code>
     </NullableReturnStatement>
-    <PossiblyInvalidClone>
-      <code><![CDATA[clone $this->storage]]></code>
-    </PossiblyInvalidClone>
     <PossiblyNullArgument>
       <code><![CDATA[$indexName]]></code>
     </PossiblyNullArgument>
@@ -2394,7 +2390,6 @@
   </file>
   <file src="src/Service/Implementation/RoleResolver.php">
     <LessSpecificReturnStatement>
-      <code><![CDATA[$node->getRole()]]></code>
       <code><![CDATA[$this->schema->resolveAlias($entity) ?? throw new ORMException("Unable to resolve role `$entity`.")]]></code>
     </LessSpecificReturnStatement>
     <MoreSpecificReturnType>
@@ -2431,7 +2426,7 @@
   </file>
   <file src="src/Transaction/Pool.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$node->getRole()]]></code>
+      <code><![CDATA[$tuple->mapper->getRole()]]></code>
     </ArgumentTypeCoercion>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$priorityStorage]]></code>

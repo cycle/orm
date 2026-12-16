@@ -4,16 +4,25 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Heap;
 
-final class Heap implements HeapInterface, \IteratorAggregate
+use Internal\Destroy\Destroyable;
+
+final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggregate
 {
     private const INDEX_KEY_SEPARATOR = ':';
 
     private ?\SplObjectStorage $storage = null;
     private array $paths = [];
 
+    /**
+     * The hook of {@see HeapHook::Clean}, the only type there is.
+     *
+     * @var null|\Closure(object, Node): void
+     */
+    private ?\Closure $cleanHook = null;
+
     public function __construct()
     {
-        $this->clean();
+        $this->reset();
     }
 
     public function getIterator(): \SplObjectStorage
@@ -158,18 +167,53 @@ final class Heap implements HeapInterface, \IteratorAggregate
 
     public function clean(): void
     {
-        $this->paths = [];
-        $this->storage = new \SplObjectStorage();
+        $storage = $this->storage;
+        // Emptied before the hook runs: a hook that throws or touches the heap still leaves it clean.
+        $this->reset();
+
+        if ($this->cleanHook !== null && $storage !== null) {
+            foreach ($storage as $entity) {
+                /** @var Node $node */
+                $node = $storage[$entity];
+                ($this->cleanHook)($entity, $node);
+            }
+        }
     }
 
+    public function setHook(HeapHook $type, ?\Closure $hook): ?\Closure
+    {
+        $previous = $this->cleanHook;
+        $this->cleanHook = $hook;
+        return $previous;
+    }
+
+    /**
+     * Cleans the heap, calling the hook as {@see clean()} does, then removes the hook.
+     */
+    public function destroy(): void
+    {
+        $this->clean();
+        $this->cleanHook = null;
+    }
+
+    /**
+     * A clone starts empty and without hooks: its entities still belong to the original heap.
+     */
     public function __clone()
     {
-        $this->storage = clone $this->storage;
+        $this->cleanHook = null;
+        $this->reset();
     }
 
     public function __destruct()
     {
-        $this->clean();
+        $this->reset();
+    }
+
+    private function reset(): void
+    {
+        $this->paths = [];
+        $this->storage = new \SplObjectStorage();
     }
 
     private function eraseIndexes(string $role, array $data, object $entity): void

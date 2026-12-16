@@ -9,7 +9,9 @@ use Cycle\Database\DatabaseManager;
 use Cycle\ORM\Config\RelationConfig;
 use Cycle\ORM\Factory;
 use Cycle\ORM\Heap\Heap;
+use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\Node;
+use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
 use Cycle\ORM\Schema;
 use Cycle\ORM\Service\MapperProviderInterface;
@@ -109,6 +111,47 @@ final class OrmTest
         Assert::false($clone->getHeap()->has($entity));
         Assert::true($heap->has($entity));
         Assert::notSame($clone->getService(MapperProviderInterface::class), $orm->getService(MapperProviderInterface::class));
+    }
+
+    /**
+     * Without {@see ORM::prepareServices()} the providers and the heap hook still link back to the ORM.
+     */
+    public function destroyFreesOrmWithoutGarbageCollector(): void
+    {
+        $heap = new Heap();
+        $orm = new ORM(
+            factory: new Factory(
+                new DatabaseManager(new DatabaseConfig([])),
+                RelationConfig::getDefault(),
+                new SimpleFactory(),
+            ),
+            schema: new Schema([]),
+            heap: $heap,
+            options: (new Options())->withCleanHeapRelations(true),
+        );
+        $weak = \WeakReference::create($orm);
+
+        $orm->destroy();
+        unset($orm);
+
+        Assert::null($weak->get());
+    }
+
+    public function destroyDestroysGivenHeap(): void
+    {
+        $heap = $this->heapWith($entity = new \stdClass());
+        $orm = $this->createOrm(heap: $heap);
+        $cleaned = [];
+        $hook = static function (object $e) use (&$cleaned): void {
+            $cleaned[] = $e;
+        };
+        $heap->setHook(HeapHook::Clean, $hook);
+
+        $orm->destroy();
+
+        Assert::same($cleaned, [$entity]);
+        Assert::false($heap->has($entity));
+        Assert::null($heap->setHook(HeapHook::Clean, null));
     }
 
     public function unknownServiceIsRejected(): never

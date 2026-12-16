@@ -10,7 +10,7 @@ use Cycle\ORM\Reference\ReferenceInterface;
 /**
  * Provide the ability to carry data over the StdClass objects. Does not support single table inheritance.
  */
-final class StdMapper extends DatabaseMapper
+final class StdMapper extends DatabaseMapper implements RelationCleanerInterface
 {
     public function init(array $data, ?string $role = null): object
     {
@@ -58,5 +58,12 @@ final class StdMapper extends DatabaseMapper
             $this->extract($entity),
             $this->relationMap->getRelations(),
         );
+    }
+
+    public function cleanRelations(object $entity): void
+    {
+        foreach ($this->relationMap->getRelations() as $name => $relation) {
+            unset($entity->{$name});
+        }
     }
 }

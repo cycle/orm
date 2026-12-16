@@ -134,6 +134,12 @@
             "@putenv DB_DRIVERS=sqlite",
             "infection --ansi --configuration=infection.json --logger-github --threads=max --show-mutations=0"
         ],
+        "infect:ci-diff": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=coverage",
+            "@putenv DB_DRIVERS=sqlite",
+            "infection --ansi --configuration=infection.json --logger-github --threads=max --show-mutations=0 --git-diff-lines --ignore-msi-with-no-mutations"
+        ],
         "test": "testo",
         "test:mysql": "testo --suite=Feature/MySQL --suite=Regression/MySQL",
         "test:new-case": "cycle-testing new-case --template=orm",
@@ -146,6 +152,7 @@
         "tally": "Count the instructions of the benchmarks with Tally (Linux only) and compare them with the expected numbers taken from CI",
         "infect": "Run mutation testing with Infection against the Unit and SQLite suites",
         "infect:ci": "Run mutation testing in CI: GitHub annotations, the Stryker dashboard report and the MSI gate",
+        "infect:ci-diff": "Run mutation testing in CI on the lines a pull request changes: GitHub annotations and the MSI gate",
         "test:new-case": "Create a regression case for an issue: composer test:new-case -- <issue>"
     }
 }

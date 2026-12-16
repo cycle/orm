@@ -119,7 +119,7 @@ final class RelationBench
     /**
      * Cleaning a heap of 20 users, each linked with 10 of 200 posts, with every entity disposed.
      */
-    #[Expected(instructions: '1.377M', cycles: '1.500M', memory: '824B')]
+    #[Expected(instructions: '1.355M', cycles: '1.474M', memory: '824B')]
     public function benchDisposeOnHeapClean(): void
     {
         $this->meter->exclude(function (): void {

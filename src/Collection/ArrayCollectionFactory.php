@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Collection;
 
-use Cycle\ORM\Exception\CollectionFactoryException;
-
 /**
  * Stores related items to array.
  * In the case of a relation loaded lazily in a proxy mapper,
@@ -50,10 +48,6 @@ final class ArrayCollectionFactory implements CollectionFactoryInterface
 
     public function collect(iterable $data): array
     {
-        return match (true) {
-            \is_array($data) => $data,
-            $data instanceof \Traversable => \iterator_to_array($data),
-            default => throw new CollectionFactoryException('Unsupported iterable type.'),
-        };
+        return \is_array($data) ? $data : \iterator_to_array($data);
     }
 }

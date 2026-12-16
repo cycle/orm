@@ -22,7 +22,7 @@ class ClasslessProxyFactory
      * Create empty entity
      *
      * @param non-empty-string $role
-     * @param array<non-empty-string, mixed> $data
+     * @param list<non-empty-string> $data Names of the entity fields.
      */
     public function create(
         RelationMap $relMap,
@@ -85,6 +85,7 @@ class ClasslessProxyFactory
     {
         $result = [];
         foreach ((array) $entity as $key => $value) {
+            $key = (string) $key;
             $result[$key[0] === "\0" ? \substr($key, \strrpos($key, "\0", 1) + 1) : $key] = $value;
         }
         $relations = $result['__cycle_orm_rel_data'] ?? [];
@@ -118,7 +119,7 @@ class ClasslessProxyFactory
 
     /**
      * @param non-empty-string $role
-     * @param array<non-empty-string, mixed> $fields
+     * @param list<non-empty-string> $fields
      *
      * @return class-string
      */

@@ -843,7 +843,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
             return null;
         }
 
-        /** @var TEntity $result */
+        /** @var TEntity */
         return $this->entityFactory->make($this->loader->getTarget(), $data[0], Node::MANAGED, typecast: true);
     }
 

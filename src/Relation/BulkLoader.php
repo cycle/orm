@@ -239,7 +239,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
      * Fetch indexed entity by provided keys and data.
      *
      * @param non-empty-array<non-empty-string> $pk
-     * @param non-empty-array<non-empty-string> $data
+     * @param array<non-empty-string, mixed> $data
      *
      * @return array{object, Node} The indexed entity and its node
      */

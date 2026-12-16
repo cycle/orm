@@ -59,12 +59,6 @@ final class DoctrineCollectionFactory implements CollectionFactoryInterface
             }
         }
 
-        $data = match (true) {
-            \is_array($data) => $data,
-            $data instanceof \Traversable => \iterator_to_array($data),
-            default => throw new CollectionFactoryException('Unsupported iterable type.'),
-        };
-
-        return new $this->class($data);
+        return new $this->class(\is_array($data) ? $data : \iterator_to_array($data));
     }
 }

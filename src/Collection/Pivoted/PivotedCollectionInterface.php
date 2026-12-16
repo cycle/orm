@@ -24,7 +24,7 @@ interface PivotedCollectionInterface
      *
      * @param TEntity $element
      *
-     * @return TPivot
+     * @return TPivot|null
      */
     public function getPivot(object $element): mixed;
 

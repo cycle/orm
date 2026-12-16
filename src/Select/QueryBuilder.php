@@ -54,7 +54,7 @@ final class QueryBuilder
     /**
      * Get currently associated query. Immutable.
      */
-    public function getQuery(): ?SelectQuery
+    public function getQuery(): SelectQuery
     {
         return clone $this->query;
     }

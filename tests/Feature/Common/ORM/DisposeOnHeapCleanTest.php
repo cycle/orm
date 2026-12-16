@@ -166,6 +166,26 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
         Assert::true($this->orm->getHeap()->has($user));
     }
 
+    /**
+     * The other ORM gets a copy of the heap: the original keeps its entities and its clean hook.
+     */
+    #[Test]
+    public function anotherOrmDoesNotTakeHeapOfOriginal(): void
+    {
+        $this->useMapper(StdMapper::class, dispose: true);
+        [$user, $profile] = $this->loadPair();
+        $heap = $this->orm->getHeap();
+
+        $orm = $this->orm->with(heap: $heap, options: new Options());
+
+        Assert::notSame($orm->getHeap(), $heap);
+        Assert::true($heap->has($user));
+        Assert::same($user->profile, $profile);
+
+        $heap->clean();
+        Assert::false(\property_exists($user, 'profile'));
+    }
+
     #[Test]
     public function ormDestroyUnsetsRelations(): void
     {

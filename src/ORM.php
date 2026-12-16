@@ -172,7 +172,10 @@ final class ORM implements ORMInterface, Destroyable
         ?HeapInterface $heap = null,
         ?Options $options = null,
     ): ORMInterface {
-        $heap ??= clone $this->heap;
+        // A heap serves one ORM: it has a single clean hook, and the new ORM sets its own.
+        if ($heap === null || $heap === $this->heap) {
+            $heap = clone $this->heap;
+        }
         $heap->clean();
 
         return new self(

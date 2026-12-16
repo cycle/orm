@@ -14,7 +14,7 @@ use Cycle\ORM\SchemaInterface;
  *
  * Supports table inheritance using hidden entity field.
  */
-class Mapper extends DatabaseMapper implements RelationCleaningMapperInterface
+class Mapper extends DatabaseMapper implements DisposingMapperInterface
 {
     use SingleTableTrait;
 
@@ -68,8 +68,8 @@ class Mapper extends DatabaseMapper implements RelationCleaningMapperInterface
         return $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
-    public function cleanRelations(object $entity): void
+    public function dispose(object $entity): void
     {
-        $this->entityFactory->cleanRelations($this->relationMap, $entity);
+        $this->entityFactory->dispose($this->relationMap, $entity);
     }
 }

@@ -12,7 +12,7 @@ use Cycle\ORM\FactoryInterface;
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\Node;
-use Cycle\ORM\Mapper\RelationCleaningMapperInterface;
+use Cycle\ORM\Mapper\DisposingMapperInterface;
 use Cycle\ORM\MapperInterface;
 use Cycle\ORM\Options;
 use Cycle\ORM\ORM;
@@ -130,7 +130,7 @@ final class OrmTest
             ),
             schema: new Schema([]),
             heap: $heap,
-            options: (new Options())->withCleanHeapRelations(true),
+            options: (new Options())->withDisposeOnHeapClean(true),
         );
         $weak = \WeakReference::create($orm);
 
@@ -144,32 +144,32 @@ final class OrmTest
     {
         $heap = $this->heapWith($entity = new \stdClass());
         $orm = $this->createOrm(heap: $heap);
-        $cleaned = [];
-        $hook = static function (object $e) use (&$cleaned): void {
-            $cleaned[] = $e;
+        $disposed = [];
+        $hook = static function (object $e) use (&$disposed): void {
+            $disposed[] = $e;
         };
         $heap->setHook(HeapHook::Clean, $hook);
 
         $orm->destroy();
 
-        Assert::same($cleaned, [$entity]);
+        Assert::same($disposed, [$entity]);
         Assert::false($heap->has($entity));
         Assert::null($heap->setHook(HeapHook::Clean, null));
     }
 
-    public function heapCleanSkipsMapperUnableToCleanRelations(): void
+    public function heapCleanSkipsMapperUnableToDispose(): void
     {
-        $cleaned = [];
-        $user = \Mockery::mock(RelationCleaningMapperInterface::class);
-        $user->shouldReceive('cleanRelations')->andReturnUsing(static function (object $e) use (&$cleaned): void {
-            $cleaned[] = $e;
+        $disposed = [];
+        $user = \Mockery::mock(DisposingMapperInterface::class);
+        $user->shouldReceive('dispose')->andReturnUsing(static function (object $e) use (&$disposed): void {
+            $disposed[] = $e;
         });
         $tag = \Mockery::mock(MapperInterface::class);
         $factory = \Mockery::mock(FactoryInterface::class);
         $factory->shouldReceive('mapper')->andReturnUsing(
             static fn(ORM $orm, string $role): MapperInterface => $role === 'user' ? $user : $tag,
         );
-        $orm = new ORM($factory, new Schema([]), options: (new Options())->withCleanHeapRelations(true));
+        $orm = new ORM($factory, new Schema([]), options: (new Options())->withDisposeOnHeapClean(true));
         $users = [new \stdClass(), new \stdClass(), new \stdClass()];
         $heap = $orm->getHeap();
         $heap->attach($users[0], new Node(Node::MANAGED, ['id' => 1], 'user'));
@@ -181,7 +181,7 @@ final class OrmTest
         $heap->attach($users[2], new Node(Node::MANAGED, ['id' => 3], 'user'));
         $heap->clean();
 
-        Assert::same($cleaned, $users);
+        Assert::same($disposed, $users);
     }
 
     public function unknownServiceIsRejected(): never

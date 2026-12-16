@@ -47,6 +47,14 @@ final class RelationMap
         }
     }
 
+    /**
+     * A map without relations.
+     */
+    public static function empty(): self
+    {
+        return new self([], []);
+    }
+
     public static function build(OrmInterface $orm, string $role): self
     {
         $factory = $orm->getFactory();

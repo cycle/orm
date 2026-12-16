@@ -19,14 +19,14 @@ use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
 /**
- * A user and its profile link each other once loaded: {@see Options::withCleanHeapRelations()} unsets both links.
+ * A user and its profile link each other once loaded: {@see Options::withDisposeOnHeapClean()} unsets both links.
  */
-final class CleanHeapRelationsTest extends OrmTestCase
+final class DisposeOnHeapCleanTest extends OrmTestCase
 {
     #[Test]
     public function cleanUnsetsRelationsOfProxyEntities(): void
     {
-        $this->useMapper(Mapper::class, clean: true);
+        $this->useMapper(Mapper::class, dispose: true);
         [$user, $profile] = $this->loadPair();
 
         $this->orm->getHeap()->clean();
@@ -39,7 +39,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function cleanUnsetsRelationsOfStdEntities(): void
     {
-        $this->useMapper(StdMapper::class, clean: true);
+        $this->useMapper(StdMapper::class, dispose: true);
         [$user, $profile] = $this->loadPair();
 
         $this->orm->getHeap()->clean();
@@ -52,7 +52,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function cleanFreesLinkedEntitiesWithoutGarbageCollector(): void
     {
-        $this->useMapper(Mapper::class, clean: true);
+        $this->useMapper(Mapper::class, dispose: true);
         [$user, $profile] = $this->loadPair();
         $weakUser = \WeakReference::create($user);
         $weakProfile = \WeakReference::create($profile);
@@ -72,24 +72,20 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function cleanDropsReferenceOfLazyRelation(): void
     {
-        $this->useMapper(Mapper::class, clean: true);
+        $this->useMapper(Mapper::class, dispose: true);
         $profile = (new Select($this->orm, 'profile'))->wherePK(1)->fetchOne();
 
         $this->orm->getHeap()->clean();
 
         $this->captureReadQueries();
-        try {
-            $profile->user;
-            Assert::fail('The relation must not resolve after the clean.');
-        } catch (\RuntimeException) {
-        }
+        Assert::null(@$profile->user);
         $this->assertNumReads(0);
     }
 
     #[Test]
     public function cleanUnsetsPrivateRelation(): void
     {
-        $this->useMapper(Mapper::class, clean: true);
+        $this->useMapper(Mapper::class, dispose: true);
         $user = (new Select($this->orm, 'user'))->load('privateRelation')->wherePK(1)->fetchOne();
         $property = new \ReflectionProperty(User::class, 'privateRelation');
         Assert::true($property->isInitialized($user));
@@ -105,7 +101,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function cleanUnsetsRelationsOfEntityMadeByUser(): void
     {
-        $this->useMapper(Mapper::class, clean: true);
+        $this->useMapper(Mapper::class, dispose: true);
         $user = new User();
         $user->email = 'new@world.com';
         $user->balance = 1;
@@ -123,7 +119,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function relationsStayWithoutOption(): void
     {
-        $this->useMapper(Mapper::class, clean: false);
+        $this->useMapper(Mapper::class, dispose: false);
         [$user, $profile] = $this->loadPair();
 
         $this->orm->getHeap()->clean();
@@ -138,7 +134,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function anotherOrmKeepsRelationsOfOriginalHeap(): void
     {
-        $this->useMapper(Mapper::class, clean: true);
+        $this->useMapper(Mapper::class, dispose: true);
         [$user, $profile] = $this->loadPair();
 
         $this->orm->with();
@@ -152,7 +148,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     #[Test]
     public function ormDestroyUnsetsRelations(): void
     {
-        $this->useMapper(StdMapper::class, clean: true);
+        $this->useMapper(StdMapper::class, dispose: true);
         [$user, $profile] = $this->loadPair();
         $orm = $this->orm->with();
         \assert($orm instanceof ORM);
@@ -162,6 +158,26 @@ final class CleanHeapRelationsTest extends OrmTestCase
 
         Assert::false(\property_exists($other, 'profile'));
         Assert::same($user->profile, $profile);
+    }
+
+    /**
+     * An entity the user keeps after the ORM is gone does not hold the mappers, and the database through them.
+     */
+    #[Test]
+    public function keptEntityHoldsNoMapperAfterOrmDestroy(): void
+    {
+        $this->useMapper(Mapper::class, dispose: true);
+        $orm = $this->orm->with();
+        \assert($orm instanceof ORM);
+        $user = (new Select($orm, 'user'))->load('profile.user')->wherePK(1)->fetchOne();
+        $mapper = \WeakReference::create($orm->getMapper('profile'));
+
+        $orm->destroy();
+        unset($orm);
+        \gc_collect_cycles();
+
+        Assert::null($mapper->get());
+        Assert::same($user->email, 'hello@world.com');
     }
 
     #[BeforeTest]
@@ -188,7 +204,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
     /**
      * @param class-string $mapper
      */
-    private function useMapper(string $mapper, bool $clean): void
+    private function useMapper(string $mapper, bool $dispose): void
     {
         $entity = static fn(string $class): array => $mapper === StdMapper::class ? [] : [Schema::ENTITY => $class];
 
@@ -239,7 +255,7 @@ final class CleanHeapRelationsTest extends OrmTestCase
                     ],
                 ],
             ],
-        ]))->with(options: (new Options())->withCleanHeapRelations($clean));
+        ]))->with(options: (new Options())->withDisposeOnHeapClean($dispose));
     }
 }
 

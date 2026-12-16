@@ -24,7 +24,7 @@ final class Options
     /**
      * @readonly
      */
-    public bool $cleanHeapRelations = false;
+    public bool $disposeOnHeapClean = false;
 
     /**
      * If TRUE, ORM will ignore relations on uninitialized Entity properties.
@@ -57,18 +57,18 @@ final class Options
     }
 
     /**
-     * If TRUE, `Heap::clean()` unsets the relation properties of every entity it forgets, through mappers that
-     * implement {@see Mapper\RelationCleaningMapperInterface}, so a graph of linked entities is freed at once
-     * instead of waiting for the garbage collector. An entity is not usable with its relations after the clean.
-     * `Heap::destroy()` and `ORM::destroy()` clean the heap the same way. A heap that is cloned or just goes out of
-     * scope unsets nothing.
+     * If TRUE, `Heap::clean()` disposes of every entity it forgets, through mappers that implement
+     * {@see Mapper\DisposingMapperInterface}, so a graph of linked entities is freed at once instead of waiting for
+     * the garbage collector. After the clean such an object must not be used as an entity of the ORM, and its field
+     * values are not guaranteed. `Heap::destroy()` and `ORM::destroy()` clean the heap the same way. A heap that is
+     * cloned or just goes out of scope disposes of nothing.
      *
      * If FALSE, `Heap::clean()` only forgets the entities.
      */
-    public function withCleanHeapRelations(bool $value): static
+    public function withDisposeOnHeapClean(bool $value): static
     {
         $clone = clone $this;
-        $clone->cleanHeapRelations = $value;
+        $clone->disposeOnHeapClean = $value;
         return $clone;
     }
 }

@@ -9,7 +9,7 @@ use Cycle\ORM\Heap\HeapHook;
 use Cycle\ORM\Heap\HeapInterface;
 use Cycle\ORM\Heap\HookableHeapInterface;
 use Cycle\ORM\Heap\Node;
-use Cycle\ORM\Mapper\RelationCleaningMapperInterface;
+use Cycle\ORM\Mapper\DisposingMapperInterface;
 use Cycle\ORM\Select\SourceInterface;
 use Cycle\ORM\Service\EntityFactoryInterface;
 use Cycle\ORM\Service\EntityProviderInterface;
@@ -286,21 +286,21 @@ final class ORM implements ORMInterface, Destroyable
 
         if ($this->heap instanceof HookableHeapInterface) {
             $mapperProvider = $this->mapperProvider;
-            /** @var array<non-empty-string, (\Closure(object): void)|false> $cleaners FALSE: the mapper cannot clean. */
-            $cleaners = [];
+            /** @var array<non-empty-string, (\Closure(object): void)|false> $disposers FALSE: the mapper cannot dispose. */
+            $disposers = [];
             $this->heap->setHook(
                 HeapHook::Clean,
-                $this->options->cleanHeapRelations
-                    ? static function (object $entity, Node $node) use ($mapperProvider, &$cleaners): void {
+                $this->options->disposeOnHeapClean
+                    ? static function (object $entity, Node $node) use ($mapperProvider, &$disposers): void {
                         $role = $node->getRole();
-                        if (!isset($cleaners[$role])) {
+                        if (!isset($disposers[$role])) {
                             $mapper = $mapperProvider->getMapper($role);
-                            $cleaners[$role] = $mapper instanceof RelationCleaningMapperInterface
-                                ? $mapper->cleanRelations(...)
+                            $disposers[$role] = $mapper instanceof DisposingMapperInterface
+                                ? $mapper->dispose(...)
                                 : false;
                         }
-                        $cleaner = $cleaners[$role];
-                        $cleaner instanceof \Closure and $cleaner($entity);
+                        $disposer = $disposers[$role];
+                        $disposer instanceof \Closure and $disposer($entity);
                     }
                 : null,
             );

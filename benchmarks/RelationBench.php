@@ -117,13 +117,13 @@ final class RelationBench
     }
 
     /**
-     * Cleaning a heap of 20 users, each linked with 10 of 200 posts, with the relations of every entity unset.
+     * Cleaning a heap of 20 users, each linked with 10 of 200 posts, with every entity disposed.
      */
-    public function benchCleanHeapRelations(): void
+    public function benchDisposeOnHeapClean(): void
     {
         $this->meter->exclude(function (): void {
-            if (!$this->orm->getService(Options::class)->cleanHeapRelations) {
-                $this->orm = $this->orm->with(options: (new Options())->withCleanHeapRelations(true));
+            if (!$this->orm->getService(Options::class)->disposeOnHeapClean) {
+                $this->orm = $this->orm->with(options: (new Options())->withDisposeOnHeapClean(true));
                 $this->orm->prepareServices();
             }
             $this->orm->getRepository(User::class)->select()->load('posts')->where('id', '<=', 20)->fetchAll();

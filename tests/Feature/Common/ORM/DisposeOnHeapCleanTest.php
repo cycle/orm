@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cycle\ORM\Tests\Feature\Common\ORM;
 
+use Cycle\ORM\Mapper\ClasslessMapper;
 use Cycle\ORM\Mapper\Mapper;
 use Cycle\ORM\Mapper\StdMapper;
 use Cycle\ORM\Options;
@@ -15,6 +16,7 @@ use Cycle\ORM\Tests\Fixtures\Profile;
 use Cycle\ORM\Tests\Fixtures\User;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
+use Testo\Data\DataSet;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
@@ -50,9 +52,28 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
     }
 
     #[Test]
-    public function cleanFreesLinkedEntitiesWithoutGarbageCollector(): void
+    public function cleanUnsetsRelationsOfClasslessEntities(): void
     {
-        $this->useMapper(Mapper::class, dispose: true);
+        $this->useMapper(ClasslessMapper::class, dispose: true);
+        [$user, $profile] = $this->loadPair();
+
+        $this->orm->getHeap()->clean();
+
+        Assert::false((new \ReflectionProperty($user, 'profile'))->isInitialized($user));
+        Assert::false((new \ReflectionProperty($profile, 'user'))->isInitialized($profile));
+        Assert::same($profile->image, 'image.png');
+    }
+
+    /**
+     * @param class-string $mapper
+     */
+    #[Test]
+    #[DataSet([Mapper::class], 'proxy')]
+    #[DataSet([StdMapper::class], 'std')]
+    #[DataSet([ClasslessMapper::class], 'classless')]
+    public function cleanFreesLinkedEntitiesWithoutGarbageCollector(string $mapper): void
+    {
+        $this->useMapper($mapper, dispose: true);
         [$user, $profile] = $this->loadPair();
         $weakUser = \WeakReference::create($user);
         $weakProfile = \WeakReference::create($profile);
@@ -162,11 +183,16 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
 
     /**
      * An entity the user keeps after the ORM is gone does not hold the mappers, and the database through them.
+     *
+     * @param class-string $mapperClass
      */
     #[Test]
-    public function keptEntityHoldsNoMapperAfterOrmDestroy(): void
+    #[DataSet([Mapper::class], 'proxy')]
+    #[DataSet([StdMapper::class], 'std')]
+    #[DataSet([ClasslessMapper::class], 'classless')]
+    public function keptEntityHoldsNoMapperAfterOrmDestroy(string $mapperClass): void
     {
-        $this->useMapper(Mapper::class, dispose: true);
+        $this->useMapper($mapperClass, dispose: true);
         $orm = $this->orm->with();
         \assert($orm instanceof ORM);
         $user = (new Select($orm, 'user'))->load('profile.user')->wherePK(1)->fetchOne();
@@ -206,7 +232,7 @@ final class DisposeOnHeapCleanTest extends OrmTestCase
      */
     private function useMapper(string $mapper, bool $dispose): void
     {
-        $entity = static fn(string $class): array => $mapper === StdMapper::class ? [] : [Schema::ENTITY => $class];
+        $entity = static fn(string $class): array => $mapper === Mapper::class ? [Schema::ENTITY => $class] : [];
 
         $this->orm = $this->withSchema(new Schema([
             'user' => $entity(User::class) + [

@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.34.0@d96d9a49619af79b29167a245b81f4387821dea7">
-  <file src="src/Collection/ArrayCollectionFactory.php">
-    <DocblockTypeContradiction>
-      <code><![CDATA[throw new CollectionFactoryException('Unsupported iterable type.')]]></code>
-    </DocblockTypeContradiction>
-  </file>
+<files psalm-version="7.41.0@35fbd67ccfa9dcc634493673b0c24a5d684c57fe">
   <file src="src/Collection/DoctrineCollectionFactory.php">
-    <DocblockTypeContradiction>
-      <code><![CDATA[throw new CollectionFactoryException('Unsupported iterable type.')]]></code>
-    </DocblockTypeContradiction>
     <IncompatibleTypeParameters>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
@@ -189,12 +181,6 @@
     <TypeDoesNotContainType>
       <code><![CDATA[[]]]></code>
     </TypeDoesNotContainType>
-    <UndefinedThisPropertyFetch>
-      <code><![CDATA[$this->waitContext]]></code>
-      <code><![CDATA[$this->waitContext]]></code>
-      <code><![CDATA[$this->waitContext]]></code>
-      <code><![CDATA[$this->waitScope]]></code>
-    </UndefinedThisPropertyFetch>
   </file>
   <file src="src/Command/Traits/ScopeTrait.php">
     <InvalidPropertyAssignmentValue>
@@ -585,9 +571,6 @@
     </MixedAssignment>
   </file>
   <file src="src/Mapper/Proxy/ClasslessProxyFactory.php">
-    <InvalidArrayAccess>
-      <code><![CDATA[$key[0]]]></code>
-    </InvalidArrayAccess>
     <LessSpecificReturnStatement>
       <code><![CDATA[$class]]></code>
     </LessSpecificReturnStatement>
@@ -700,9 +683,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$class]]></code>
     </ArgumentTypeCoercion>
-    <InvalidArrayAccess>
-      <code><![CDATA[$key[0]]]></code>
-    </InvalidArrayAccess>
     <InvalidPropertyAssignmentValue>
       <code><![CDATA[$this->classProperties]]></code>
     </InvalidPropertyAssignmentValue>
@@ -1062,7 +1042,6 @@
   </file>
   <file src="src/Relation/BulkLoader.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$ids]]></code>
       <code><![CDATA[$role]]></code>
     </ArgumentTypeCoercion>
     <DocblockTypeContradiction>
@@ -1093,9 +1072,6 @@
     <PossiblyInvalidArgument>
       <code><![CDATA[$options]]></code>
     </PossiblyInvalidArgument>
-    <PossiblyUndefinedVariable>
-      <code><![CDATA[$pk]]></code>
-    </PossiblyUndefinedVariable>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$loader]]></code>
     </PropertyNotSetInConstructor>
@@ -1151,9 +1127,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$this->target]]></code>
     </ArgumentTypeCoercion>
-    <InvalidArgument>
-      <code><![CDATA[$related]]></code>
-    </InvalidArgument>
     <MixedArgument>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
@@ -1243,12 +1216,6 @@
     <DocblockTypeContradiction>
       <code><![CDATA[\is_array($pivot)]]></code>
     </DocblockTypeContradiction>
-    <IncompatibleTypeParameters>
-      <code><![CDATA[new PivotedStorage(
-                $data->toArray(),
-                $data->getPivotContext(),
-            )]]></code>
-    </IncompatibleTypeParameters>
     <InvalidArgument>
       <code><![CDATA[new PivotedStorage(
                 $data->toArray(),
@@ -1757,9 +1724,6 @@
       <code><![CDATA[?string]]></code>
       <code><![CDATA[array]]></code>
     </MixedReturnTypeCoercion>
-    <UnsupportedReferenceUsage>
-      <code><![CDATA[$this->subclasses[$item[self::PARENT]][$role] = &$this->subclasses[$role]]]></code>
-    </UnsupportedReferenceUsage>
   </file>
   <file src="src/Select.php">
     <ArgumentTypeCoercion>

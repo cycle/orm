@@ -26,6 +26,9 @@ class ProxyEntityFactory
     /** @var PropertyMap[] */
     private array $classProperties = [];
 
+    /** @var array<class-string, list<\Closure(object): void>> Unsetters of relation properties, one per scope. */
+    private array $relationCleaners = [];
+
     private Instantiator $instantiator;
     private \Closure $initializer;
 
@@ -66,29 +69,18 @@ class ProxyEntityFactory
     }
 
     /**
-     * Creates what unsets the relation properties of an entity and drops the references a proxy keeps for them.
+     * Unsets the relation properties of an entity and drops the references a proxy keeps for them.
      * A property holding NULL stays: it links nothing.
-     *
-     * @return null|\Closure(object): void NULL if there are no relations.
      */
-    public function createRelationCleaner(RelationMap $relMap): ?\Closure
+    public function cleanRelations(RelationMap $relMap, object $entity): void
     {
-        if ($relMap->getRelations() === []) {
-            return null;
+        foreach ($this->relationCleaners[$entity::class] ??= $this->bindRelationCleaners($relMap, $entity) as $cleaner) {
+            $cleaner($entity);
         }
-
-        /** @var array<class-string, list<\Closure(object): void>> $cleaners */
-        $cleaners = [];
-
-        return function (object $entity) use ($relMap, &$cleaners): void {
-            foreach ($cleaners[$entity::class] ??= $this->bindRelationCleaners($relMap, $entity) as $cleaner) {
-                $cleaner($entity);
-            }
-            if ($entity instanceof EntityProxyInterface) {
-                /** @psalm-suppress NoInterfaceProperties {@see EntityProxyTrait} declares it. */
-                $entity->__cycle_orm_rel_data = [];
-            }
-        };
+        if ($entity instanceof EntityProxyInterface) {
+            /** @psalm-suppress NoInterfaceProperties {@see EntityProxyTrait} declares it. */
+            $entity->__cycle_orm_rel_data = [];
+        }
     }
 
     /**

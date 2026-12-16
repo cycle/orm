@@ -157,18 +157,14 @@ final class OrmTest
         Assert::null($heap->setHook(HeapHook::Clean, null));
     }
 
-    /**
-     * A role without relations gives no cleaner, and is not asked again either.
-     */
-    public function mapperGivesRelationCleanerOncePerRole(): void
+    public function heapCleanSkipsMapperUnableToCleanRelations(): void
     {
         $cleaned = [];
         $user = \Mockery::mock(RelationCleaningMapperInterface::class);
-        $user->shouldReceive('getRelationCleaner')->once()->andReturn(static function (object $e) use (&$cleaned): void {
+        $user->shouldReceive('cleanRelations')->andReturnUsing(static function (object $e) use (&$cleaned): void {
             $cleaned[] = $e;
         });
-        $tag = \Mockery::mock(RelationCleaningMapperInterface::class);
-        $tag->shouldReceive('getRelationCleaner')->once()->andReturnNull();
+        $tag = \Mockery::mock(MapperInterface::class);
         $factory = \Mockery::mock(FactoryInterface::class);
         $factory->shouldReceive('mapper')->andReturnUsing(
             static fn(ORM $orm, string $role): MapperInterface => $role === 'user' ? $user : $tag,

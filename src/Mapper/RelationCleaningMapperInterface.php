@@ -15,12 +15,8 @@ use Cycle\ORM\MapperInterface;
 interface RelationCleaningMapperInterface extends MapperInterface
 {
     /**
-     * Gives what unsets the relation properties of an entity of the mapper's role, or NULL if the role has no
-     * relations. An ORM asks once and calls the cleaner for every entity the heap forgets, so it has to accept each
-     * class of the role, a class passed by the user included. The entity must not be used with its relations
-     * afterwards.
-     *
-     * @return null|\Closure(object): void
+     * Unsets the relation properties of an entity the heap forgets. The entity is of any class of the mapper's role,
+     * a class passed by the user included, and must not be used with its relations afterwards.
      */
-    public function getRelationCleaner(): ?\Closure;
+    public function cleanRelations(object $entity): void;
 }

@@ -62,6 +62,13 @@ final class SchemaTest
         $schema->define('profile', SchemaInterface::TABLE);
     }
 
+    public function roleWithoutRelationsHasNoRelationNames(): void
+    {
+        $schema = new Schema(['user' => [SchemaInterface::ENTITY => User::class]]);
+
+        Assert::same($schema->getRelations('user'), []);
+    }
+
     public function exportedSchemaIsRestored(): void
     {
         $schema = new Schema([

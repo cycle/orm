@@ -38,7 +38,7 @@ final class Schema implements SchemaInterface
 
     public function getRelations(string $role): array
     {
-        return \array_keys($this->define($role, self::RELATIONS));
+        return \array_keys($this->define($role, self::RELATIONS) ?? []);
     }
 
     /**

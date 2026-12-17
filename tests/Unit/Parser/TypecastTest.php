@@ -35,6 +35,10 @@ final class TypecastTest
         yield [[StaticCallableRule::class, 'invokeWithoutDatabaseVariadic'], ['foo' => 'bar'], false];
         yield [[StaticCallableRule::class, 'invokeWithoutDatabaseVariadic'], [1, 2, 42], false];
         yield [[StaticCallableRule::class, 'invokeWithoutDatabase'], [69], false];
+        yield [[StaticCallableRule::class, 'invokeUntyped'], [3], false];
+        yield [[StaticCallableRule::class, 'invokeUnion'], [3], false];
+        yield [[StaticCallableRule::class, 'invokeNullableDatabase'], ['bar'], true];
+        yield [[StaticCallableRule::class, 'invokeUnionWithDatabase'], ['bar'], false];
     }
 
     public function testSetRules(): void
@@ -301,7 +305,7 @@ final class TypecastTest
 
     public function castsWithSingleParameterCallableAndNoArguments(): void
     {
-        @$this->typecast->setRules(['uuid' => [\Ramsey\Uuid\Uuid::class, 'fromString', []]]);
+        $this->typecast->setRules(['uuid' => [\Ramsey\Uuid\Uuid::class, 'fromString', []]]);
 
         $result = $this->typecast->cast(['uuid' => '71ceb213-ec3d-4ae5-911b-ba042abfb204']);
 

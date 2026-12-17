@@ -42,4 +42,28 @@ class StaticCallableRule
             'arguments' => [$argument],
         ];
     }
+
+    public static function invokeUntyped(string $value, $argument): array
+    {
+        return self::invokeWithoutDatabase($value, $argument);
+    }
+
+    public static function invokeUnion(string $value, int|string $argument): array
+    {
+        return self::invokeWithoutDatabase($value, $argument);
+    }
+
+    public static function invokeNullableDatabase(string $value, ?DatabaseInterface $database, mixed $argument): array
+    {
+        return [
+            'value' => $value,
+            'database' => $database,
+            'arguments' => [$argument],
+        ];
+    }
+
+    public static function invokeUnionWithDatabase(string $value, DatabaseInterface|string $argument): array
+    {
+        return self::invokeWithoutDatabase($value, $argument);
+    }
 }

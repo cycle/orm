@@ -138,8 +138,9 @@ final class Typecast implements CastableInterface, UncastableInterface
                 unset($rules[$key]);
 
                 // The callable accepts DatabaseInterface as second argument
-                $reflection = new \ReflectionFunction($closure);
-                if ($reflection->getParameters()[1]?->getType()->getName() === DatabaseInterface::class) {
+                $parameters = (new \ReflectionFunction($closure))->getParameters();
+                $type = isset($parameters[1]) ? $parameters[1]->getType() : null;
+                if ($type instanceof \ReflectionNamedType && $type->getName() === DatabaseInterface::class) {
                     $this->casters[$key] = fn(mixed $value): mixed => $closure($value, $this->database, ...$args);
                     continue;
                 }

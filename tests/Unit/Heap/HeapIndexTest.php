@@ -48,6 +48,16 @@ final class HeapIndexTest
         Assert::null($heap->find('user', ['group' => 2, 'email' => 'first@b']));
     }
 
+    public function indexWithoutTheValueIsSkipped(): void
+    {
+        $heap = new Heap();
+        $entity = new \stdClass();
+        $heap->attach(new \stdClass(), new Node(Node::MANAGED, ['id' => 1, 'email' => 'first@b'], 'user'), ['email']);
+        $heap->attach($entity, new Node(Node::MANAGED, ['id' => 2, 'email' => 'second@b'], 'user'), ['id']);
+
+        Assert::same($heap->find('user', ['id' => 2, 'email' => 'second@b']), $entity);
+    }
+
     public function indexWithoutValuesIsSkipped(): void
     {
         $heap = new Heap();

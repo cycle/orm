@@ -402,6 +402,8 @@
       <code><![CDATA[$values]]></code>
     </MixedAssignment>
     <MixedReturnStatement>
+      <code><![CDATA[$indexes[\key($scope)][(string) \current($scope)] ?? null]]></code>
+      <code><![CDATA[$indexes[\key($scope)][(string) \current($scope)] ?? null]]></code>
       <code><![CDATA[$result]]></code>
       <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
       <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>

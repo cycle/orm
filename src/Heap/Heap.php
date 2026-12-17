@@ -46,21 +46,23 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
             return null;
         }
 
-        /** @var array<string, array|null> $indexes */
+        /** @var array<array-key, array|null> $indexes */
         $indexes = $this->paths[$role];
+        // The hot path: every row with a simple primary key goes through it.
+        if (\count($scope) === 1) {
+            return $indexes[\key($scope)][(string) \current($scope)] ?? null;
+        }
+
         $scopeKeys = \array_keys($scope);
         $indexName = \implode(self::INDEX_KEY_SEPARATOR, $scopeKeys);
         if (\array_key_exists($indexName, $indexes)) {
             return self::findInIndex($indexes[$indexName], $scopeKeys, $scope);
         }
-        if (\count($scope) < 2) {
-            return null;
-        }
 
-        // An index may cover only some keys of the scope, so the node is asked about the rest. The value of such
+        // An index may cover only some keys of the scope, so the node is compared with it. The value of such
         // an index may belong to several entities, of which it keeps the last: a mismatch is not the end.
         foreach ($indexes as $indexName => $index) {
-            $indexKeys = \explode(self::INDEX_KEY_SEPARATOR, $indexName);
+            $indexKeys = \explode(self::INDEX_KEY_SEPARATOR, (string) $indexName);
             if (\array_diff($indexKeys, $scopeKeys) !== []) {
                 continue;
             }
@@ -70,8 +72,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
                 continue;
             }
 
-            $rest = \array_diff_key($scope, \array_flip($indexKeys));
-            if (\array_udiff_assoc($rest, $this->get($entity)?->getData() ?? [], [Node::class, 'compare']) === []) {
+            if (\array_udiff_assoc($scope, $this->get($entity)?->getData() ?? [], [Node::class, 'compare']) === []) {
                 return $entity;
             }
         }

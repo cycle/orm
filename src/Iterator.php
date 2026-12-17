@@ -114,15 +114,19 @@ final class Iterator implements \IteratorAggregate
         if ($this->findInHeap) {
             /** @var string|list<string> $pk */
             $pk = $this->schema->define($role, SchemaInterface::PRIMARY_KEY);
-            $ids = [];
-            foreach ((array) $pk as $key) {
-                if (!isset($data[$key])) {
-                    $ids = [];
-                    break;
+            if (\is_array($pk)) {
+                $ids = [];
+                foreach ($pk as $key) {
+                    if (!isset($data[$key])) {
+                        $ids = [];
+                        break;
+                    }
+                    $ids[$key] = $data[$key];
                 }
-                $ids[$key] = $data[$key];
+                $e = $this->heap->find($role, $ids);
+            } elseif (isset($data[$pk])) {
+                $e = $this->heap->find($role, [$pk => $data[$pk]]);
             }
-            $e = $this->heap->find($role, $ids);
         }
 
         return $e ?? $this->entityFactory->make($role, $data, Node::MANAGED, typecast: $this->typecast);

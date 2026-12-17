@@ -65,6 +65,25 @@ final class Insert extends StoreCommand
         return \array_merge($this->columns, $this->mapper?->mapColumns($data) ?? $data);
     }
 
+    public function getMergeData(): array
+    {
+        if ($this->appendix !== []) {
+            $this->state->setData($this->appendix);
+            $this->appendix = [];
+        }
+
+        // Empty keys and generated fields are left to the database, the same as in execute()
+        $data = \array_filter(
+            $this->state->getData(),
+            fn(mixed $value, string $field): bool => $value !== null
+                || !\in_array($field, $this->primaryKeys, true)
+                && (($this->generated[$field] ?? 0) & GeneratedField::ON_INSERT) === 0x0,
+            \ARRAY_FILTER_USE_BOTH,
+        );
+
+        return \array_merge($this->columns, $this->prepareData($data));
+    }
+
     /**
      * Insert data into associated table.
      */

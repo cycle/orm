@@ -73,12 +73,20 @@ class ManyToManyLoader extends JoinableLoader
     {
         /** @var ManyToManyLoader $loader */
         $loader = parent::withContext($parent, $options);
+        /** @var array $pivot */
+        $pivot = $options['pivot'] ?? [];
+        if (isset($options['using']) && !isset($pivot['as']) && !isset($pivot['using'])) {
+            // Not `using`: it would win over an `as` the pivot is given later.
+            $pivot['as'] = $loader->getAlias() . '_pivot';
+        }
+
         $loader->pivot = $loader->pivot->withContext(
             $loader,
             [
                 'load' => $loader->isLoaded(),
-                'method' => $options['method'] ?? self::JOIN,
-            ] + ($options['pivot'] ?? []),
+                // With POSTLOAD the pivot would reset the columns of the query it is already joined to.
+                'method' => $loader->options['using'] !== null ? self::JOIN : $options['method'] ?? self::JOIN,
+            ] + $pivot,
         );
 
         return $loader;

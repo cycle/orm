@@ -16,6 +16,7 @@ use Cycle\ORM\Tests\Fixtures\TagContext;
 use Cycle\ORM\Tests\Fixtures\User;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
+use Testo\Data\DataSet;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
@@ -211,13 +212,82 @@ final class ManyToManyLoadOptionsTest extends OrmTestCase
     }
 
     #[Test]
-    public function loadUsingAJoinedRelationReadsItsColumns(): void
+    #[DataSet([[], []])]
+    #[DataSet([['pivot' => ['as' => 'links']], ['pivot' => ['using' => 'links']]])]
+    public function loadUsingAJoinedRelationReadsItsColumns(array $joinOptions, array $loadOptions): void
+    {
+        $this->orm = $this->withTagSchema([]);
+
+        [$a, $b] = (new Select($this->orm, User::class))
+            ->with('tags', ['as' => 'picked', 'where' => ['@.level' => ['>=' => 5]]] + $joinOptions)
+            ->load('tags', ['using' => 'picked'] + $loadOptions)
+            ->orderBy('user.id')
+            ->fetchAll();
+
+        Assert::same($this->tagNames($a), ['tag e']);
+        Assert::same($this->tagNames($b), ['tag f']);
+    }
+
+    #[Test]
+    #[DataSet([LoadMethod::OuterQuery])]
+    #[DataSet([LoadMethod::SingleQuery])]
+    #[DataSet([null])]
+    public function loadOptionsUsingAJoinedRelationReadItsColumns(?LoadMethod $method): void
     {
         $this->orm = $this->withTagSchema([]);
 
         [$a, $b] = (new Select($this->orm, User::class))
             ->with('tags', ['as' => 'picked', 'where' => ['@.level' => ['>=' => 5]]])
-            ->load('tags', ['using' => 'picked', 'pivot' => ['using' => 'picked_pivot']])
+            ->load('tags', new ManyToManyLoadOptions(method: $method, using: 'picked'))
+            ->orderBy('user.id')
+            ->fetchAll();
+
+        Assert::same($a->email, 'hello@world.com');
+        Assert::same($this->tagNames($a), ['tag e']);
+        Assert::same($b->email, 'another@world.com');
+        Assert::same($this->tagNames($b), ['tag f']);
+    }
+
+    #[Test]
+    #[DataSet([['as' => 'links']])]
+    #[DataSet([['using' => 'links']])]
+    public function loadOptionsUsingAJoinedRelationAcceptThePivotAlias(array $pivot): void
+    {
+        $this->orm = $this->withTagSchema([]);
+
+        [$a, $b] = (new Select($this->orm, User::class))
+            ->with('tags', [
+                'as' => 'picked',
+                'where' => ['@.level' => ['>=' => 5]],
+                'pivot' => ['as' => 'links'],
+            ])
+            ->load('tags', new ManyToManyLoadOptions(using: 'picked', pivot: $pivot))
+            ->orderBy('user.id')
+            ->fetchAll();
+
+        Assert::same($a->email, 'hello@world.com');
+        Assert::same($this->tagNames($a), ['tag e']);
+        Assert::same($b->email, 'another@world.com');
+        Assert::same($this->tagNames($b), ['tag f']);
+    }
+
+    #[Test]
+    #[DataSet([['tags', ['using' => 'picked']], ['tags.@', ['as' => 'links']]])]
+    #[DataSet([['tags', ['using' => 'picked']], ['tags', ['using' => 'picked', 'pivot' => ['as' => 'links']]]])]
+    #[DataSet([['tags.@', ['using' => 'links']], ['tags', ['using' => 'picked']]])]
+    #[DataSet([['tags', ['using' => 'picked', 'pivot' => ['using' => 'links']]], ['tags', ['using' => 'picked']]])]
+    public function explicitPivotAliasSurvivesReconfiguration(array $first, array $second): void
+    {
+        $this->orm = $this->withTagSchema([]);
+
+        [$a, $b] = (new Select($this->orm, User::class))
+            ->with('tags', [
+                'as' => 'picked',
+                'where' => ['@.level' => ['>=' => 5]],
+                'pivot' => ['as' => 'links'],
+            ])
+            ->load(...$first)
+            ->load(...$second)
             ->orderBy('user.id')
             ->fetchAll();
 

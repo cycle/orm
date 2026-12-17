@@ -112,16 +112,17 @@ final class Iterator implements \IteratorAggregate
     private function getEntity(array $data, string $role): object
     {
         if ($this->findInHeap) {
+            /** @var string|list<string> $pk */
             $pk = $this->schema->define($role, SchemaInterface::PRIMARY_KEY);
-            if (\is_array($pk)) {
-                $e = $this->heap->find($role, $data);
-            } else {
-                $id = $data[$pk] ?? null;
-
-                if ($id !== null) {
-                    $e = $this->heap->find($role, [$pk => $id]);
+            $ids = [];
+            foreach ((array) $pk as $key) {
+                if (!isset($data[$key])) {
+                    $ids = [];
+                    break;
                 }
+                $ids[$key] = $data[$key];
             }
+            $e = $this->heap->find($role, $ids);
         }
 
         return $e ?? $this->entityFactory->make($role, $data, Node::MANAGED, typecast: $this->typecast);

@@ -367,12 +367,9 @@
     </MissingTemplateParam>
     <MixedArgument>
       <code><![CDATA[$index]]></code>
-      <code><![CDATA[$indexName]]></code>
       <code><![CDATA[$next[$value]]]></code>
-      <code><![CDATA[$this->paths[$role]]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[$indexName]]></code>
       <code><![CDATA[$key]]></code>
     </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
@@ -381,13 +378,8 @@
       <code><![CDATA[$next[$value]]]></code>
       <code><![CDATA[$next[$value]]]></code>
       <code><![CDATA[$removeFrom[$removeKey ?? $value]]]></code>
-      <code><![CDATA[$result[$value]]]></code>
       <code><![CDATA[$rolePath[$value]]]></code>
       <code><![CDATA[$this->paths[$role][$indexName]]]></code>
-      <code><![CDATA[$this->paths[$role][$indexName]]]></code>
-      <code><![CDATA[$this->paths[$role][$indexName]]]></code>
-      <code><![CDATA[$this->paths[$role][$indexName]]]></code>
-      <code><![CDATA[$this->paths[$role][$indexName][$value]]]></code>
     </MixedArrayAccess>
     <MixedArrayAssignment>
       <code><![CDATA[$rolePath[$value]]]></code>
@@ -395,7 +387,6 @@
     <MixedArrayOffset>
       <code><![CDATA[$data[$indexName]]]></code>
       <code><![CDATA[$data[$k]]]></code>
-      <code><![CDATA[$scope[$key]]]></code>
       <code><![CDATA[$this->paths[$role][$indexName]]]></code>
     </MixedArrayOffset>
     <MixedArrayTypeCoercion>
@@ -403,36 +394,27 @@
     </MixedArrayTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$index]]></code>
-      <code><![CDATA[$indexKeys]]></code>
-      <code><![CDATA[$indexName]]></code>
       <code><![CDATA[$indexName]]></code>
       <code><![CDATA[$indexName]]></code>
       <code><![CDATA[$k]]></code>
       <code><![CDATA[$key]]></code>
-      <code><![CDATA[$key]]></code>
-      <code><![CDATA[$values]]></code>
+      <code><![CDATA[$result]]></code>
       <code><![CDATA[$values]]></code>
     </MixedAssignment>
     <MixedReturnStatement>
       <code><![CDATA[$result]]></code>
-      <code><![CDATA[$this->paths[$role][$indexName][$value] ?? null]]></code>
-      <code><![CDATA[$this->paths[$role][$indexName][$value] ?? null]]></code>
       <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
       <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
     </MixedReturnStatement>
     <NullableReturnStatement>
       <code><![CDATA[$this->storage]]></code>
     </NullableReturnStatement>
-    <PossiblyNullArgument>
-      <code><![CDATA[$indexName]]></code>
-    </PossiblyNullArgument>
     <PossiblyNullArrayOffset>
       <code><![CDATA[$next]]></code>
       <code><![CDATA[$next]]></code>
       <code><![CDATA[$next]]></code>
       <code><![CDATA[$next]]></code>
       <code><![CDATA[$removeFrom]]></code>
-      <code><![CDATA[$this->paths[$role]]]></code>
     </PossiblyNullArrayOffset>
     <PossiblyNullReference>
       <code><![CDATA[getData]]></code>
@@ -499,17 +481,12 @@
       <code><![CDATA[$data[LoaderInterface::ROLE_KEY]]]></code>
       <code><![CDATA[$index['@']]]></code>
     </MixedArrayAccess>
-    <MixedArrayOffset>
-      <code><![CDATA[$data[$pk]]]></code>
-      <code><![CDATA[[$pk => $id]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$data]]></code>
-      <code><![CDATA[$id]]></code>
+      <code><![CDATA[$ids[$key]]]></code>
       <code><![CDATA[$index]]></code>
       <code><![CDATA[$index]]></code>
-      <code><![CDATA[$pk]]></code>
       <code><![CDATA[$role]]></code>
     </MixedAssignment>
     <MixedReturnTypeCoercion>

@@ -46,51 +46,36 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
             return null;
         }
 
-        $isComposite = false;
-        switch (\count($scope)) {
-            case 0:
-                return null;
-            case 1:
-                $indexName = \key($scope);
-                break;
-            default:
-                $isComposite = true;
-                $indexName = \implode(self::INDEX_KEY_SEPARATOR, \array_keys($scope));
+        /** @var array<string, array|null> $indexes */
+        $indexes = $this->paths[$role];
+        $scopeKeys = \array_keys($scope);
+        $indexName = \implode(self::INDEX_KEY_SEPARATOR, $scopeKeys);
+        if (\array_key_exists($indexName, $indexes)) {
+            return self::findInIndex($indexes[$indexName], $scopeKeys, $scope);
+        }
+        if (\count($scope) < 2) {
+            return null;
         }
 
-        if (!$isComposite) {
-            $value = (string) \current($scope);
-            return $this->paths[$role][$indexName][$value] ?? null;
-        }
-        $result = null;
-        // Find index
-        if (!\array_key_exists($indexName, $this->paths[$role])) {
-            $scopeKeys = \array_keys($scope);
-            $scopeCount = \count($scopeKeys);
-            foreach ($this->paths[$role] as $indexName => $values) {
-                $indexKeys = \explode(self::INDEX_KEY_SEPARATOR, $indexName);
-                $keysCount = \count($indexKeys);
-                if ($keysCount <= $scopeCount && \count(\array_intersect($indexKeys, $scopeKeys)) === $keysCount) {
-                    $result = &$this->paths[$role][$indexName];
-                    break;
-                }
+        // An index may cover only some keys of the scope, so the node is asked about the rest. The value of such
+        // an index may belong to several entities, of which it keeps the last: a mismatch is not the end.
+        foreach ($indexes as $indexName => $index) {
+            $indexKeys = \explode(self::INDEX_KEY_SEPARATOR, $indexName);
+            if (\array_diff($indexKeys, $scopeKeys) !== []) {
+                continue;
             }
-            // Index not found
-            if ($result === null) {
-                return null;
+
+            $entity = self::findInIndex($index, $indexKeys, $scope);
+            if ($entity === null) {
+                continue;
             }
-        } else {
-            $result = &$this->paths[$role][$indexName];
-        }
-        $indexKeys ??= \explode(self::INDEX_KEY_SEPARATOR, $indexName);
-        foreach ($indexKeys as $key) {
-            $value = (string) $scope[$key];
-            if (!isset($result[$value])) {
-                return null;
+
+            $rest = \array_diff_key($scope, \array_flip($indexKeys));
+            if (\array_udiff_assoc($rest, $this->get($entity)?->getData() ?? [], [Node::class, 'compare']) === []) {
+                return $entity;
             }
-            $result = &$result[$value];
         }
-        return $result;
+        return null;
     }
 
     public function attach(object $entity, Node $node, array $index = []): void
@@ -208,6 +193,22 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
     public function __destruct()
     {
         $this->reset();
+    }
+
+    /**
+     * @param array|null $index NULL when no entity has had a value for the index yet.
+     * @param list<array-key> $keys Keys of the index, in its order.
+     */
+    private static function findInIndex(?array $index, array $keys, array $scope): ?object
+    {
+        $result = $index;
+        foreach ($keys as $key) {
+            $result = $result[(string) $scope[$key]] ?? null;
+            if ($result === null) {
+                return null;
+            }
+        }
+        return $result;
     }
 
     private function reset(): void

@@ -48,9 +48,30 @@ final class IteratorTest
         Assert::same(\iterator_to_array($iterator), [$known, $created]);
     }
 
+    /**
+     * The other values of a row may differ from the loaded entity.
+     */
+    public function entityIsTakenFromHeapByCompositePrimaryKeyOnly(): void
+    {
+        $heap = new Heap();
+        $known = new \stdClass();
+        $data = ['title' => 'old', 'lang' => 'en', 'id' => 1];
+        $heap->attach($known, new Node(Node::MANAGED, $data, 'page'), [['id', 'lang']]);
+        $created = new \stdClass();
+        $factory = m::mock(EntityFactoryInterface::class);
+        $factory->expects('make')->with('page', ['id' => 1], Node::MANAGED, false)->andReturn($created);
+        $iterator = Iterator::createWithServices($heap, $this->schema(), $factory, 'page', [
+            ['title' => 'new', 'lang' => 'en', 'id' => 1],
+            ['id' => 1],
+        ], findInHeap: true);
+
+        Assert::same(\iterator_to_array($iterator), [$known, $created]);
+    }
+
     private function schema(): Schema
     {
         return new Schema([
+            'page' => [SchemaInterface::PRIMARY_KEY => ['id', 'lang']],
             'user' => [SchemaInterface::PRIMARY_KEY => 'id'],
             'admin' => [SchemaInterface::PRIMARY_KEY => 'id'],
         ]);

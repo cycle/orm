@@ -74,6 +74,17 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
         );
     }
 
+    public function getMergeData(): array
+    {
+        if ($this->appendix !== []) {
+            $this->state->setData($this->appendix);
+        }
+
+        $data = $this->state->getChanges();
+
+        return \array_merge($this->columns, $this->prepareData($data));
+    }
+
     /**
      * Update data in associated table.
      */

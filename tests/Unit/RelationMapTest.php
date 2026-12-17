@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace Cycle\ORM\Tests\Unit;
 
 use Cycle\ORM\FactoryInterface;
+use Cycle\ORM\Heap\Node;
 use Cycle\ORM\ORMInterface;
+use Cycle\ORM\Reference\Reference;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Relation\RelationInterface;
+use Cycle\ORM\Relation\ToOneRelationInterface;
 use Cycle\ORM\RelationMap;
 use Cycle\ORM\SchemaInterface;
+use Cycle\ORM\Service\EntityFactoryInterface;
 use Mockery as m;
 use Testo\Assert;
+use Testo\Data\DataSet;
 use Testo\Test;
 
 #[Test]
@@ -67,6 +72,37 @@ final class RelationMapTest
             \array_map(static fn(RelationInterface $r): string => $r->getName(), $relations),
             ['posts' => 'admin.posts', 'comments' => 'user.comments'],
         );
+    }
+
+    #[DataSet([false, null, false], 'built off')]
+    #[DataSet([true, null, true], 'built on')]
+    #[DataSet([false, true, true], 'built off, turned on for the call')]
+    #[DataSet([true, false, false], 'built on, turned off for the call')]
+    public function initTakesToOneRelationFromHeap(bool $default, ?bool $argument, bool $fromHeap): void
+    {
+        $author = new \stdClass();
+        $reference = new Reference('user', ['id' => 1]);
+        $relation = m::mock(ToOneRelationInterface::class);
+        $relation->allows('initReference')->andReturn($reference);
+        $relation->allows('resolve')->with($reference, false)->andReturn($author);
+
+        $schema = m::mock(SchemaInterface::class);
+        $schema->allows('getOuterRelations')->andReturn([]);
+        $schema->allows('getInnerRelations')->andReturn(['author' => []]);
+        $schema->allows('define')->andReturn(null);
+        $factory = m::mock(FactoryInterface::class);
+        $factory->allows('relation')->andReturn($relation);
+        $orm = m::mock(ORMInterface::class);
+        $orm->allows('getSchema')->andReturn($schema);
+        $orm->allows('getFactory')->andReturn($factory);
+        $node = new Node(Node::MANAGED, [], 'post');
+
+        $data = RelationMap::build($orm, 'post', $default)
+            ->init(m::mock(EntityFactoryInterface::class), $node, [], $argument);
+
+        $expected = $fromHeap ? $author : $reference;
+        Assert::same($data['author'], $expected);
+        Assert::same($node->getRelation('author'), $expected);
     }
 
     private function hasMany(string $target): array

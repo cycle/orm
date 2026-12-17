@@ -116,6 +116,8 @@
         "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
         "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
         "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4",
+        "structarmed": "structarmed analyse --config=vendor-bin/structarmed/structarmed.php --no-cache",
+        "structarmed:baseline": "structarmed analyse --config=vendor-bin/structarmed/structarmed.php --no-cache --generate-baseline",
         "tally": [
             "Composer\\Config::disableProcessTimeout",
             "tally run"
@@ -149,6 +151,8 @@
         "test:unit": "testo --suite=Unit"
     },
     "scripts-descriptions": {
+        "structarmed": "Check the dependencies between the layers of src/ with StructArmed",
+        "structarmed:baseline": "Record the current StructArmed violations as the baseline",
         "tally": "Count the instructions of the benchmarks with Tally (Linux only) and compare them with the expected numbers taken from CI",
         "infect": "Run mutation testing with Infection against the Unit and SQLite suites",
         "infect:ci": "Run mutation testing in CI: GitHub annotations, the Stryker dashboard report and the MSI gate",

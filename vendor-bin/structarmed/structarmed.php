@@ -32,6 +32,14 @@ return Architecture::define()
     ->layerPattern('Service', '/^Cycle\\\\ORM\\\\Service\\\\/')
     ->layerPattern('UnitOfWork', '/^Cycle\\\\ORM\\\\Transaction\\\\/')
 
+    // Narrower layers inside `Relation`, for the rules below. Everything that is not an interface counts as
+    // an implementation, except the helpers that are not relations.
+    ->layerPattern('RelationMap', '/^Cycle\\\\ORM\\\\RelationMap$/')
+    ->layerPattern('RelationImplementation', '/^Cycle\\\\ORM\\\\Relation\\\\/', [
+        '/Interface$/',
+        '/\\\\(?:BulkLoader|SpecialValue)$/',
+    ])
+
     // A dependency on a layer missing from the list is a violation. `Facade` and `Contract` have no entry:
     // the first wires every layer together, the signatures of the second name the types of every layer.
     ->ruleset([
@@ -49,4 +57,8 @@ return Architecture::define()
         'UnitOfWork' => ['Command', 'Contract', 'Exception', 'Heap', 'Reference', 'Relation', 'Service'],
         'Config' => ['Contract', 'Exception', 'Relation', 'Select'],
     ])
-    ->rule('contract.must_not_depend_on_facade', new MayNotDependOnRule(from: 'Contract', to: 'Facade'));
+    ->rule('contract.must_not_depend_on_facade', new MayNotDependOnRule(from: 'Contract', to: 'Facade'))
+    ->rule(
+        'relation_map.must_not_depend_on_relation_implementation',
+        new MayNotDependOnRule(from: 'RelationMap', to: 'RelationImplementation'),
+    );

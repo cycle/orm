@@ -4,6 +4,20 @@ declare(strict_types=1);
 
 return [
     [
+        'rule' => 'relation_map.must_not_depend_on_relation_implementation',
+        'message' => 'Class [Cycle\ORM\RelationMap] in layer [RelationMap] must not depend on [Cycle\ORM\Relation\ShadowBelongsTo] which belongs to layer [RelationImplementation]',
+        'file' => 'src/RelationMap.php',
+        'class' => 'Cycle\ORM\RelationMap',
+        'layer' => 'Relation',
+    ],
+    [
+        'rule' => 'relation_map.must_not_depend_on_relation_implementation',
+        'message' => 'Class [Cycle\ORM\RelationMap] in layer [RelationMap] must not depend on [Cycle\ORM\Relation\ShadowHasMany] which belongs to layer [RelationImplementation]',
+        'file' => 'src/RelationMap.php',
+        'class' => 'Cycle\ORM\RelationMap',
+        'layer' => 'Relation',
+    ],
+    [
         'rule' => 'ruleset.Exception',
         'message' => 'Class [Cycle\ORM\Exception\SuccessTransactionRetryException] in layer [Exception] must not depend on [Cycle\ORM\Heap\Node] which belongs to layer [Heap]',
         'file' => 'src/Exception/SuccessTransactionRetryException.php',

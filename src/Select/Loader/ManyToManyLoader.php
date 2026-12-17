@@ -76,8 +76,8 @@ class ManyToManyLoader extends JoinableLoader
         /** @var array $pivot */
         $pivot = $options['pivot'] ?? [];
         if (isset($options['using']) && !isset($pivot['as']) && !isset($pivot['using'])) {
-            // Reuse the pivot joined by with() without the eager loading prefix.
-            $pivot['as'] = $loader->getAlias() . '_pivot';
+            // Not `as`: with the POSTLOAD method such a pivot is not joined and resets the columns of the parent query.
+            $pivot['using'] = $loader->getAlias() . '_pivot';
         }
 
         $loader->pivot = $loader->pivot->withContext(

@@ -229,6 +229,26 @@ final class ManyToManyLoadOptionsTest extends OrmTestCase
     }
 
     #[Test]
+    #[DataSet([LoadMethod::OuterQuery])]
+    #[DataSet([LoadMethod::SingleQuery])]
+    #[DataSet([null])]
+    public function loadOptionsUsingAJoinedRelationReadItsColumns(?LoadMethod $method): void
+    {
+        $this->orm = $this->withTagSchema([]);
+
+        [$a, $b] = (new Select($this->orm, User::class))
+            ->with('tags', ['as' => 'picked', 'where' => ['@.level' => ['>=' => 5]]])
+            ->load('tags', new ManyToManyLoadOptions(method: $method, using: 'picked'))
+            ->orderBy('user.id')
+            ->fetchAll();
+
+        Assert::same($a->email, 'hello@world.com');
+        Assert::same($this->tagNames($a), ['tag e']);
+        Assert::same($b->email, 'another@world.com');
+        Assert::same($this->tagNames($b), ['tag f']);
+    }
+
+    #[Test]
     public function testNullOptionsKeepRelationWhereAndOrderBy(): void
     {
         $this->orm = $this->withTagSchema([

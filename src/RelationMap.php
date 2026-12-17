@@ -11,6 +11,7 @@ use Cycle\ORM\Relation\RelationInterface;
 use Cycle\ORM\Relation\SameRowRelationInterface;
 use Cycle\ORM\Relation\ShadowBelongsTo;
 use Cycle\ORM\Relation\ShadowHasMany;
+use Cycle\ORM\Relation\ToOneRelationInterface;
 use Cycle\ORM\Service\EntityFactoryInterface;
 
 /**
@@ -32,11 +33,24 @@ final class RelationMap
     /** @var array<non-empty-string, SameRowRelationInterface> */
     private array $embedded = [];
 
-    private function __construct(array $innerRelations, array $outerRelations)
-    {
+    /** @var array<non-empty-string, ToOneRelationInterface> */
+    private array $toOneRelations = [];
+
+    /**
+     * @param array<non-empty-string, ActiveRelationInterface> $innerRelations
+     */
+    private function __construct(
+        array $innerRelations,
+        array $outerRelations,
+        private readonly bool $resolveFromHeap,
+    ) {
         $this->innerRelations = $innerRelations;
 
         foreach ($innerRelations as $name => $relation) {
+            if ($relation instanceof ToOneRelationInterface) {
+                $this->toOneRelations[$name] = $relation;
+            }
+
             if ($relation instanceof DependencyInterface) {
                 $this->dependencies[$name] = $relation;
             } elseif ($relation instanceof SameRowRelationInterface) {
@@ -47,7 +61,10 @@ final class RelationMap
         }
     }
 
-    public static function build(OrmInterface $orm, string $role): self
+    /**
+     * @param bool $resolveFromHeap Whether {@see init()} takes lazy to-one relations from the heap by default.
+     */
+    public static function build(OrmInterface $orm, string $role, bool $resolveFromHeap = false): self
     {
         $factory = $orm->getFactory();
         $schema = $orm->getSchema();
@@ -75,7 +92,8 @@ final class RelationMap
             $parent = $schema->define($parent, SchemaInterface::PARENT);
         }
 
-        $result = new self($relations, $outerRelations);
+        /** @var array<non-empty-string, ActiveRelationInterface> $relations */
+        $result = new self($relations, $outerRelations, $resolveFromHeap);
 
         foreach ($outerRelations as $outerRole => $relations) {
             foreach ($relations as $container => $relationSchema) {
@@ -102,16 +120,29 @@ final class RelationMap
 
     /**
      * Init relation data in entity data and entity state.
+     *
+     * @param bool|null $resolveFromHeap Whether a to-one relation missing from the data is set to its entity
+     *        when the heap has it, instead of a reference. NULL: as the map was built.
      */
-    public function init(EntityFactoryInterface $factory, Node $node, array $data): array
-    {
+    public function init(
+        EntityFactoryInterface $factory,
+        Node $node,
+        array $data,
+        ?bool $resolveFromHeap = null,
+    ): array {
+        $resolveFromHeap ??= $this->resolveFromHeap;
+
         foreach ($this->innerRelations as $name => $relation) {
             if (!\array_key_exists($name, $data)) {
                 if ($node->hasRelation($name)) {
                     continue;
                 }
 
-                $data[$name] = $relation->initReference($node);
+                $reference = $relation->initReference($node);
+                // An entity already in the heap is set as eager loading sets it, and the reference is dropped.
+                $data[$name] = $resolveFromHeap && isset($this->toOneRelations[$name]) && !$reference->hasValue()
+                    ? $this->toOneRelations[$name]->resolve($reference, false) ?? $reference
+                    : $reference;
                 $node->setRelation($name, $data[$name]);
                 continue;
             }

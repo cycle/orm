@@ -19,10 +19,16 @@ final class OptionsTest
 
         $ignore = $options->withIgnoreUninitializedRelations(true);
         $group = $options->withGroupByToDeduplicate(true);
+        $dispose = $options->withDisposeOnHeapClean(true);
+        $resolve = $options->withResolveRelationsFromHeap(true);
 
         Assert::false($options->ignoreUninitializedRelations);
         Assert::false($options->groupByToDeduplicate);
+        Assert::false($options->disposeOnHeapClean);
+        Assert::false($options->resolveRelationsFromHeap);
         Assert::true($ignore->ignoreUninitializedRelations);
         Assert::true($group->groupByToDeduplicate);
+        Assert::true($dispose->disposeOnHeapClean);
+        Assert::true($resolve->resolveRelationsFromHeap);
     }
 }

@@ -267,7 +267,7 @@ final class ORM implements ORMInterface, Destroyable
         $this->typecastProvider = new TypecastProvider($this->factory, $this->schema, $this->sourceProvider);
 
         // With back to ORM reference
-        $this->relationProvider = new RelationProvider($this);
+        $this->relationProvider = new RelationProvider($this, $this->options->resolveRelationsFromHeap);
         $this->mapperProvider = new MapperProvider($this, $this->factory);
         $this->repositoryProvider = new RepositoryProvider(
             $this,

@@ -6,6 +6,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\BelongsTo;
 
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\Mapper;
+use Cycle\ORM\Options;
 use Cycle\ORM\Reference\ReferenceInterface;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
@@ -15,6 +16,7 @@ use Cycle\ORM\Tests\Fixtures\User;
 use Cycle\ORM\Transaction;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
+use Testo\Expect;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
@@ -96,6 +98,75 @@ class BelongsToProxyMapperTest extends OrmTestCase
         $this->assertNumReads(1);
 
         Assert::equals($a->user->email, 'hello@world.com');
+    }
+
+    /**
+     * A lazy reference is resolved when read: the heap of that moment counts, not the one at load time.
+     */
+    #[Test]
+    public function testPromiseResolvedAfterHeapCleanIsAttached(): void
+    {
+        $user = (new Select($this->orm, User::class))->wherePK(1)->fetchOne();
+        $profile = (new Select($this->orm, Profile::class))->wherePK(1)->fetchOne();
+        $this->orm->getHeap()->clean();
+
+        $related = $profile->user;
+        Assert::notSame($related, $user);
+
+        $related->email = 'updated@world.com';
+        $this->captureWriteQueries();
+        $this->save($related);
+        $this->assertNumWrites(1);
+    }
+
+    /**
+     * A parent already in the heap at load time is set at once, as eager loading sets it, so reading it needs
+     * no query.
+     */
+    #[Test]
+    public function testParentInHeapIsSetAtLoad(): void
+    {
+        $this->orm = $this->orm->with(options: (new Options())->withResolveRelationsFromHeap(true));
+        $user = (new Select($this->orm, User::class))->wherePK(1)->fetchOne();
+        $profile = (new Select($this->orm, Profile::class))->wherePK(1)->fetchOne();
+
+        $this->captureReadQueries();
+        Assert::same($profile->user, $user);
+        $this->assertNumReads(0);
+        Assert::same($this->orm->getHeap()->get($profile)->getRelation('user'), $user);
+    }
+
+    #[Test]
+    public function testHeapCleanUnsetsRelations(): void
+    {
+        $this->orm = $this->orm->with(options: (new Options())
+            ->withResolveRelationsFromHeap(true)
+            ->withDisposeOnHeapClean(true));
+        (new Select($this->orm, User::class))->wherePK(1)->fetchOne();
+        $profile = (new Select($this->orm, Profile::class))->wherePK(1)->fetchOne();
+
+        $this->orm->getHeap()->clean();
+
+        Assert::false((new \ReflectionProperty(Profile::class, 'user'))->isInitialized($profile));
+        Expect::exception(\Error::class);
+        $profile->user;
+    }
+
+    /**
+     * A heap cloned for another ORM starts empty: the entities of the original keep their relations.
+     */
+    #[Test]
+    public function testOrmWithKeepsRelationsOfOriginalHeap(): void
+    {
+        $options = (new Options())->withResolveRelationsFromHeap(true)->withDisposeOnHeapClean(true);
+        $this->orm = $this->orm->with(options: $options);
+        $user = (new Select($this->orm, User::class))->wherePK(1)->fetchOne();
+        $profile = (new Select($this->orm, Profile::class))->wherePK(1)->fetchOne();
+
+        $this->orm->with(options: $options);
+
+        Assert::same($profile->user, $user);
+        Assert::same($this->orm->getHeap()->get($profile)->getRelation('user'), $user);
     }
 
     #[Test]

@@ -17,8 +17,12 @@ final class RelationProvider implements RelationProviderInterface
     /** @var array<non-empty-string, RelationMap> */
     private array $relMaps = [];
 
+    /**
+     * @param bool $resolveFromHeap Whether relation maps take lazy to-one relations from the heap.
+     */
     public function __construct(
         private ?ORMInterface $orm,
+        private readonly bool $resolveFromHeap = false,
     ) {}
 
     /**
@@ -33,7 +37,7 @@ final class RelationProvider implements RelationProviderInterface
             throw new ORMException('Relation Map is not prepared.');
         }
 
-        return $this->relMaps[$entity] = RelationMap::build($this->orm, $entity);
+        return $this->relMaps[$entity] = RelationMap::build($this->orm, $entity, $this->resolveFromHeap);
     }
 
     public function prepareRelationMaps(): void

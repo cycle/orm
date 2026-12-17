@@ -19,7 +19,7 @@ use Cycle\ORM\Transaction\Tuple;
  *
  * @internal
  */
-class HasOne extends AbstractRelation
+class HasOne extends AbstractRelation implements ToOneRelationInterface
 {
     use HasSomeTrait;
     use ToOneTrait;
@@ -112,8 +112,9 @@ class HasOne extends AbstractRelation
     }
 
     /**
-     * The node holds the child entity instead of its reference after eager loading: the child may have left the heap
-     * since, so the reference assigned is compared with the parent keys, not loaded.
+     * The node holds the child entity instead of its reference after eager loading or once it was taken from the
+     * heap: the child may have left the heap since, so the reference assigned is compared with the parent keys,
+     * not loaded.
      */
     private function isSameChild(mixed $related, Node $node): bool
     {

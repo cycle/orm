@@ -19,7 +19,7 @@ use Cycle\ORM\Transaction\Tuple;
  *
  * @internal
  */
-class RefersTo extends AbstractRelation implements DependencyInterface
+class RefersTo extends AbstractRelation implements DependencyInterface, ToOneRelationInterface
 {
     use ToOneTrait;
 

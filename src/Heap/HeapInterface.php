@@ -20,8 +20,8 @@ interface HeapInterface
     public function get(object $entity): ?Node;
 
     /**
-     * Find object by key=>value scope. Attention, since all the keys are expected to be unique and indexed
-     * the search will be completed on first value match.
+     * Find an entity that matches the whole key=>value scope. Only indexed entities are found, so NULL does not
+     * mean that the heap has no such entity: at least one index must consist of keys of the scope.
      */
     public function find(string $role, array $scope): ?object;
 

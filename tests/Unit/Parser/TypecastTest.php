@@ -37,6 +37,8 @@ final class TypecastTest
         yield [[StaticCallableRule::class, 'invokeWithoutDatabase'], [69], false];
         yield [[StaticCallableRule::class, 'invokeUntyped'], [3], false];
         yield [[StaticCallableRule::class, 'invokeUnion'], [3], false];
+        yield [[StaticCallableRule::class, 'invokeNullableDatabase'], ['bar'], true];
+        yield [[StaticCallableRule::class, 'invokeUnionWithDatabase'], ['bar'], false];
     }
 
     public function testSetRules(): void

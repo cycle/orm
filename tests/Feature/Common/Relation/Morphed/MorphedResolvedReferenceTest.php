@@ -7,6 +7,7 @@ namespace Cycle\ORM\Tests\Feature\Common\Relation\Morphed;
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Mapper\ClasslessMapper;
 use Cycle\ORM\Options;
+use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Reference\ReferenceInterface;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
@@ -124,6 +125,22 @@ final class MorphedResolvedReferenceTest extends OrmTestCase
         $this->assertNumWrites(0);
     }
 
+    /**
+     * The heap indexes the child by `parent_id` alone, so the child of the post is the candidate for the user.
+     */
+    #[Test]
+    public function morphedHasOneChildOfAnotherRoleInHeapLeavesReference(): void
+    {
+        $this->orm = $this->morphedOrm(['id', 'parent_id']);
+        $ofPost = (new Select($this->orm, 'image'))->wherePK(2)->fetchOne();
+        $user = (new Select($this->orm, 'user'))->wherePK(1)->fetchOne();
+        $post = (new Select($this->orm, 'post'))->wherePK(1)->fetchOne();
+
+        Assert::instanceOf($this->orm->getHeap()->get($user)->getRelation('image'), ReferenceInterface::class);
+        Assert::same($this->orm->getHeap()->get($post)->getRelation('image'), $ofPost);
+        Assert::same((int) $user->image->id, 1);
+    }
+
     #[BeforeTest]
     public function setUp(): void
     {
@@ -143,6 +160,14 @@ final class MorphedResolvedReferenceTest extends OrmTestCase
             );
         }
 
+        $this->orm = $this->morphedOrm(['id', ['parent_id', 'parent_type']]);
+    }
+
+    /**
+     * @param list<non-empty-string|list<non-empty-string>> $imageKeys The heap indexes of the image.
+     */
+    private function morphedOrm(array $imageKeys): ORMInterface
+    {
         $image = [
             Relation::TYPE => Relation::MORPHED_HAS_ONE,
             Relation::TARGET => 'image',
@@ -168,7 +193,7 @@ final class MorphedResolvedReferenceTest extends OrmTestCase
             ],
         ];
 
-        $this->orm = $this->withSchema(new Schema([
+        return $this->withSchema(new Schema([
             'user' => [
                 Schema::MAPPER => ClasslessMapper::class,
                 Schema::DATABASE => 'default',
@@ -190,7 +215,7 @@ final class MorphedResolvedReferenceTest extends OrmTestCase
                 Schema::DATABASE => 'default',
                 Schema::TABLE => 'image',
                 Schema::PRIMARY_KEY => 'id',
-                Schema::FIND_BY_KEYS => ['id', ['parent_id', 'parent_type']],
+                Schema::FIND_BY_KEYS => $imageKeys,
                 Schema::COLUMNS => ['id', 'parent_id', 'parent_type'],
                 Schema::RELATIONS => ['parent' => $parent],
             ],
@@ -202,8 +227,7 @@ final class MorphedResolvedReferenceTest extends OrmTestCase
                 Schema::COLUMNS => ['id', 'parent_id', 'parent_type'],
                 Schema::RELATIONS => ['parent' => [Relation::TYPE => Relation::REFERS_TO_MORPHED] + $parent],
             ],
-        ]));
-        $this->orm = $this->orm->with(options: (new Options())->withResolveRelationsFromHeap(true));
+        ]))->with(options: (new Options())->withResolveRelationsFromHeap(true));
     }
 
     /**

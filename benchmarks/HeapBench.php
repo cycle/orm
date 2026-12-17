@@ -13,6 +13,7 @@ use Cycle\ORM\Service\EntityFactoryInterface;
 use Tally\Attribute\Before;
 use Tally\Attribute\Constant;
 use Tally\Attribute\DataProvider;
+use Tally\Attribute\Expected;
 use Tally\Attribute\Warmup;
 use Tally\Meter;
 
@@ -51,6 +52,7 @@ final class HeapBench
         $this->fill(self::ENTITIES);
     }
 
+    #[Expected(instructions: '199.3K', cycles: '201.1K', memory: '408B')]
     public function benchFindByKey(): void
     {
         for ($i = 0; $i < self::LOOKUPS; ++$i) {
@@ -61,6 +63,7 @@ final class HeapBench
     /**
      * Every new row is looked up before its entity is made.
      */
+    #[Expected(instructions: '205.0K', cycles: '206.1K', memory: '408B')]
     public function benchFindMissing(): void
     {
         for ($i = 0; $i < self::LOOKUPS; ++$i) {
@@ -68,6 +71,7 @@ final class HeapBench
         }
     }
 
+    #[Expected(instructions: '393.4K', cycles: '399.6K', memory: '672B')]
     public function benchFindByCompositeKey(): void
     {
         for ($i = 0; $i < self::LOOKUPS; ++$i) {
@@ -78,11 +82,13 @@ final class HeapBench
     /**
      * An index covers only one key of the scope, as of a morphed relation.
      */
+    #[Expected(instructions: '847.4K', cycles: '1.102M', memory: '1.000KiB')]
     public function benchFindByPartOfScope(): void
     {
         $this->findByPartOfScope();
     }
 
+    #[Expected(instructions: '6.650M', cycles: '7.092M', memory: '217.2KiB')]
     public function benchAttach(): void
     {
         $heap = new Heap();
@@ -91,6 +97,7 @@ final class HeapBench
         }
     }
 
+    #[Expected(instructions: '13.84M', cycles: '17.25M', memory: '760B')]
     public function benchDetach(): void
     {
         $this->meter->exclude(fn() => $this->fill(self::ENTITIES));

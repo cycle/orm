@@ -249,6 +249,53 @@ final class ManyToManyLoadOptionsTest extends OrmTestCase
     }
 
     #[Test]
+    #[DataSet([['as' => 'links']])]
+    #[DataSet([['using' => 'links']])]
+    public function loadOptionsUsingAJoinedRelationAcceptThePivotAlias(array $pivot): void
+    {
+        $this->orm = $this->withTagSchema([]);
+
+        [$a, $b] = (new Select($this->orm, User::class))
+            ->with('tags', [
+                'as' => 'picked',
+                'where' => ['@.level' => ['>=' => 5]],
+                'pivot' => ['as' => 'links'],
+            ])
+            ->load('tags', new ManyToManyLoadOptions(using: 'picked', pivot: $pivot))
+            ->orderBy('user.id')
+            ->fetchAll();
+
+        Assert::same($a->email, 'hello@world.com');
+        Assert::same($this->tagNames($a), ['tag e']);
+        Assert::same($b->email, 'another@world.com');
+        Assert::same($this->tagNames($b), ['tag f']);
+    }
+
+    #[Test]
+    #[DataSet([['tags', ['using' => 'picked']], ['tags.@', ['as' => 'links']]])]
+    #[DataSet([['tags', ['using' => 'picked']], ['tags', ['using' => 'picked', 'pivot' => ['as' => 'links']]]])]
+    #[DataSet([['tags.@', ['using' => 'links']], ['tags', ['using' => 'picked']]])]
+    #[DataSet([['tags', ['using' => 'picked', 'pivot' => ['using' => 'links']]], ['tags', ['using' => 'picked']]])]
+    public function explicitPivotAliasSurvivesReconfiguration(array $first, array $second): void
+    {
+        $this->orm = $this->withTagSchema([]);
+
+        [$a, $b] = (new Select($this->orm, User::class))
+            ->with('tags', [
+                'as' => 'picked',
+                'where' => ['@.level' => ['>=' => 5]],
+                'pivot' => ['as' => 'links'],
+            ])
+            ->load(...$first)
+            ->load(...$second)
+            ->orderBy('user.id')
+            ->fetchAll();
+
+        Assert::same($this->tagNames($a), ['tag e']);
+        Assert::same($this->tagNames($b), ['tag f']);
+    }
+
+    #[Test]
     public function testNullOptionsKeepRelationWhereAndOrderBy(): void
     {
         $this->orm = $this->withTagSchema([

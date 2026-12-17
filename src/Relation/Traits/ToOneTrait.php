@@ -48,7 +48,7 @@ trait ToOneTrait
     /**
      * Resolve the reference to the object.
      */
-    public function resolve(ReferenceInterface $reference, bool $load): object|iterable|null
+    public function resolve(ReferenceInterface $reference, bool $load): ?object
     {
         if ($reference->hasValue()) {
             return $reference->getValue();

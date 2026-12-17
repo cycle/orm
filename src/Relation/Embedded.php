@@ -25,7 +25,7 @@ use Cycle\ORM\Transaction\Tuple;
  *
  * @internal
  */
-final class Embedded implements SameRowRelationInterface
+final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
 {
     private MapperInterface $mapper;
     private MapperProviderInterface $mapperProvider;

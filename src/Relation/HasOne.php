@@ -19,7 +19,7 @@ use Cycle\ORM\Transaction\Tuple;
  *
  * @internal
  */
-class HasOne extends AbstractRelation
+class HasOne extends AbstractRelation implements ToOneRelationInterface
 {
     use HasSomeTrait;
     use ToOneTrait;

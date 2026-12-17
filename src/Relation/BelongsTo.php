@@ -22,7 +22,7 @@ use Cycle\ORM\Transaction\Tuple;
  *
  * @internal
  */
-class BelongsTo extends AbstractRelation implements DependencyInterface
+class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRelationInterface
 {
     use ToOneTrait;
 

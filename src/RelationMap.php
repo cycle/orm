@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace Cycle\ORM;
 
-use Cycle\ORM\Heap\HeapInterface;
 use Cycle\ORM\Heap\Node;
-use Cycle\ORM\Reference\EmptyReference;
 use Cycle\ORM\Relation\ActiveRelationInterface;
-use Cycle\ORM\Relation\BelongsTo;
 use Cycle\ORM\Relation\DependencyInterface;
-use Cycle\ORM\Relation\Embedded;
-use Cycle\ORM\Relation\HasOne;
-use Cycle\ORM\Relation\RefersTo;
 use Cycle\ORM\Relation\RelationInterface;
 use Cycle\ORM\Relation\SameRowRelationInterface;
 use Cycle\ORM\Relation\ShadowBelongsTo;
 use Cycle\ORM\Relation\ShadowHasMany;
+use Cycle\ORM\Relation\ToOneRelationInterface;
 use Cycle\ORM\Service\EntityFactoryInterface;
 
 /**
@@ -39,25 +34,23 @@ final class RelationMap
     private array $embedded = [];
 
     /**
-     * Relations whose reference resolves to a single entity, so it can be taken from the heap by its scope.
-     * A collection cannot: the heap does not know whether it holds all of its items.
-     * Empty unless {@see Options::$resolveRelationsFromHeap} gave a heap.
+     * Relations to take from the heap while an entity is created.
+     * Empty unless {@see Options::$resolveRelationsFromHeap} is on.
      *
-     * @var array<array-key, true>
+     * @var array<non-empty-string, ToOneRelationInterface>
      */
-    private array $toOne = [];
+    private array $fromHeap = [];
 
-    private function __construct(
-        array $innerRelations,
-        array $outerRelations,
-        private readonly ?HeapInterface $heap = null,
-    ) {
+    /**
+     * @param array<non-empty-string, ActiveRelationInterface> $innerRelations
+     */
+    private function __construct(array $innerRelations, array $outerRelations, bool $resolveFromHeap)
+    {
         $this->innerRelations = $innerRelations;
 
         foreach ($innerRelations as $name => $relation) {
-            if ($heap !== null && ($relation instanceof BelongsTo || $relation instanceof RefersTo
-                || $relation instanceof HasOne || $relation instanceof Embedded)) {
-                $this->toOne[$name] = true;
+            if ($resolveFromHeap && $relation instanceof ToOneRelationInterface) {
+                $this->fromHeap[$name] = $relation;
             }
 
             if ($relation instanceof DependencyInterface) {
@@ -71,9 +64,9 @@ final class RelationMap
     }
 
     /**
-     * @param HeapInterface|null $heap The heap to take lazy to-one relations from, if any.
+     * @param bool $resolveFromHeap Whether {@see init()} takes lazy to-one relations from the heap.
      */
-    public static function build(OrmInterface $orm, string $role, ?HeapInterface $heap = null): self
+    public static function build(OrmInterface $orm, string $role, bool $resolveFromHeap = false): self
     {
         $factory = $orm->getFactory();
         $schema = $orm->getSchema();
@@ -101,7 +94,8 @@ final class RelationMap
             $parent = $schema->define($parent, SchemaInterface::PARENT);
         }
 
-        $result = new self($relations, $outerRelations, $heap);
+        /** @var array<non-empty-string, ActiveRelationInterface> $relations */
+        $result = new self($relations, $outerRelations, $resolveFromHeap);
 
         foreach ($outerRelations as $outerRole => $relations) {
             foreach ($relations as $container => $relationSchema) {
@@ -138,13 +132,10 @@ final class RelationMap
                 }
 
                 $reference = $relation->initReference($node);
-                $data[$name] = $reference;
-                // A to-one entity already in the heap is set as eager loading sets it, and the reference is dropped.
-                // The lookup is the one `resolve($reference, false)` makes, without its calls.
-                if (isset($this->toOne[$name]) && !$reference->hasValue() && !$reference instanceof EmptyReference) {
-                    \assert($this->heap !== null);
-                    $data[$name] = $this->heap->find($reference->getRole(), $reference->getScope()) ?? $reference;
-                }
+                // An entity already in the heap is set as eager loading sets it, and the reference is dropped.
+                $data[$name] = isset($this->fromHeap[$name]) && !$reference->hasValue()
+                    ? $this->fromHeap[$name]->resolve($reference, false) ?? $reference
+                    : $reference;
                 $node->setRelation($name, $data[$name]);
                 continue;
             }

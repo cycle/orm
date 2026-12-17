@@ -1188,11 +1188,6 @@
       <code><![CDATA[$original]]></code>
       <code><![CDATA[$related]]></code>
     </MixedAssignment>
-    <PossiblyInvalidArgument>
-      <code><![CDATA[$original]]></code>
-      <code><![CDATA[$original]]></code>
-      <code><![CDATA[$related]]></code>
-    </PossiblyInvalidArgument>
     <PossiblyNullArgument>
       <code><![CDATA[$rTuple]]></code>
     </PossiblyNullArgument>
@@ -1472,7 +1467,6 @@
       <code><![CDATA[$relName]]></code>
       <code><![CDATA[$relSchema]]></code>
       <code><![CDATA[$relSchema]]></code>
-      <code><![CDATA[$relation]]></code>
       <code><![CDATA[$relationSchema]]></code>
       <code><![CDATA[$relationType]]></code>
       <code><![CDATA[$relations]]></code>
@@ -1480,12 +1474,6 @@
     <MixedOperand>
       <code><![CDATA[$relationSchema[Relation::TARGET]]]></code>
     </MixedOperand>
-    <MixedPropertyTypeCoercion>
-      <code><![CDATA[$innerRelations]]></code>
-      <code><![CDATA[$this->dependencies]]></code>
-      <code><![CDATA[$this->embedded]]></code>
-      <code><![CDATA[$this->slaves]]></code>
-    </MixedPropertyTypeCoercion>
     <PossiblyInvalidArgument>
       <code><![CDATA[$item]]></code>
     </PossiblyInvalidArgument>

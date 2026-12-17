@@ -68,6 +68,20 @@ final class IteratorTest
         Assert::same(\iterator_to_array($iterator), [$known, $created]);
     }
 
+    public function partOfCompositePrimaryKeyIsNotLookedUp(): void
+    {
+        $heap = new Heap();
+        $heap->attach(new \stdClass(), new Node(Node::MANAGED, ['id' => 1, 'lang' => 'en'], 'page'), ['lang']);
+        $created = new \stdClass();
+        $factory = m::mock(EntityFactoryInterface::class);
+        $factory->expects('make')->with('page', ['lang' => 'en'], Node::MANAGED, false)->andReturn($created);
+        $iterator = Iterator::createWithServices($heap, $this->schema(), $factory, 'page', [
+            ['lang' => 'en'],
+        ], findInHeap: true);
+
+        Assert::same(\iterator_to_array($iterator), [$created]);
+    }
+
     private function schema(): Schema
     {
         return new Schema([

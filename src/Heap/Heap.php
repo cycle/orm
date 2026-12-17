@@ -72,7 +72,9 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
                 continue;
             }
 
-            if (\array_udiff_assoc($scope, $this->get($entity)?->getData() ?? [], [Node::class, 'compare']) === []) {
+            /** @var Node $node */
+            $node = $this->get($entity);
+            if (\array_udiff_assoc($scope, $node->getData(), [Node::class, 'compare']) === []) {
                 return $entity;
             }
         }
@@ -205,10 +207,8 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         $result = $index;
         foreach ($keys as $key) {
             $result = $result[(string) $scope[$key]] ?? null;
-            if ($result === null) {
-                return null;
-            }
         }
+        /** @var object|null $result */
         return $result;
     }
 

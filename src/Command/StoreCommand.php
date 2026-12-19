@@ -49,8 +49,10 @@ abstract class StoreCommand extends DatabaseCommand implements StoreCommandInter
      * Whether the command can write to the same row as the given one.
      *
      * The row of an insert is not known before execution, so only the tables are compared for it.
+     * Scopes are compared loosely: key order may differ, and equal value objects may be different instances.
      *
      * @internal
+     * @psalm-suppress LooseEqualityComparison
      */
     public function isMergeableInto(self $primary): bool
     {

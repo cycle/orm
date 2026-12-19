@@ -179,7 +179,7 @@ final class QueryBuilder
             return null;
         }
 
-        if ($name == '' || $name == '@' || $name == $this->loader->getTarget() || $name == $this->loader->getAlias()) {
+        if ($name === '' || $name === '@' || $name === $this->loader->getTarget() || $name === $this->loader->getAlias()) {
             return $this->loader;
         }
 
@@ -193,7 +193,7 @@ final class QueryBuilder
      */
     private function targetFunc(string $call): callable
     {
-        if ($this->forward != null) {
+        if ($this->forward !== null && $this->forward !== '') {
             switch (\strtolower($call)) {
                 case 'where':
                     $call = $this->forward;

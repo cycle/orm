@@ -312,7 +312,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
 
     protected function getJoinMethod(): string
     {
-        return $this->getMethod() == self::JOIN ? 'INNER' : 'LEFT';
+        return $this->getMethod() === self::JOIN ? 'INNER' : 'LEFT';
     }
 
     /**

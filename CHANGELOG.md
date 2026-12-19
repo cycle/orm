@@ -1,5 +1,53 @@
 # Changelog
 
+## [2.20.0](https://github.com/cycle/orm/compare/v2.19.1...v2.20.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **relation:** `resolve()` of the `BelongsTo`, `RefersTo` and `HasOne` relations, and of the morphed relations built on them, now returns `?object` instead of `object|iterable|null`. A subclass that overrides `resolve()` with the wider type must narrow it, otherwise PHP stops with a fatal error.
+* **heap:** `Heap::find()` and `ORM::get()` no longer search speculatively. Without an index for the whole scope, the heap guessed the entity by a part of it and ignored the other values, so a wrong entity could be returned. Now every value of the scope must match. To find an entity by its key, pass only the key.
+
+### Features
+
+* **heap:** free linked entities on heap clean and destroy an ORM explicitly ([#637](https://github.com/cycle/orm/issues/637)) ([dcec0bf](https://github.com/cycle/orm/commit/dcec0bf26da4a005a5b863c707b802010b1e67f5))
+* **mapper:** dispose of entities through `DisposingMapperInterface` ([dcec0bf](https://github.com/cycle/orm/commit/dcec0bf26da4a005a5b863c707b802010b1e67f5))
+* **relation:** take lazy to-one relations from the heap when an entity is made ([#626](https://github.com/cycle/orm/issues/626)) ([b4ef03a](https://github.com/cycle/orm/commit/b4ef03a89668749f85cbc593c5f4ec26f16e5523))
+
+
+### Bug Fixes
+
+* **collection:** keep the pivots of a storage in its own context when a subclass overrides `getContext()` ([d0f05c1](https://github.com/cycle/orm/commit/d0f05c18ab7826fd1ded8f9af27effd1af2825fe))
+* **command:** merge store commands only when they write to the same row ([a67cb1b](https://github.com/cycle/orm/commit/a67cb1be7d99db7f4566153b37d0ce47df78f956))
+* **command:** skip store commands already merged into the primary ([e5880b5](https://github.com/cycle/orm/commit/e5880b5e5ee8d173511c2bf8be71385fbb6b0f22))
+* **heap:** match the whole scope in `Heap::find()` ([#642](https://github.com/cycle/orm/issues/642)) ([f2f6e17](https://github.com/cycle/orm/commit/f2f6e17f685ab3f2cfd7b5d6bf6aa9e31819532b))
+* **psalm:** pass static analysis on Psalm 7.42 ([#639](https://github.com/cycle/orm/issues/639)) ([69f835d](https://github.com/cycle/orm/commit/69f835d97ac3d82cf608ed14731be1579e2b6e29))
+* **psalm:** resolve loose comparisons reported by Psalm 7.44 ([e94ab79](https://github.com/cycle/orm/commit/e94ab792a5cce0884004b833d7751a77e3d2ab9f))
+* **relation:** keep a loaded HasOne child and compare reference scopes by key value ([#636](https://github.com/cycle/orm/issues/636)) ([f559317](https://github.com/cycle/orm/commit/f559317f2cc5ecd50ea0e2d7989633cacdf0f30c))
+* **schema:** keep inherited roles and entity classes of an exported schema ([#641](https://github.com/cycle/orm/issues/641)) ([f58cad6](https://github.com/cycle/orm/commit/f58cad61d4ae136db2ab97612def5126d70c560d))
+* **schema:** return no relations for a role declared without them ([#640](https://github.com/cycle/orm/issues/640)) ([3190672](https://github.com/cycle/orm/commit/3190672b69baeb2aafd067b22515ae539e31a7f0))
+* **select:** reuse the pivot alias when loading a joined many-to-many relation ([#633](https://github.com/cycle/orm/issues/633)) ([48333b2](https://github.com/cycle/orm/commit/48333b2e870bf967ab161f82a6febd082f1292ca))
+* **typecast:** handle untyped and union parameters in callable rules ([#634](https://github.com/cycle/orm/issues/634)) ([38b03f3](https://github.com/cycle/orm/commit/38b03f3098d6f640017fdcb5979ebabbd7e698e9))
+
+
+### Performance Improvements
+
+* **heap:** keep the solid copy of a value only when it differs ([#623](https://github.com/cycle/orm/issues/623)) ([9411f88](https://github.com/cycle/orm/commit/9411f88a47b6c1a33a7ea87ad146e99604a28c09))
+* **many-to-many:** build the pivot context of a loaded relation on first use ([#625](https://github.com/cycle/orm/issues/625)) ([d0f05c1](https://github.com/cycle/orm/commit/d0f05c18ab7826fd1ded8f9af27effd1af2825fe))
+* **many-to-many:** find the unlinked elements through a set of object ids ([d0f05c1](https://github.com/cycle/orm/commit/d0f05c18ab7826fd1ded8f9af27effd1af2825fe))
+* **many-to-many:** walk the elements of a pivoted storage without an iterator ([#631](https://github.com/cycle/orm/issues/631)) ([4bf60a3](https://github.com/cycle/orm/commit/4bf60a3e55c205ffb26dfa0418fceea119516559))
+* **parser:** unlink the node tree once its result is taken ([#627](https://github.com/cycle/orm/issues/627)) ([92d22a7](https://github.com/cycle/orm/commit/92d22a7eda7003f5775ac0cf49e3b70b65fd68e9))
+* **select:** cast the rows of `fetchData()` in place ([36106a9](https://github.com/cycle/orm/commit/36106a9323605476c44e26878a94d6154b641794))
+* **select:** drop each row of `fetchAll()` once its entity is made ([#624](https://github.com/cycle/orm/issues/624)) ([0134861](https://github.com/cycle/orm/commit/013486195305035de2788f07662f5b7ccb5df745))
+* **select:** drop each row of `fetchData()` once it is cast ([f38accf](https://github.com/cycle/orm/commit/f38accf111eff02036269dab8a51cfb69d8b8871))
+
+
+### Code Refactoring
+
+* **heap:** type the result of `Node::convertToSolid()` by its input ([9411f88](https://github.com/cycle/orm/commit/9411f88a47b6c1a33a7ea87ad146e99604a28c09))
+* **parser:** key the parsed rows by `non-empty-string` ([5ce30d7](https://github.com/cycle/orm/commit/5ce30d7ee04be0e8da6562be1c3cc3d20d956c56))
+* **select:** type loader nodes with a template parameter ([1a6eacc](https://github.com/cycle/orm/commit/1a6eacc08981c6ccdd4bedb8648cebf25c2a276b))
+
 ## [2.19.1](https://github.com/cycle/orm/compare/v2.19.0...v2.19.1) (2026-12-01)
 
 

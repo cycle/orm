@@ -39,12 +39,17 @@ class ClosureHydrator
                 // Use @ to try to ignore deprecations
                 @$object->{$property} = $value;
             } catch (\Throwable $e) {
-                if ($e::class === \TypeError::class) {
-                    throw new MapperException(
-                        "Can't hydrate an entity because property and value types are incompatible.",
-                        previous: $e,
-                    );
+                // Proxies may reject extra columns (e.g. unmapped foreign keys).
+                if ($e::class !== \TypeError::class && !\property_exists($object, (string) $property)) {
+                    continue;
                 }
+
+                throw new MapperException(
+                    $e::class === \TypeError::class
+                        ? "Can't hydrate an entity because property and value types are incompatible."
+                        : \sprintf("Can't hydrate property `%s`.", $property),
+                    previous: $e,
+                );
             }
         }
 
@@ -61,7 +66,7 @@ class ClosureHydrator
                 continue;
             }
 
-            \Closure::bind(static function (object $object, array $props, array &$data): void {
+            $setter = \Closure::bind(static function (object $object, array $props, array &$data): void {
                 foreach ($props as $property) {
                     if (!\array_key_exists($property, $data)) {
                         continue;
@@ -72,15 +77,17 @@ class ClosureHydrator
                         @$object->{$property} = $data[$property];
                         unset($data[$property]);
                     } catch (\Throwable $e) {
-                        if ($e::class === \TypeError::class) {
-                            throw new MapperException(
-                                "Can't hydrate an entity because property and value types are incompatible.",
-                                previous: $e,
-                            );
-                        }
+                        throw new MapperException(
+                            $e::class === \TypeError::class
+                                ? "Can't hydrate an entity because property and value types are incompatible."
+                                : \sprintf("Can't hydrate property `%s`.", (string) $property),
+                            previous: $e,
+                        );
                     }
                 }
-            }, null, $class)($object, $props, $data);
+            }, null, $class);
+            \assert($setter !== null);
+            $setter($object, $props, $data);
         }
     }
 

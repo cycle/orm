@@ -621,26 +621,6 @@
     </PossiblyInvalidArrayOffset>
     <PossiblyNullFunctionCall>
       <code><![CDATA[\Closure::bind($setter, null, $class)($object, $props, $data)]]></code>
-      <code><![CDATA[\Closure::bind(static function (object $object, array $props, array &$data): void {
-                foreach ($props as $property) {
-                    if (!\array_key_exists($property, $data)) {
-                        continue;
-                    }
-
-                    try {
-                        // Use @ to try to ignore deprecations
-                        @$object->{$property} = $data[$property];
-                        unset($data[$property]);
-                    } catch (\Throwable $e) {
-                        if ($e::class === \TypeError::class) {
-                            throw new MapperException(
-                                "Can't hydrate an entity because property and value types are incompatible.",
-                                previous: $e,
-                            );
-                        }
-                    }
-                }
-            }, null, $class)($object, $props, $data)]]></code>
     </PossiblyNullFunctionCall>
   </file>
   <file src="src/Mapper/Proxy/Hydrator/PropertyMap.php">

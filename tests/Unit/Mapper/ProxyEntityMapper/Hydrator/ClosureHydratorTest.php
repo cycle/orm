@@ -61,6 +61,33 @@ final class ClosureHydratorTest
         $this->hydrate($entity, ['views' => 'many']);
     }
 
+    public function inaccessiblePublicReadonlyFieldFailsDuringHydration(): never
+    {
+        $entity = new class {
+            public readonly string $name;
+        };
+
+        Expect::exception(MapperException::class)
+            ->withMessageContaining('name')
+            ->withPrevious(\Error::class);
+
+        $this->hydrate($entity, ['name' => 'Alice']);
+    }
+
+    public function rewritingPrivateReadonlyFieldFailsDuringHydration(): never
+    {
+        $entity = new class {
+            private readonly string $email;
+        };
+        $this->hydrate($entity, ['email' => 'initial@example.com']);
+
+        Expect::exception(MapperException::class)
+            ->withMessageContaining('email')
+            ->withPrevious(\Error::class);
+
+        $this->hydrate($entity, ['email' => 'changed@example.com']);
+    }
+
     public function referenceOfUnionTypedPrivateRelationIsLoaded(): void
     {
         $entity = new TypedHydratedArticle();

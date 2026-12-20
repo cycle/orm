@@ -24,6 +24,7 @@ class ClassPropertiesExtractor
     {
         $classProperties = [];
         $relationProperties = [];
+        $readonlyProperties = [];
 
         $reflection = new \ReflectionClass($objectOrClass);
 
@@ -32,18 +33,36 @@ class ClassPropertiesExtractor
             $className = $property->getDeclaringClass()->getName();
             $propertyName = $property->getName();
 
-            $class = $property->isPublic() ? PropertyMap::PUBLIC_CLASS : $className;
             if (\in_array($propertyName, $relations, true)) {
+                $class = $property->isPublic() ? PropertyMap::PUBLIC_CLASS : $className;
                 $relationProperties[$class][$propertyName] = $propertyName;
-            } else {
-                $classProperties[$class][$propertyName] = $propertyName;
+                continue;
+            }
+
+            $class = $this->isWritableFromOutside($property) ? PropertyMap::PUBLIC_CLASS : $className;
+            $classProperties[$class][$propertyName] = $propertyName;
+            if ($property->isReadOnly()) {
+                $readonlyProperties[$class][$propertyName] = $property;
             }
         }
 
         return [
-            self::KEY_FIELDS => new PropertyMap($reflection->getName(), $classProperties),
+            self::KEY_FIELDS => new PropertyMap($reflection->getName(), $classProperties, $readonlyProperties),
             self::KEY_RELATIONS => new PropertyMap($reflection->getName(), $relationProperties),
         ];
+    }
+
+    /**
+     * A readonly property and, as of PHP 8.4, a property with a restricted set visibility are written only from
+     * the scope of the declaring class.
+     */
+    private function isWritableFromOutside(\ReflectionProperty $property): bool
+    {
+        if (!$property->isPublic() || $property->isReadOnly()) {
+            return false;
+        }
+
+        return \PHP_VERSION_ID < 80400 || !($property->isPrivateSet() || $property->isProtectedSet());
     }
 
     /**

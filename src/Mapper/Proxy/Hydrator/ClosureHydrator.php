@@ -21,8 +21,8 @@ class ClosureHydrator
     {
         $isProxy = $object instanceof EntityProxyInterface;
 
-        $properties = $propertyMaps[ClassPropertiesExtractor::KEY_FIELDS]->getProperties();
-        $this->setEntityProperties($properties, $object, $data);
+        $fields = $propertyMaps[ClassPropertiesExtractor::KEY_FIELDS];
+        $this->setEntityProperties($fields->getProperties(), $fields->getReadonlyProperties(), $object, $data);
 
         if (!$isProxy) {
             $properties = $propertyMaps[ClassPropertiesExtractor::KEY_RELATIONS]->getProperties();
@@ -57,37 +57,61 @@ class ClosureHydrator
     }
 
     /**
-     * Map private entity properties
+     * Map entity properties written from the scope of the declaring class: non-public, readonly and,
+     * as of PHP 8.4, with a restricted set visibility
+     *
+     * @param array<string, array<string, string>> $properties
+     * @param array<string, array<string, \ReflectionProperty>> $readonly
      */
-    private function setEntityProperties(array $properties, object $object, array &$data): void
+    private function setEntityProperties(array $properties, array $readonly, object $object, array &$data): void
     {
         foreach ($properties as $class => $props) {
             if ($class === '') {
                 continue;
             }
 
-            $setter = \Closure::bind(static function (object $object, array $props, array &$data): void {
-                foreach ($props as $property) {
-                    if (!\array_key_exists($property, $data)) {
-                        continue;
-                    }
+            $setter = \Closure::bind(
+                /**
+                 * @param array<string, string> $props
+                 * @param array<string, \ReflectionProperty> $readonly
+                 */
+                static function (
+                    object $object,
+                    array $props,
+                    array $readonly,
+                    array &$data,
+                ): void {
+                    foreach ($props as $property) {
+                        if (!\array_key_exists($property, $data)) {
+                            continue;
+                        }
 
-                    try {
-                        // Use @ to try to ignore deprecations
-                        @$object->{$property} = $data[$property];
-                        unset($data[$property]);
-                    } catch (\Throwable $e) {
-                        throw new MapperException(
-                            $e::class === \TypeError::class
-                                ? "Can't hydrate an entity because property and value types are incompatible."
-                                : \sprintf("Can't hydrate property `%s`.", (string) $property),
-                            previous: $e,
-                        );
+                        // A readonly property keeps its first value: a sync after an insert or a refresh passes
+                        // it again, and a rewrite would fail.
+                        if (isset($readonly[$property]) && $readonly[$property]->isInitialized($object)) {
+                            unset($data[$property]);
+                            continue;
+                        }
+
+                        try {
+                            // Use @ to try to ignore deprecations
+                            @$object->{$property} = $data[$property];
+                            unset($data[$property]);
+                        } catch (\Throwable $e) {
+                            throw new MapperException(
+                                $e::class === \TypeError::class
+                                    ? "Can't hydrate an entity because property and value types are incompatible."
+                                    : \sprintf("Can't hydrate property `%s`.", $property),
+                                previous: $e,
+                            );
+                        }
                     }
-                }
-            }, null, $class);
+                },
+                null,
+                $class,
+            );
             \assert($setter !== null);
-            $setter($object, $props, $data);
+            $setter($object, $props, $readonly[$class] ?? [], $data);
         }
     }
 

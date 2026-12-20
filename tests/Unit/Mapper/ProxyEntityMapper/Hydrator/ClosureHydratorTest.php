@@ -61,31 +61,72 @@ final class ClosureHydratorTest
         $this->hydrate($entity, ['views' => 'many']);
     }
 
-    public function inaccessiblePublicReadonlyFieldFailsDuringHydration(): never
+    public function publicReadonlyFieldIsHydrated(): void
     {
         $entity = new class {
             public readonly string $name;
         };
 
-        Expect::exception(MapperException::class)
-            ->withMessageContaining('name')
-            ->withPrevious(\Error::class);
-
         $this->hydrate($entity, ['name' => 'Alice']);
+
+        Assert::same($entity->name, 'Alice');
     }
 
-    public function rewritingPrivateReadonlyFieldFailsDuringHydration(): never
+    public function readonlyFieldsOfParentClassAreHydrated(): void
+    {
+        $entity = new ReadonlyArticle();
+
+        $this->hydrate($entity, ['title' => 'Title', 'slug' => 'title']);
+
+        Assert::same($entity->title, 'Title');
+        Assert::same($entity->slug(), 'title');
+    }
+
+    public function initializedReadonlyFieldsKeepTheirValues(): void
+    {
+        $entity = new ReadonlyArticle();
+        $this->hydrate($entity, ['title' => 'Title', 'slug' => 'title']);
+
+        $this->hydrate($entity, ['title' => 'Changed', 'slug' => 'changed', 'views' => 5]);
+
+        Assert::same($entity->title, 'Title');
+        Assert::same($entity->slug(), 'title');
+        Assert::same($entity->views, 5);
+    }
+
+    public function readonlyFieldInitializedWithNullKeepsIt(): void
     {
         $entity = new class {
-            private readonly string $email;
+            public readonly ?string $name;
         };
-        $this->hydrate($entity, ['email' => 'initial@example.com']);
+        $this->hydrate($entity, ['name' => null]);
+
+        $this->hydrate($entity, ['name' => 'Alice']);
+
+        Assert::null($entity->name);
+    }
+
+    public function failedWriteToDeclaredFieldIsReported(): never
+    {
+        $entity = new class {
+            public string $name;
+
+            public function __construct()
+            {
+                unset($this->name);
+            }
+
+            public function __set(string $name, mixed $value): void
+            {
+                throw new \LogicException('Immutable.');
+            }
+        };
 
         Expect::exception(MapperException::class)
-            ->withMessageContaining('email')
-            ->withPrevious(\Error::class);
+            ->withMessageContaining('name')
+            ->withPrevious(\LogicException::class);
 
-        $this->hydrate($entity, ['email' => 'changed@example.com']);
+        $this->hydrate($entity, ['name' => 'Alice']);
     }
 
     public function referenceOfUnionTypedPrivateRelationIsLoaded(): void
@@ -154,4 +195,20 @@ class TypedHydratedArticle
 }
 
 class HydratedAuthor {}
+
+class ReadonlyArticleBase
+{
+    public readonly string $title;
+    private readonly string $slug;
+
+    public function slug(): string
+    {
+        return $this->slug;
+    }
+}
+
+class ReadonlyArticle extends ReadonlyArticleBase
+{
+    public int $views = 0;
+}
 // phpcs:enable

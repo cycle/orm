@@ -11,9 +11,16 @@ class PropertyMap
 {
     public const PUBLIC_CLASS = '';
 
+    /**
+     * @param array<string, array<string, string>> $properties Property names by the class scope they are written
+     *        from, {@see PUBLIC_CLASS} for any scope.
+     * @param array<string, array<string, \ReflectionProperty>> $readonlyProperties Readonly ones among them, keyed
+     *        the same way.
+     */
     public function __construct(
         private string $class,
         private array $properties,
+        private array $readonlyProperties = [],
     ) {}
 
     public function isPublicProperty(string $name): bool
@@ -32,9 +39,20 @@ class PropertyMap
         return null;
     }
 
+    /**
+     * @return array<string, array<string, string>>
+     */
     public function getProperties(): array
     {
         return $this->properties;
+    }
+
+    /**
+     * @return array<string, array<string, \ReflectionProperty>>
+     */
+    public function getReadonlyProperties(): array
+    {
+        return $this->readonlyProperties;
     }
 
     public function getClass(): string

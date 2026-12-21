@@ -16,6 +16,7 @@ use Cycle\ORM\SchemaInterface;
 use Mockery as m;
 use Testo\Assert;
 use Testo\Codecov\Covers;
+use Testo\Core\Exception\SkipTest;
 use Testo\Expect;
 use Testo\Test;
 
@@ -104,6 +105,31 @@ final class ClosureHydratorTest
         $this->hydrate($entity, ['name' => 'Alice']);
 
         Assert::null($entity->name);
+    }
+
+    public function readonlyFieldRedeclaredInChildIsHydratedOnce(): void
+    {
+        $entity = new RedeclaredReadonlyArticle();
+        $this->hydrate($entity, ['title' => 'Title']);
+
+        $this->hydrate($entity, ['title' => 'Changed']);
+
+        Assert::same($entity->title, 'Title');
+    }
+
+    public function fieldsWithRestrictedSetVisibilityAreHydrated(): void
+    {
+        \PHP_VERSION_ID >= 80400 or throw new SkipTest('Asymmetric visibility needs PHP 8.4.');
+        // The syntax would not parse on older versions, where Testo loads this file too.
+        $entity = eval('return new class {
+            public private(set) string $name;
+            public protected(set) int $views = 0;
+        };');
+
+        $this->hydrate($entity, ['name' => 'Alice', 'views' => 3]);
+
+        Assert::same($entity->name, 'Alice');
+        Assert::same($entity->views, 3);
     }
 
     public function failedWriteToDeclaredFieldIsReported(): never
@@ -210,5 +236,15 @@ class ReadonlyArticleBase
 class ReadonlyArticle extends ReadonlyArticleBase
 {
     public int $views = 0;
+}
+
+class ProtectedReadonlyArticle
+{
+    protected readonly string $title;
+}
+
+class RedeclaredReadonlyArticle extends ProtectedReadonlyArticle
+{
+    public readonly string $title;
 }
 // phpcs:enable

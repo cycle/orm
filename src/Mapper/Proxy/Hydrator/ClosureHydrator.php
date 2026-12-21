@@ -14,6 +14,9 @@ use Cycle\ORM\RelationMap;
  */
 class ClosureHydrator
 {
+    /** @var array<string, \Closure(object, array<string, string>, array): void> Bound setters by class scope */
+    private array $setters = [];
+
     /**
      * @param array<string, PropertyMap> $propertyMaps Array of class properties
      */
@@ -70,49 +73,57 @@ class ClosureHydrator
                 continue;
             }
 
-            $setter = \Closure::bind(
-                /**
-                 * @param array<string, string> $props
-                 * @param array<string, \ReflectionProperty> $readonly
-                 */
-                static function (
-                    object $object,
-                    array $props,
-                    array $readonly,
-                    array &$data,
-                ): void {
-                    foreach ($props as $property) {
-                        if (!\array_key_exists($property, $data)) {
-                            continue;
-                        }
-
-                        // A readonly property keeps its first value: a sync after an insert or a refresh passes
-                        // it again, and a rewrite would fail.
-                        if (isset($readonly[$property]) && $readonly[$property]->isInitialized($object)) {
-                            unset($data[$property]);
-                            continue;
-                        }
-
-                        try {
-                            // Use @ to try to ignore deprecations
-                            @$object->{$property} = $data[$property];
-                            unset($data[$property]);
-                        } catch (\Throwable $e) {
-                            throw new MapperException(
-                                $e::class === \TypeError::class
-                                    ? "Can't hydrate an entity because property and value types are incompatible."
-                                    : \sprintf("Can't hydrate property `%s`.", $property),
-                                previous: $e,
-                            );
-                        }
-                    }
-                },
-                null,
-                $class,
-            );
-            \assert($setter !== null);
-            $setter($object, $props, $readonly[$class] ?? [], $data);
+            ($this->setters[$class] ??= $this->bindSetter($class, $readonly[$class] ?? []))($object, $props, $data);
         }
+    }
+
+    /**
+     * The readonly properties of a class scope are fixed by the class itself, so the setter of a scope is
+     * shared by every entity class that inherits it.
+     *
+     * @param array<string, \ReflectionProperty> $readonly
+     *
+     * @return \Closure(object, array<string, string>, array): void
+     */
+    private function bindSetter(string $class, array $readonly): \Closure
+    {
+        $setter = \Closure::bind(
+            /**
+             * @param array<string, string> $props
+             */
+            static function (object $object, array $props, array &$data) use ($readonly): void {
+                foreach ($props as $property) {
+                    if (!\array_key_exists($property, $data)) {
+                        continue;
+                    }
+
+                    // A readonly property keeps its first value: the sync after an insert passes it again,
+                    // and a rewrite would fail.
+                    if (isset($readonly[$property]) && $readonly[$property]->isInitialized($object)) {
+                        unset($data[$property]);
+                        continue;
+                    }
+
+                    try {
+                        // Use @ to try to ignore deprecations
+                        @$object->{$property} = $data[$property];
+                        unset($data[$property]);
+                    } catch (\Throwable $e) {
+                        throw new MapperException(
+                            $e::class === \TypeError::class
+                                ? "Can't hydrate an entity because property and value types are incompatible."
+                                : \sprintf("Can't hydrate property `%s`.", $property),
+                            previous: $e,
+                        );
+                    }
+                }
+            },
+            null,
+            $class,
+        );
+        \assert($setter !== null);
+
+        return $setter;
     }
 
     /**

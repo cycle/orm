@@ -9,7 +9,6 @@ use Cycle\ORM\Mapper\Mapper;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
 use Cycle\ORM\Select;
-use Cycle\Testing\ORM\Attribute\SkipHeapCheck;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
 use Testo\Expect;
@@ -18,12 +17,10 @@ use Testo\Test;
 
 /**
  * Fields listed in {@see Schema::READONLY_FIELDS} are stored by the insert and never updated.
- * An entity whose readonly field differs from the stored value is out of sync with its node by design.
  */
 #[Test]
 final class ReadonlyFieldsTest extends OrmTestCase
 {
-    #[SkipHeapCheck]
     public function foreignKeySetByRelationOnInsertIsKept(): void
     {
         $post = new ReadonlyPost('Title', 'title');
@@ -40,7 +37,6 @@ final class ReadonlyFieldsTest extends OrmTestCase
         ]);
     }
 
-    #[SkipHeapCheck]
     public function primaryKeyInitializedByConstructorDoesNotBreakUpdate(): void
     {
         $comment = new ReadonlyComment('first');
@@ -54,7 +50,6 @@ final class ReadonlyFieldsTest extends OrmTestCase
         ]);
     }
 
-    #[SkipHeapCheck]
     public function changeOfReadonlyFieldInEntityIsNotStored(): void
     {
         $this->save(new ReadonlyPost('Title', 'title'));

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cycle\ORM\Benchmarks\Support;
+namespace Cycle\ORM\Tests\Bench\Support;
 
 class Article
 {

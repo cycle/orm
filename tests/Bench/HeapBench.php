@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cycle\ORM\Benchmarks;
+namespace Cycle\ORM\Tests\Bench;
 
 use Cycle\ORM\Heap\Heap;
 use Cycle\ORM\Heap\Node;

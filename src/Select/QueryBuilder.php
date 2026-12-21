@@ -7,6 +7,7 @@ namespace Cycle\ORM\Select;
 use Cycle\Database\Driver\Compiler;
 use Cycle\Database\Query\SelectQuery;
 use Cycle\ORM\Exception\BuilderException;
+use Cycle\ORM\Parser\AbstractNode;
 use JetBrains\PhpStorm\ExpectedValues;
 
 /**
@@ -45,6 +46,9 @@ final class QueryBuilder
 {
     private ?string $forward = null;
 
+    /**
+     * @param AbstractLoader<AbstractNode> $loader
+     */
     public function __construct(
         private SelectQuery $query,
         /** @internal */
@@ -61,6 +65,8 @@ final class QueryBuilder
 
     /**
      * Access to underlying loader. Immutable.
+     *
+     * @return AbstractLoader<AbstractNode>
      */
     public function getLoader(): AbstractLoader
     {

@@ -199,6 +199,9 @@ class ManyToMany extends AbstractRelation
         )->collect($data);
     }
 
+    /**
+     * @return PivotedStorage<object, object|array>
+     */
     public function extract(?iterable $data): PivotedStorage
     {
         return match (true) {
@@ -214,6 +217,11 @@ class ManyToMany extends AbstractRelation
         };
     }
 
+    /**
+     * @param PivotedStorage<object, object|array> $original
+     *
+     * @return PivotedStorage<object, object|array>
+     */
     public function extractRelated(?iterable $data, PivotedStorage $original): PivotedStorage
     {
         $related = $this->extract($data);
@@ -348,6 +356,9 @@ class ManyToMany extends AbstractRelation
         }
     }
 
+    /**
+     * @param PivotedStorage<object, object|array> $storage
+     */
     protected function newLink(Pool $pool, Tuple $tuple, PivotedStorage $storage, object $related): void
     {
         $rTuple = $pool->attachStore($related, $this->isCascade());
@@ -383,6 +394,8 @@ class ManyToMany extends AbstractRelation
     /**
      * Since many to many relation can overlap from two directions we have to properly resolve the pivot entity upon
      * it's generation. This is achieved using temporary mapping associated with each of the entity states.
+     *
+     * @param PivotedStorage<object, object|array> $storage
      */
     protected function initPivot(object $parent, PivotedStorage $storage, Tuple $rTuple, ?array $pivot): ?object
     {

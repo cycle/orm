@@ -46,6 +46,7 @@ interface FactoryInterface extends DatabaseProviderInterface, CoreFactory
      * Create repository associated with given role.
      *
      * @param non-empty-string|class-string<TEntity> $role
+     * @param Select<TEntity>|null $select
      * @return ($role is class-string<TEntity> ? RepositoryInterface<TEntity> : RepositoryInterface<object>)
      */
     public function repository(
@@ -75,6 +76,8 @@ interface FactoryInterface extends DatabaseProviderInterface, CoreFactory
     /**
      * @param class-string|string|null $name Collection factory name.
      *        Can be class name or alias that can be configured in the {@see withCollectionFactory()} method.
+     *
+     * @return CollectionFactoryInterface<mixed>
      */
     public function collection(
         ?string $name = null,
@@ -99,6 +102,7 @@ interface FactoryInterface extends DatabaseProviderInterface, CoreFactory
      * Configure additional collection factories.
      *
      * @param string $alias Collection alias name that can be used in {@see Relation::COLLECTION_TYPE} parameter.
+     * @param CollectionFactoryInterface<mixed> $factory
      * @param class-string|null $interface An interface or base class that is common to the collections produced.
      */
     public function withCollectionFactory(

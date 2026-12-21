@@ -1028,6 +1028,9 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
         return $this->buildQuery()->sqlStatement();
     }
 
+    /**
+     * @return self<TEntity>
+     */
     public function loadSubclasses(bool $load = true): self
     {
         $this->loader->setSubclassesLoading($load);

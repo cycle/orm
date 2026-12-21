@@ -19,6 +19,9 @@ use IteratorAggregate;
  */
 final class Iterator implements \IteratorAggregate
 {
+    /**
+     * @param iterable<array-key, array> $source
+     */
     private function __construct(
         private string $role,
         private HeapInterface $heap,
@@ -58,6 +61,8 @@ final class Iterator implements \IteratorAggregate
     /**
      * @param non-empty-string $role
      * @param iterable<array-key, array> $source
+     *
+     * @return self<mixed>
      */
     public static function createWithServices(
         HeapInterface $heap,
@@ -83,7 +88,7 @@ final class Iterator implements \IteratorAggregate
      * Generate entities using incoming data stream. Pivoted data would be
      * returned as key value if set.
      *
-     * @return \Generator<array, array-key|TEntity, mixed, void>
+     * @return \Generator<array-key|array, TEntity, mixed, void>
      */
     public function getIterator(): \Generator
     {

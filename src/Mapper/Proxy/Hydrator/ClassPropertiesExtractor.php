@@ -69,6 +69,8 @@ class ClassPropertiesExtractor
      * Find all class properties recursively using class hierarchy without
      * removing name redefinitions
      *
+     * @param \ReflectionClass<object>|null $class
+     *
      * @return \ReflectionProperty[]
      */
     private function findAllInstanceProperties(?\ReflectionClass $class = null): array

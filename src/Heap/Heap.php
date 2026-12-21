@@ -10,7 +10,9 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
 {
     private const INDEX_KEY_SEPARATOR = ':';
 
+    /** @var \SplObjectStorage<object, Node>|null */
     private ?\SplObjectStorage $storage = null;
+
     private array $paths = [];
 
     /**

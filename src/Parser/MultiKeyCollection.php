@@ -100,6 +100,9 @@ final class MultiKeyCollection
         return $result === [] ? [] : \array_merge(...$result);
     }
 
+    /**
+     * @return \Generator<array-key, mixed, mixed, void>
+     */
     public function getItems(string $indexName): \Generator
     {
         $depth = \count($this->indexes[$indexName]);

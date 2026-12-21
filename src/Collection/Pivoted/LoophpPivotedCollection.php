@@ -13,7 +13,7 @@ use loophp\collection\CollectionDecorator;
  *
  * @psalm-template TKey of array-key
  * @psalm-template TEntity of object
- * @psalm-template TPivot of object
+ * @psalm-template TPivot of object|array
  *
  * @template-extends CollectionDecorator<TKey, TEntity>
  *
@@ -54,6 +54,9 @@ class LoophpPivotedCollection extends CollectionDecorator implements PivotedColl
         $this->pivotContext[$element] = $pivot;
     }
 
+    /**
+     * @return \SplObjectStorage<TEntity, TPivot>
+     */
     public function getPivotContext(): \SplObjectStorage
     {
         return $this->pivotContext;

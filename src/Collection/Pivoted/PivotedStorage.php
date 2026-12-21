@@ -71,6 +71,9 @@ class PivotedStorage implements \IteratorAggregate, \Countable
         return new \ArrayIterator($this->getElements());
     }
 
+    /**
+     * @return \SplObjectStorage<TEntity, TPivot>
+     */
     public function getContext(): \SplObjectStorage
     {
         return $this->context();

@@ -6,6 +6,7 @@ namespace Cycle\ORM\Select\Loader;
 
 use Cycle\Database\Query\SelectQuery;
 use Cycle\ORM\FactoryInterface;
+use Cycle\ORM\Parser\AbstractNode;
 use Cycle\ORM\Parser\RootNode;
 use Cycle\ORM\Relation;
 use Cycle\ORM\SchemaInterface;
@@ -26,8 +27,13 @@ final class SubQueryLoader extends JoinableLoader
         'using' => null,
         'as' => null,
     ];
+
+    /** @var JoinableLoader<AbstractNode> */
     private JoinableLoader $loader;
 
+    /**
+     * @param JoinableLoader<AbstractNode> $loader
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,

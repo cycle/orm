@@ -31,6 +31,8 @@ class HasMany extends AbstractRelation
     use HasSomeTrait;
 
     protected FactoryInterface $factory;
+
+    /** @var Select<object> */
     protected Select $select;
 
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)

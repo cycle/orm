@@ -16,7 +16,6 @@ use JetBrains\PhpStorm\ExpectedValues;
 /**
  * @internal
  *
- * @psalm-suppress TypeDoesNotContainType
  * @psalm-suppress RedundantCondition
  */
 final class Pool implements \Countable, Destroyable
@@ -225,7 +224,6 @@ final class Pool implements \Countable, Destroyable
                 }
                 $hasUnresolved = $this->unprocessed !== [];
                 if ($this->happens !== 0 && $hasUnresolved) {
-                    /** @psalm-suppress InvalidIterator */
                     foreach ($this->unprocessed as $item) {
                         $this->storage->attach($item);
                     }

@@ -18,10 +18,13 @@ class MorphedHasManyLoader extends HasManyLoader
 
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
+        $morphKey = $this->localKey(Relation::MORPH_KEY);
+        \assert($morphKey !== null);
+
         return $this->setWhere(
             parent::configureQuery($query, $outerKeys),
             $this->isJoined() ? 'onWhere' : 'where',
-            [$this->localKey(Relation::MORPH_KEY) => $this->parent->getTarget()],
+            [$morphKey => $this->parent->getTarget()],
         );
     }
 }

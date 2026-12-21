@@ -41,18 +41,22 @@ final class Factory implements FactoryInterface
         SchemaInterface::TYPECAST_HANDLER => null,
     ];
 
-    /** @var array<string, CollectionFactoryInterface> */
+    /** @var array<string, CollectionFactoryInterface<mixed>> */
     private array $collectionFactoryAlias = [];
 
     /**
-     * @var array<string, CollectionFactoryInterface>
+     * @var array<string, CollectionFactoryInterface<mixed>>
      *
-     * @psalm-var array<class-string, CollectionFactoryInterface>
+     * @psalm-var array<class-string, CollectionFactoryInterface<mixed>>
      */
     private array $collectionFactoryInterface = [];
 
+    /** @var CollectionFactoryInterface<mixed> */
     private CollectionFactoryInterface $defaultCollectionFactory;
 
+    /**
+     * @param CollectionFactoryInterface<mixed>|null $defaultCollectionFactory
+     */
     public function __construct(
         private DatabaseProviderInterface $dbal,
         ?RelationConfig $config = null,

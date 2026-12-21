@@ -236,6 +236,9 @@ final class Schema implements SchemaInterface
         return [$result, $aliases];
     }
 
+    /**
+     * @return \Generator<array-key, mixed, mixed, void>
+     */
     private function normalizeRelations(array $relations, array $aliases): \Generator
     {
         foreach ($relations as $name => &$rel) {

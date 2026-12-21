@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.42.0@deecc8e86e48a33d1e9f6ac199041085344def1d">
+<files psalm-version="7.46.0@69850554cd4efebc0a06623f867636578b9e2982">
   <file src="src/Collection/DoctrineCollectionFactory.php">
     <IncompatibleTypeParameters>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
     </IncompatibleTypeParameters>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$data->getContext()]]></code>
-    </MixedArgumentTypeCoercion>
     <PropertyTypeCoercion>
       <code><![CDATA[ArrayCollection::class]]></code>
     </PropertyTypeCoercion>
@@ -25,9 +22,6 @@
       <code><![CDATA[new LoophpPivotedCollection($data->getElements(), $data->getContext())]]></code>
       <code><![CDATA[new LoophpPivotedCollection($data->getElements(), $data->getContext())]]></code>
     </IncompatibleTypeParameters>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$data->getContext()]]></code>
-    </MixedArgumentTypeCoercion>
   </file>
   <file src="src/Collection/Pivoted/LoophpPivotedCollection.php">
     <ConstructorSignatureMismatch>
@@ -404,8 +398,6 @@
     <MixedReturnStatement>
       <code><![CDATA[$indexes[\key($scope)][(string) \current($scope)] ?? null]]></code>
       <code><![CDATA[$indexes[\key($scope)][(string) \current($scope)] ?? null]]></code>
-      <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
-      <code><![CDATA[$this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null]]></code>
     </MixedReturnStatement>
     <NullableReturnStatement>
       <code><![CDATA[$this->storage]]></code>
@@ -461,9 +453,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$role]]></code>
     </ArgumentTypeCoercion>
-    <ImplementedReturnTypeMismatch>
-      <code><![CDATA[\Generator<array, array-key|TEntity, mixed, void>]]></code>
-    </ImplementedReturnTypeMismatch>
     <InvalidReturnStatement>
       <code><![CDATA[$e ?? $this->entityFactory->make($role, $data, Node::MANAGED, typecast: $this->typecast)]]></code>
     </InvalidReturnStatement>
@@ -477,22 +466,11 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$data]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayAccess>
-      <code><![CDATA[$data['@']]]></code>
-      <code><![CDATA[$data[LoaderInterface::ROLE_KEY]]]></code>
-      <code><![CDATA[$index['@']]]></code>
-    </MixedArrayAccess>
     <MixedAssignment>
       <code><![CDATA[$data]]></code>
-      <code><![CDATA[$data]]></code>
       <code><![CDATA[$ids[$key]]]></code>
-      <code><![CDATA[$index]]></code>
-      <code><![CDATA[$index]]></code>
       <code><![CDATA[$role]]></code>
     </MixedAssignment>
-    <MixedReturnTypeCoercion>
-      <code><![CDATA[\Generator<array, array-key|TEntity, mixed, void>]]></code>
-    </MixedReturnTypeCoercion>
   </file>
   <file src="src/Mapper/ClasslessMapper.php">
     <ArgumentTypeCoercion>
@@ -1130,9 +1108,6 @@
       <code><![CDATA[$this->target]]></code>
       <code><![CDATA[$this->target]]></code>
     </ArgumentTypeCoercion>
-    <DocblockTypeContradiction>
-      <code><![CDATA[\is_array($pivot)]]></code>
-    </DocblockTypeContradiction>
     <InvalidArgument>
       <code><![CDATA[new PivotedStorage(
                 $data->toArray(),
@@ -1146,7 +1121,6 @@
       <code><![CDATA[$d]]></code>
       <code><![CDATA[$data->toArray()]]></code>
       <code><![CDATA[$original]]></code>
-      <code><![CDATA[$original->getContext()->offsetGet($item)]]></code>
       <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivotRole]]></code>
@@ -1162,7 +1136,6 @@
       <code><![CDATA[$data->toArray()]]></code>
       <code><![CDATA[$elements]]></code>
       <code><![CDATA[$elements]]></code>
-      <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivot ?? []]]></code>
       <code><![CDATA[(array) $data]]></code>
@@ -1221,12 +1194,28 @@
             $this->schema[Relation::COLLECTION_TYPE] ?? null,
         )->collect($data)]]></code>
     </MixedReturnStatement>
+    <MixedReturnTypeCoercion>
+      <code><![CDATA[PivotedStorage<object, object|array>]]></code>
+      <code><![CDATA[match (true) {
+            $data instanceof PivotedStorage => $data,
+            $data instanceof PivotedCollectionInterface => new PivotedStorage(
+                $data->toArray(),
+                $data->getPivotContext(),
+            ),
+            $data instanceof \Doctrine\Common\Collections\Collection => new PivotedStorage($data->toArray()),
+            $data === null => new PivotedStorage(),
+            $data instanceof \Traversable => new PivotedStorage(\iterator_to_array($data)),
+            default => new PivotedStorage((array) $data),
+        }]]></code>
+    </MixedReturnTypeCoercion>
     <PossiblyInvalidArgument>
       <code><![CDATA[$data]]></code>
+      <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivot]]></code>
     </PossiblyInvalidArgument>
     <PossiblyNullArgument>
       <code><![CDATA[$pTuple->state]]></code>
+      <code><![CDATA[$pivot]]></code>
       <code><![CDATA[$pivot]]></code>
     </PossiblyNullArgument>
     <PossiblyNullPropertyFetch>
@@ -1977,17 +1966,11 @@
     </UndefinedMethod>
   </file>
   <file src="src/Select/Loader/Morphed/MorphedHasManyLoader.php">
-    <InvalidArrayOffset>
-      <code><![CDATA[[$this->localKey(Relation::MORPH_KEY) => $this->parent->getTarget()]]]></code>
-    </InvalidArrayOffset>
     <PossiblyNullReference>
       <code><![CDATA[getTarget]]></code>
     </PossiblyNullReference>
   </file>
   <file src="src/Select/Loader/Morphed/MorphedHasOneLoader.php">
-    <InvalidArrayOffset>
-      <code><![CDATA[[$this->localKey(Relation::MORPH_KEY) => $this->parent->getTarget()]]]></code>
-    </InvalidArrayOffset>
     <PossiblyNullReference>
       <code><![CDATA[getTarget]]></code>
     </PossiblyNullReference>

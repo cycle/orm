@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.20.1](https://github.com/cycle/orm/compare/v2.20.0...v2.20.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **factory:** resolve a registered collection interface directly ([#645](https://github.com/cycle/orm/issues/645)) ([323a3ae](https://github.com/cycle/orm/commit/323a3ae1a3cc54268cdf8d3eed6455477013c89f))
+* **mapper:** hydrate readonly fields and report failed property writes ([#644](https://github.com/cycle/orm/issues/644)) ([bb08b5d](https://github.com/cycle/orm/commit/bb08b5d44912275dfdda9a5d9a885cd6c10dadca))
+
+
+### Dependencies
+
+* raise StructArmed to 0.24 and buggregator/trap to 1.29 ([#648](https://github.com/cycle/orm/issues/648)) ([6cda74f](https://github.com/cycle/orm/commit/6cda74f79efdc65f6cfba2ad6d5a99af0fda042e))
+
+
+### Code Refactoring
+
+* **psalm:** write the generic arguments Psalm 7.46 requires ([#649](https://github.com/cycle/orm/issues/649)) ([a5af554](https://github.com/cycle/orm/commit/a5af554dbf32b1639378f7ae65ab17c791665a0c))
+
 ## [2.20.0](https://github.com/cycle/orm/compare/v2.19.1...v2.20.0) (2026-12-19)
 
 

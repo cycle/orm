@@ -10,6 +10,7 @@ use Cycle\ORM\Heap\State;
 use Cycle\ORM\MapperInterface;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Reference\ReferenceInterface;
+use Cycle\ORM\SchemaInterface;
 use Internal\Destroy\Destroyable;
 use JetBrains\PhpStorm\ExpectedValues;
 
@@ -47,6 +48,13 @@ final class Pool implements \Countable, Destroyable
      * @var array<class-string, MapperInterface>
      */
     private array $classMappers = [];
+
+    /**
+     * Result of {@see collectReadonlyFields()} by role.
+     *
+     * @var array<string, array<string, true>>
+     */
+    private array $readonlyFields = [];
 
     public function __construct(
         private ORMInterface $orm,
@@ -336,15 +344,52 @@ final class Pool implements \Countable, Destroyable
         $tuple->node = $node;
         if (!isset($tuple->state)) {
             $tuple->state = $tuple->node->createState();
-            $tuple->state->setData($tuple->mapper->fetchFields($entity));
+            $tuple->state->setData($this->fetchFields($tuple->mapper, $entity, $node));
         } elseif ($forceUpdateState) {
-            $tuple->state->setData($tuple->mapper->fetchFields($entity));
+            $tuple->state->setData($this->fetchFields($tuple->mapper, $entity, $node));
         }
 
         // Backup State
         if (!$this->iterating) {
             $tuple->persist = clone $tuple->state;
         }
+    }
+
+    /**
+     * Readonly fields of a stored entity are not taken: the state keeps the values of the node, so a value the entity
+     * holds can't overwrite the one stored.
+     */
+    private function fetchFields(MapperInterface $mapper, object $entity, Node $node): array
+    {
+        $fields = $mapper->fetchFields($entity);
+        if ($node->getStatus() === Node::NEW) {
+            return $fields;
+        }
+
+        $readonly = $this->readonlyFields[$node->getRole()] ??= $this->collectReadonlyFields($node->getRole());
+        return $readonly === [] ? $fields : \array_diff_key($fields, $readonly);
+    }
+
+    /**
+     * @param non-empty-string $role
+     *
+     * @return array<string, true> Readonly fields of the role and of its parents in a joined table inheritance.
+     */
+    private function collectReadonlyFields(string $role): array
+    {
+        $schema = $this->orm->getSchema();
+        $result = [];
+        do {
+            /** @var list<string> $fields */
+            $fields = $schema->define($role, SchemaInterface::READONLY_FIELDS) ?? [];
+            foreach ($fields as $field) {
+                $result[$field] = true;
+            }
+            /** @var non-empty-string|null $role */
+            $role = $schema->define($role, SchemaInterface::PARENT);
+        } while ($role !== null);
+
+        return $result;
     }
 
     private function trashIt(object $entity, Tuple $tuple, TupleStorage $storage): void

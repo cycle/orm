@@ -42,6 +42,9 @@ abstract class DatabaseMapper implements MapperInterface
     /** @var array<non-empty-string, int> */
     private array $generatedFields;
 
+    /** @var list<string> */
+    private array $readonlyFields;
+
     public function __construct(
         ORMInterface $orm,
         protected string $role,
@@ -56,6 +59,9 @@ abstract class DatabaseMapper implements MapperInterface
         }
 
         $this->generatedFields = $schema->define($role, SchemaInterface::GENERATED_FIELDS) ?? [];
+        /** @var list<string> $readonlyFields */
+        $readonlyFields = $schema->define($role, SchemaInterface::READONLY_FIELDS) ?? [];
+        $this->readonlyFields = $readonlyFields;
         // Parent's fields
         $parent = $schema->define($role, SchemaInterface::PARENT);
         while ($parent !== null) {
@@ -145,6 +151,7 @@ abstract class DatabaseMapper implements MapperInterface
             $state,
             $this,
             $this->primaryKeys,
+            $this->readonlyFields,
         );
 
         foreach ($this->primaryKeys as $pk) {

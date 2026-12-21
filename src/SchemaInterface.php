@@ -32,6 +32,7 @@ interface SchemaInterface
     public const LISTENERS = 18;
     public const TYPECAST_HANDLER = 19; // Typecast handler definition that implements TypecastInterface
     public const GENERATED_FIELDS = 20; // List of generated fields [field => generating type]
+    public const READONLY_FIELDS = 21; // List of fields that keep the values stored by the insert
 
     /**
      * Return all roles defined within the schema.

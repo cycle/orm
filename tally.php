@@ -6,6 +6,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/vendor/autoload.php';
 
 return \Tally\Configuration::create()
-    ->withPaths([__DIR__ . '/benchmarks'])
+    ->withPaths([__DIR__ . '/tests/Bench'])
     // OPcache as in production, JIT off: compiled traces would make the counts depend on what ran before.
     ->withIniEntries(['memory_limit=-1', 'opcache.enable_cli=1', 'opcache.jit=disable']);

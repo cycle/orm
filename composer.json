@@ -78,7 +78,6 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Cycle\\ORM\\Benchmarks\\": "benchmarks/",
             "Cycle\\ORM\\Tests\\": "tests/"
         }
     },

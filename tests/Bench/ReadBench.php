@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cycle\ORM\Benchmarks;
+namespace Cycle\ORM\Tests\Bench;
 
-use Cycle\ORM\Benchmarks\Support\Environment;
-use Cycle\ORM\Benchmarks\Support\User;
 use Cycle\ORM\ORM;
+use Cycle\ORM\Tests\Bench\Support\Environment;
+use Cycle\ORM\Tests\Bench\Support\User;
 use Tally\Attribute\Before;
 use Tally\Attribute\DataProvider;
 use Tally\Attribute\Expected;

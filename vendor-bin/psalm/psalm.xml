@@ -10,6 +10,7 @@
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
     errorBaseline="vendor-bin/psalm/psalm-baseline.xml"
+    findUnusedBaselineEntry="true"
     errorLevel="1"
     resolveFromConfigFile="false"
     loadLibraryPlugins="false"
@@ -36,4 +37,15 @@
             </errorLevel>
         </UndefinedAttributeClass>
     </issueHandlers>
+    <forbiddenFunctions>
+        <function name="dd"/>
+        <function name="exit"/>
+        <function name="die"/>
+        <function name="var_dump"/>
+        <function name="echo"/>
+        <function name="print"/>
+        <function name="trap"/>
+        <function name="td"/>
+        <function name="tr"/>
+    </forbiddenFunctions>
 </psalm>

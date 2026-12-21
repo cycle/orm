@@ -12,7 +12,7 @@ use Doctrine\Common\Collections\ArrayCollection;
  *
  * @psalm-template TKey of array-key
  * @psalm-template TEntity of object
- * @psalm-template TPivot of object
+ * @psalm-template TPivot of object|array
  *
  * @template-extends ArrayCollection<TKey, TEntity>
  *
@@ -48,6 +48,9 @@ class PivotedCollection extends ArrayCollection implements PivotedCollectionInte
         $this->pivotContext[$element] = $pivot;
     }
 
+    /**
+     * @return \SplObjectStorage<TEntity, TPivot>
+     */
     public function getPivotContext(): \SplObjectStorage
     {
         return $this->pivotContext;

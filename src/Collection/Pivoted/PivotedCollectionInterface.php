@@ -38,6 +38,8 @@ interface PivotedCollectionInterface
 
     /**
      * Get all associated pivot data.
+     *
+     * @return \SplObjectStorage<TEntity, TPivot>
      */
     public function getPivotContext(): \SplObjectStorage;
 }

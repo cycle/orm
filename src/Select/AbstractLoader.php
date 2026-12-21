@@ -63,11 +63,13 @@ abstract class AbstractLoader implements LoaderInterface
     /** @var LoaderInterface[] */
     protected array $load = [];
 
-    /** @var AbstractLoader[] */
+    /** @var AbstractLoader<AbstractNode>[] */
     protected array $join = [];
 
     /**
      * Parent in class inheritance hierarchy
+     *
+     * @var AbstractLoader<AbstractNode>|null
      */
     protected ?AbstractLoader $inherit = null;
 

@@ -268,6 +268,8 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
 
     /**
      * Calculate table alias.
+     *
+     * @param AbstractLoader<AbstractNode> $parent
      */
     protected function calculateAlias(AbstractLoader $parent): string
     {

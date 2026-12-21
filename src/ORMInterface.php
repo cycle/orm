@@ -96,7 +96,7 @@ interface ORMInterface extends
      *
      * @return RepositoryInterface<TEntity>
      *
-     * @psalm-return ($entity is class-string ? RepositoryInterface<TEntity> : RepositoryInterface)
+     * @psalm-return ($entity is class-string ? RepositoryInterface<TEntity> : RepositoryInterface<object>)
      */
     public function getRepository(string|object $entity): RepositoryInterface;
 }

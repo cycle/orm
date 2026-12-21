@@ -64,6 +64,9 @@ final class RelationConfig extends InjectableConfig
         ]);
     }
 
+    /**
+     * @return Autowire<*>
+     */
     public function getLoader(int|string $type): Autowire
     {
         $loader = $this->config[$type][self::LOADER] ?? throw new ConfigException(
@@ -74,6 +77,9 @@ final class RelationConfig extends InjectableConfig
         return new Autowire($loader);
     }
 
+    /**
+     * @return Autowire<*>
+     */
     public function getRelation(int|string $type): Autowire
     {
         $relation = $this->config[$type][self::RELATION] ?? throw new ConfigException(

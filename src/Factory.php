@@ -174,6 +174,9 @@ final class Factory implements FactoryInterface
         if (\array_key_exists($name, $this->collectionFactoryAlias)) {
             return $this->collectionFactoryAlias[$name];
         }
+        if (isset($this->collectionFactoryInterface[$name])) {
+            return $this->collectionFactoryInterface[$name];
+        }
         // Find by interface
         if (\class_exists($name)) {
             foreach ($this->collectionFactoryInterface as $interface => $factory) {

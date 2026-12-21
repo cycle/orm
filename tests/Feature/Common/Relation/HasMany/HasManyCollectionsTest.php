@@ -98,6 +98,12 @@ final class HasManyCollectionsTest extends OrmTestCase
             'Alias Common Doctrine collection eager' => [
                 'doctrine', false, \Doctrine\Common\Collections\Collection::class,
             ],
+            'Interface Doctrine collection lazy' => [
+                \Doctrine\Common\Collections\Collection::class, true, \Doctrine\Common\Collections\ArrayCollection::class,
+            ],
+            'Interface Doctrine collection eager' => [
+                \Doctrine\Common\Collections\Collection::class, false, \Doctrine\Common\Collections\ArrayCollection::class,
+            ],
             'Alias Common Illuminate collection lazy' => [
                 'illuminate', true, \Illuminate\Support\Collection::class,
             ],

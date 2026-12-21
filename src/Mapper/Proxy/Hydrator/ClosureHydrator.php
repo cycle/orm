@@ -14,6 +14,9 @@ use Cycle\ORM\RelationMap;
  */
 class ClosureHydrator
 {
+    /** @var array<string, \Closure(object, array<string, string>, array): void> Bound setters by class scope */
+    private array $setters = [];
+
     /**
      * @param array<string, PropertyMap> $propertyMaps Array of class properties
      */
@@ -21,8 +24,8 @@ class ClosureHydrator
     {
         $isProxy = $object instanceof EntityProxyInterface;
 
-        $properties = $propertyMaps[ClassPropertiesExtractor::KEY_FIELDS]->getProperties();
-        $this->setEntityProperties($properties, $object, $data);
+        $fields = $propertyMaps[ClassPropertiesExtractor::KEY_FIELDS];
+        $this->setEntityProperties($fields->getProperties(), $fields->getReadonlyProperties(), $object, $data);
 
         if (!$isProxy) {
             $properties = $propertyMaps[ClassPropertiesExtractor::KEY_RELATIONS]->getProperties();
@@ -39,12 +42,17 @@ class ClosureHydrator
                 // Use @ to try to ignore deprecations
                 @$object->{$property} = $value;
             } catch (\Throwable $e) {
-                if ($e::class === \TypeError::class) {
-                    throw new MapperException(
-                        "Can't hydrate an entity because property and value types are incompatible.",
-                        previous: $e,
-                    );
+                // Proxies may reject extra columns (e.g. unmapped foreign keys).
+                if ($e::class !== \TypeError::class && !\property_exists($object, (string) $property)) {
+                    continue;
                 }
+
+                throw new MapperException(
+                    $e::class === \TypeError::class
+                        ? "Can't hydrate an entity because property and value types are incompatible."
+                        : \sprintf("Can't hydrate property `%s`.", $property),
+                    previous: $e,
+                );
             }
         }
 
@@ -52,18 +60,47 @@ class ClosureHydrator
     }
 
     /**
-     * Map private entity properties
+     * Map entity properties written from the scope of the declaring class: non-public, readonly and,
+     * as of PHP 8.4, with a restricted set visibility
+     *
+     * @param array<string, array<string, string>> $properties
+     * @param array<string, array<string, \ReflectionProperty>> $readonly
      */
-    private function setEntityProperties(array $properties, object $object, array &$data): void
+    private function setEntityProperties(array $properties, array $readonly, object $object, array &$data): void
     {
         foreach ($properties as $class => $props) {
             if ($class === '') {
                 continue;
             }
 
-            \Closure::bind(static function (object $object, array $props, array &$data): void {
+            ($this->setters[$class] ??= $this->bindSetter($class, $readonly[$class] ?? []))($object, $props, $data);
+        }
+    }
+
+    /**
+     * The readonly properties of a class scope are fixed by the class itself, so the setter of a scope is
+     * shared by every entity class that inherits it.
+     *
+     * @param array<string, \ReflectionProperty> $readonly
+     *
+     * @return \Closure(object, array<string, string>, array): void
+     */
+    private function bindSetter(string $class, array $readonly): \Closure
+    {
+        $setter = \Closure::bind(
+            /**
+             * @param array<string, string> $props
+             */
+            static function (object $object, array $props, array &$data) use ($readonly): void {
                 foreach ($props as $property) {
                     if (!\array_key_exists($property, $data)) {
+                        continue;
+                    }
+
+                    // A readonly property keeps its first value: the sync after an insert passes it again,
+                    // and a rewrite would fail.
+                    if (isset($readonly[$property]) && $readonly[$property]->isInitialized($object)) {
+                        unset($data[$property]);
                         continue;
                     }
 
@@ -72,16 +109,21 @@ class ClosureHydrator
                         @$object->{$property} = $data[$property];
                         unset($data[$property]);
                     } catch (\Throwable $e) {
-                        if ($e::class === \TypeError::class) {
-                            throw new MapperException(
-                                "Can't hydrate an entity because property and value types are incompatible.",
-                                previous: $e,
-                            );
-                        }
+                        throw new MapperException(
+                            $e::class === \TypeError::class
+                                ? "Can't hydrate an entity because property and value types are incompatible."
+                                : \sprintf("Can't hydrate property `%s`.", $property),
+                            previous: $e,
+                        );
                     }
                 }
-            }, null, $class)($object, $props, $data);
-        }
+            },
+            null,
+            $class,
+        );
+        \assert($setter !== null);
+
+        return $setter;
     }
 
     /**

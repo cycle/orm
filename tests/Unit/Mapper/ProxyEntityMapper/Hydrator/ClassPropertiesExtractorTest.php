@@ -143,6 +143,30 @@ final class ClassPropertiesExtractorTest
         ]);
     }
 
+    public function readonlyPublicPropertyIsWrittenFromDeclaringClass(): void
+    {
+        $map = $this->extractor->extract(UserWithReadonly::class, []);
+
+        Assert::equals($map[ClassPropertiesExtractor::KEY_FIELDS]->getProperties(), [
+            '' => [
+                'id' => 'id',
+                'comments' => 'comments',
+            ],
+            User::class => [
+                'username' => 'username',
+                'email' => 'email',
+            ],
+            UserWithReadonly::class => [
+                'login' => 'login',
+                'nickname' => 'nickname',
+            ],
+        ]);
+        Assert::same(
+            \array_map(\array_keys(...), $map[ClassPropertiesExtractor::KEY_FIELDS]->getReadonlyProperties()),
+            [UserWithReadonly::class => ['login', 'nickname']],
+        );
+    }
+
     #[BeforeTest]
     protected function setUp(): void
     {
@@ -178,5 +202,11 @@ class UserWithStatics extends User
     public static int $instances = 0;
     private static array $cache = [];
     private string $nickname;
+}
+
+class UserWithReadonly extends User
+{
+    public readonly string $login;
+    private readonly string $nickname;
 }
 // phpcs:enable

@@ -596,13 +596,10 @@
     <MixedArgument>
       <code><![CDATA[$property]]></code>
       <code><![CDATA[$property]]></code>
-      <code><![CDATA[$property]]></code>
-      <code><![CDATA[$props]]></code>
       <code><![CDATA[$props]]></code>
       <code><![CDATA[$props]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[$class]]></code>
       <code><![CDATA[$class]]></code>
     </MixedArgumentTypeCoercion>
     <MixedArrayTypeCoercion>
@@ -610,8 +607,6 @@
     </MixedArrayTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$property]]></code>
-      <code><![CDATA[$property]]></code>
-      <code><![CDATA[$props]]></code>
       <code><![CDATA[$props]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
@@ -621,39 +616,7 @@
     </PossiblyInvalidArrayOffset>
     <PossiblyNullFunctionCall>
       <code><![CDATA[\Closure::bind($setter, null, $class)($object, $props, $data)]]></code>
-      <code><![CDATA[\Closure::bind(static function (object $object, array $props, array &$data): void {
-                foreach ($props as $property) {
-                    if (!\array_key_exists($property, $data)) {
-                        continue;
-                    }
-
-                    try {
-                        // Use @ to try to ignore deprecations
-                        @$object->{$property} = $data[$property];
-                        unset($data[$property]);
-                    } catch (\Throwable $e) {
-                        if ($e::class === \TypeError::class) {
-                            throw new MapperException(
-                                "Can't hydrate an entity because property and value types are incompatible.",
-                                previous: $e,
-                            );
-                        }
-                    }
-                }
-            }, null, $class)($object, $props, $data)]]></code>
     </PossiblyNullFunctionCall>
-  </file>
-  <file src="src/Mapper/Proxy/Hydrator/PropertyMap.php">
-    <MixedArgument>
-      <code><![CDATA[$properties]]></code>
-    </MixedArgument>
-    <MixedAssignment>
-      <code><![CDATA[$properties]]></code>
-    </MixedAssignment>
-    <MixedReturnTypeCoercion>
-      <code><![CDATA[$class]]></code>
-      <code><![CDATA[?string]]></code>
-    </MixedReturnTypeCoercion>
   </file>
   <file src="src/Mapper/Proxy/ProxyEntityFactory.php">
     <ArgumentTypeCoercion>
@@ -674,13 +637,11 @@
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$properties]]></code>
-      <code><![CDATA[$scope === '' ? $class : $scope]]></code>
     </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$currentData]]></code>
       <code><![CDATA[$currentData[$key]]]></code>
       <code><![CDATA[$name]]></code>
-      <code><![CDATA[$properties]]></code>
       <code><![CDATA[$result[$key[0] === "\0" ? \substr($key, \strrpos($key, "\0", 1) + 1) : $key]]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>

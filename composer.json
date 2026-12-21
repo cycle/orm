@@ -1,51 +1,51 @@
 {
     "name": "cycle/orm",
     "type": "library",
-    "license": "MIT",
     "description": "PHP DataMapper ORM and Data Modelling Engine",
-    "minimum-stability": "dev",
-    "prefer-stable": true,
+    "keywords": [
+        "cycle",
+        "orm",
+        "data-mapper",
+        "database",
+        "mysql",
+        "postgresql",
+        "sqlite",
+        "mssql"
+    ],
     "homepage": "https://cycle-orm.dev",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Anton Titov",
+            "homepage": "https://github.com/wolfy-j"
+        },
+        {
+            "name": "Aleksei Gagarin",
+            "homepage": "https://github.com/roxblnfk"
+        },
+        {
+            "name": "Pavel Butchnev",
+            "homepage": "https://github.com/butschster"
+        },
+        {
+            "name": "Maksim Smakouz",
+            "homepage": "https://github.com/msmakouz"
+        }
+    ],
     "support": {
         "issues": "https://github.com/cycle/orm/issues",
         "source": "https://github.com/cycle/orm",
         "docs": "https://cycle-orm.dev/docs",
         "chat": "https://discord.gg/spiralphp"
     },
-    "keywords": [
-        "mysql",
-        "mssql",
-        "sqlite",
-        "postgresql",
-        "orm",
-        "sql",
-        "query-builder",
-        "data-mapper"
-    ],
-    "authors": [
-        {
-            "name": "Anton Titov (wolfy-j)",
-            "email": "wolfy-j@spiralscout.com"
-        },
-        {
-            "name": "Aleksei Gagarin (roxblnfk)",
-            "email": "alexey.gagarin@spiralscout.com"
-        },
-        {
-            "name": "Pavel Butchnev (butschster)",
-            "email": "pavel.buchnev@spiralscout.com"
-        },
-        {
-            "name": "Maksim Smakouz (msmakouz)",
-            "email": "maksim.smakouz@spiralscout.com"
-        }
-    ],
     "funding": [
         {
             "type": "github",
             "url": "https://github.com/sponsors/cycle"
         }
     ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
     "require": {
         "php": ">=8.2",
         "cycle/database": "^2.24",

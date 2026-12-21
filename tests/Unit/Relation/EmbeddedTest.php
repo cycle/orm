@@ -219,6 +219,7 @@ final class EmbeddedTest
     private function inIteration(\Closure $callback, ?Pool &$pool = null, ?Tuple &$tuple = null): void
     {
         $orm = m::mock(ORMInterface::class);
+        $orm->allows('getSchema')->andReturn(m::mock(SchemaInterface::class, ['define' => null]));
         $orm->allows('getHeap')->andReturn(new Heap());
         $orm->allows('getMapper')->andReturn($this->mapper);
         $pool = new Pool($orm);

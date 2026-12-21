@@ -10,6 +10,7 @@ use Cycle\ORM\Heap\Node;
 use Cycle\ORM\Heap\State;
 use Cycle\ORM\MapperInterface;
 use Cycle\ORM\ORMInterface;
+use Cycle\ORM\SchemaInterface;
 use Cycle\ORM\Transaction\Pool;
 use Cycle\ORM\Transaction\Tuple;
 use Mockery as m;
@@ -393,6 +394,7 @@ final class PoolTest
         $orm->allows('getHeap')->andReturn(new Heap());
         $orm->allows('getMapper')->with('user')->andReturn($this->mapper);
         $orm->allows('getMapper')->with(m::type('object'))->andReturn($byEntity ?? $this->mapper);
+        $orm->allows('getSchema')->andReturn(m::mock(SchemaInterface::class, ['define' => null]));
         return new Pool($orm);
     }
 }

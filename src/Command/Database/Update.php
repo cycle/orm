@@ -25,6 +25,12 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
     use MapperTrait;
     use ScopeTrait;
 
+    /** @var array<string, int> */
+    private array $readonlyFields;
+
+    /**
+     * @param list<string> $readonlyFields Fields whose change fails the command.
+     */
     public function __construct(
         DatabaseInterface $db,
         string $table,
@@ -32,9 +38,11 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
         ?MapperInterface $mapper,
         /** @var string[] */
         array $primaryKeys,
+        array $readonlyFields = [],
     ) {
         parent::__construct($db, $table, $state);
         $this->mapper = $mapper;
+        $this->readonlyFields = \array_flip($readonlyFields);
         $this->waitScope(...$primaryKeys);
     }
 
@@ -66,7 +74,7 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
             $this->state->setData($this->appendix);
         }
 
-        $data = $this->state->getChanges();
+        $data = $this->getChanges();
 
         return \array_merge(
             $this->columns,
@@ -80,7 +88,7 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
             $this->state->setData($this->appendix);
         }
 
-        $data = $this->state->getChanges();
+        $data = $this->getChanges();
 
         return \array_merge($this->columns, $this->prepareData($data));
     }
@@ -98,7 +106,7 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
             $this->state->setData($this->appendix);
         }
 
-        $allChanges = $changes = $this->state->getChanges();
+        $allChanges = $changes = $this->getChanges();
         $data = $this->prepareData($changes);
         $fields = \array_keys($changes);
         if ($data !== [] || $this->columns !== []) {
@@ -117,5 +125,30 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
         );
 
         parent::execute();
+    }
+
+    /**
+     * The pool doesn't take readonly fields from the entity, so a change of one comes from a relation,
+     * a listener or a custom command.
+     *
+     * @throws CommandException
+     */
+    private function getChanges(): array
+    {
+        $changes = $this->state->getChanges();
+        if ($this->readonlyFields === []) {
+            return $changes;
+        }
+
+        $readonly = \array_intersect_key($changes, $this->readonlyFields);
+        if ($readonly !== []) {
+            throw new CommandException(\sprintf(
+                'Unable to update readonly fields `%s` of `%s`.',
+                \implode('`, `', \array_keys($readonly)),
+                (string) $this->table,
+            ));
+        }
+
+        return $changes;
     }
 }

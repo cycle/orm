@@ -29,6 +29,11 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
     use ScopeTrait;
 
     /**
+     * PostgreSQL has the lowest limit: it silently cuts identifiers to 63 bytes.
+     */
+    private const MAX_ALIAS_LENGTH = 63;
+
+    /**
      * Default set of relation options. Child implementation might defined their of default options.
      */
     protected array $options = [
@@ -233,6 +238,28 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
         return parent::configureQuery($query);
     }
 
+    /**
+     * Shorten a generated table alias that does not fit into {@see self::MAX_ALIAS_LENGTH}.
+     *
+     * The hash of the whole alias keeps aliases with the same beginning different.
+     */
+    protected static function limitAlias(string $alias): string
+    {
+        if (\strlen($alias) <= self::MAX_ALIAS_LENGTH) {
+            return $alias;
+        }
+
+        $hash = '_' . \hash('xxh32', $alias);
+        $start = \substr($alias, 0, self::MAX_ALIAS_LENGTH - \strlen($hash));
+
+        // Do not leave a part of a multibyte character at the end
+        while (\preg_match('//u', $start) !== 1) {
+            $start = \substr($start, 0, -1);
+        }
+
+        return $start . $hash;
+    }
+
     protected function configureSubQuery(SelectQuery $query): SelectQuery
     {
         if (!$this->isJoined()) {
@@ -281,10 +308,10 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
 
         if ($this->isLoaded() && $this->isJoined()) {
             // to avoid collisions
-            return 'l_' . $alias;
+            $alias = 'l_' . $alias;
         }
 
-        return $alias;
+        return self::limitAlias($alias);
     }
 
     /**

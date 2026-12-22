@@ -34,6 +34,7 @@ use Cycle\ORM\Tests\Fixtures\UserCredentials;
 use Cycle\Testing\Database\Layout;
 use Cycle\Testing\ORM\Memory;
 use Testo\Assert;
+use Testo\Data\DataSet;
 use Testo\Expect;
 use Testo\Test;
 
@@ -108,6 +109,31 @@ final class SelectBuilderTest
         Assert::string($sql)
             ->contains('JOIN "comment" AS "user_comments"')
             ->contains('JOIN "profile" AS "p"');
+    }
+
+    public function generatedAliasOf63BytesIsKept(): void
+    {
+        $as = \str_repeat('a', 58);
+
+        $sql = $this->select()->with('comments', ['as' => $as])->with('comments.user')->sqlStatement();
+
+        Assert::string($sql)->contains('JOIN "user" AS "' . $as . '_user"');
+    }
+
+    #[DataSet(['a', 59, 54], 'ASCII')]
+    #[DataSet(['я', 30, 27], 'two bytes, cut between characters')]
+    #[DataSet(['€', 20, 18], 'three bytes, cut between characters')]
+    #[DataSet(['😀', 15, 13], 'four bytes, cut inside a character')]
+    public function longerGeneratedAliasIsCutAndHashed(string $char, int $length, int $expected): void
+    {
+        $as = \str_repeat($char, $length);
+        $alias = \str_repeat($char, $expected) . '_' . \hash('xxh32', $as . '_user');
+
+        $sql = $this->select()->with('comments', ['as' => $as])->with('comments.user')->sqlStatement();
+
+        Assert::string($sql)
+            ->contains('JOIN "user" AS "' . $alias . '"')
+            ->contains('"' . $alias . '"."id" = "' . $as . '"."user_id"');
     }
 
     public function unknownCallsReachTheQueryAndReturnItsResult(): void

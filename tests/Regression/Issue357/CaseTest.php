@@ -86,6 +86,16 @@ final class CaseTest extends OrmTestCase
         Assert::same($translation->editor->department, 'News');
     }
 
+    #[Test]
+    public function testShortAliasOfJoinedHierarchyIsKept(): void
+    {
+        $sql = (new Select($this->orm, Translation::class))
+            ->load('editor', ['method' => Select::SINGLE_QUERY])
+            ->sqlStatement();
+
+        Assert::string($sql)->contains('sq_l_translation_editor');
+    }
+
     #[BeforeTest]
     public function setUp(): void
     {

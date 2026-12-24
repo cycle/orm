@@ -18,8 +18,9 @@ concurrency:
 jobs:
   testo:
     name: Testo
-    uses: cycle/gh-actions/.github/workflows/testo.yml@v4.2.0
+    uses: cycle/gh-actions/.github/workflows/testo.yml@v4.4.0
     with:
+      drivers: '["sqlite","mysql","mariadb","postgres","sqlserver"]'
       coverage: true
     secrets: inherit
 

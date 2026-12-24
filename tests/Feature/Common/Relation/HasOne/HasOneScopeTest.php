@@ -31,7 +31,7 @@ final class HasOneScopeTest extends OrmTestCase
             Schema::SCOPE => new Select\QueryScope([], ['@.level' => 'DESC']),
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment')->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 4');
 
@@ -45,7 +45,7 @@ final class HasOneScopeTest extends OrmTestCase
             Schema::SCOPE => new Select\QueryScope([], ['@.level' => 'ASC']),
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment')->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 1');
 
@@ -76,7 +76,7 @@ final class HasOneScopeTest extends OrmTestCase
             Schema::SCOPE => new Select\QueryScope([], ['@.level' => 'ASC']),
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 1');
 
@@ -91,7 +91,7 @@ final class HasOneScopeTest extends OrmTestCase
             Relation::SCHEMA => [Relation::WHERE => ['@.level' => ['>=' => 2]]],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment')->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 2');
         Assert::same($b->firstComment->message, 'msg 2.2');
@@ -106,7 +106,7 @@ final class HasOneScopeTest extends OrmTestCase
             Relation::SCHEMA => [Relation::WHERE => ['@.level' => ['>=' => 2]]],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 2');
         Assert::same($b->firstComment->message, 'msg 2.2');
@@ -120,7 +120,7 @@ final class HasOneScopeTest extends OrmTestCase
             Relation::SCHEMA => [Relation::WHERE => ['@.level' => ['>=' => 2]]],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment')->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 4');
         Assert::same($b->firstComment->message, 'msg 2.3');
@@ -134,7 +134,7 @@ final class HasOneScopeTest extends OrmTestCase
             Relation::SCHEMA => [Relation::WHERE => ['@.level' => ['>=' => 2]]],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment', [
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment', [
             'method' => JoinableLoader::INLOAD,
         ])->fetchAll();
 
@@ -150,7 +150,7 @@ final class HasOneScopeTest extends OrmTestCase
             Relation::SCHEMA => [Relation::WHERE => ['@.level' => ['>=' => 2]]],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 4');
         Assert::same($b->firstComment->message, 'msg 2.3');
@@ -201,7 +201,7 @@ final class HasOneScopeTest extends OrmTestCase
             ],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment')->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 4');
 
@@ -271,7 +271,7 @@ final class HasOneScopeTest extends OrmTestCase
             ],
         ]);
 
-        [$a, $b] = (new Select($this->orm, User::class))->load('firstComment')->fetchAll();
+        [$a, $b] = (new Select($this->orm, User::class))->orderBy('user.id')->load('firstComment')->fetchAll();
 
         Assert::same($a->firstComment->message, 'msg 2');
         Assert::same($b->firstComment->message, 'msg 2.2');

@@ -24,7 +24,7 @@ use Testo\Expect;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
-#[ExceptDriver(Driver::MySQL)]
+#[ExceptDriver(Driver::MySQL, Driver::MariaDB)]
 final class CursorTest extends OrmTestCase
 {
     #[Test]

@@ -2069,9 +2069,6 @@
     <PossiblyUndefinedMethod>
       <code><![CDATA[getParentLoader]]></code>
     </PossiblyUndefinedMethod>
-    <RiskyTruthyFalsyComparison>
-      <code><![CDATA[\strpos($name, '(')]]></code>
-    </RiskyTruthyFalsyComparison>
   </file>
   <file src="src/Select/Repository.php">
     <MissingParamType>

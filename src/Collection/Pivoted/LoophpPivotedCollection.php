@@ -77,6 +77,7 @@ class LoophpPivotedCollection extends CollectionDecorator implements PivotedColl
      */
     protected function createFrom(array $elements): static
     {
+        /** @var static<K, V, TPivot> $new */
         $new = parent::fromIterable($elements);
         $new->pivotContext = $this->pivotContext;
 

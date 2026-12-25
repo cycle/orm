@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.46.0@69850554cd4efebc0a06623f867636578b9e2982">
+<files psalm-version="7.52.0@3faa0bb8e358d7d6ffbbbc497bf350ce1093364e">
   <file src="src/Collection/DoctrineCollectionFactory.php">
     <IncompatibleTypeParameters>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
@@ -43,9 +43,6 @@
       <code><![CDATA[LoophpPivotedCollection]]></code>
       <code><![CDATA[LoophpPivotedCollection]]></code>
     </InvalidTemplateParam>
-    <MissingTemplateParam>
-      <code><![CDATA[parent::fromIterable($elements)]]></code>
-    </MissingTemplateParam>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$iterable instanceof \Traversable ? \iterator_to_array($iterable) : $iterable]]></code>
     </MixedArgumentTypeCoercion>
@@ -63,9 +60,6 @@
     <InvalidPropertyAssignmentValue>
       <code><![CDATA[$this->pivotContext]]></code>
     </InvalidPropertyAssignmentValue>
-    <MoreSpecificImplementedParamType>
-      <code><![CDATA[$elements]]></code>
-    </MoreSpecificImplementedParamType>
   </file>
   <file src="src/Collection/Pivoted/PivotedStorage.php">
     <MissingTemplateParam>
@@ -1114,9 +1108,6 @@
                 $data->getPivotContext(),
             )]]></code>
     </InvalidArgument>
-    <InvalidReturnStatement>
-      <code><![CDATA[$relatedStorage->get($parent)]]></code>
-    </InvalidReturnStatement>
     <MixedArgument>
       <code><![CDATA[$d]]></code>
       <code><![CDATA[$data->toArray()]]></code>
@@ -1194,20 +1185,6 @@
             $this->schema[Relation::COLLECTION_TYPE] ?? null,
         )->collect($data)]]></code>
     </MixedReturnStatement>
-    <MixedReturnTypeCoercion>
-      <code><![CDATA[PivotedStorage<object, object|array>]]></code>
-      <code><![CDATA[match (true) {
-            $data instanceof PivotedStorage => $data,
-            $data instanceof PivotedCollectionInterface => new PivotedStorage(
-                $data->toArray(),
-                $data->getPivotContext(),
-            ),
-            $data instanceof \Doctrine\Common\Collections\Collection => new PivotedStorage($data->toArray()),
-            $data === null => new PivotedStorage(),
-            $data instanceof \Traversable => new PivotedStorage(\iterator_to_array($data)),
-            default => new PivotedStorage((array) $data),
-        }]]></code>
-    </MixedReturnTypeCoercion>
     <PossiblyInvalidArgument>
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$pivot]]></code>
@@ -1487,7 +1464,6 @@
       <code><![CDATA[$schema[Relation::WHERE]]]></code>
       <code><![CDATA[$targetRelation[Relation::SCHEMA]]]></code>
       <code><![CDATA[$targetRelation[Relation::TARGET]]]></code>
-      <code><![CDATA[$targetRelations[$inversion][Relation::SCHEMA]]]></code>
       <code><![CDATA[$targetRelations[$inversion][Relation::SCHEMA][Relation::INVERSION]]]></code>
       <code><![CDATA[$targetSchema[Relation::INNER_KEY]]]></code>
       <code><![CDATA[$targetSchema[Relation::INNER_KEY]]]></code>
@@ -1498,7 +1474,6 @@
       <code><![CDATA[$targetSchema[Relation::THROUGH_WHERE]]]></code>
       <code><![CDATA[$targetSchema[Relation::WHERE]]]></code>
       <code><![CDATA[$targetSchema[self::RELATIONS]]]></code>
-      <code><![CDATA[$this->schema[$role][$property]]]></code>
     </MixedArrayAccess>
     <MixedArrayAssignment>
       <code><![CDATA[$item[self::ENTITY]]]></code>
@@ -1710,9 +1685,6 @@
       <code><![CDATA[$relation]]></code>
       <code><![CDATA[$relation]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayAccess>
-      <code><![CDATA[$schema[Relation::LOAD]]]></code>
-    </MixedArrayAccess>
     <MixedArrayOffset>
       <code><![CDATA[$loaders[$alias]]]></code>
       <code><![CDATA[$loaders[$alias]]]></code>
@@ -1727,18 +1699,12 @@
       <code><![CDATA[$options['load']]]></code>
       <code><![CDATA[$parent]]></code>
       <code><![CDATA[$query]]></code>
-      <code><![CDATA[$relation]]></code>
-      <code><![CDATA[$relations]]></code>
-      <code><![CDATA[$schema]]></code>
       <code><![CDATA[$table]]></code>
     </MixedAssignment>
     <MixedReturnStatement>
       <code><![CDATA[$query]]></code>
       <code><![CDATA[$query]]></code>
     </MixedReturnStatement>
-    <MixedReturnTypeCoercion>
-      <code><![CDATA[iterable<non-empty-string>]]></code>
-    </MixedReturnTypeCoercion>
     <MoreSpecificImplementedParamType>
       <code><![CDATA[$options]]></code>
     </MoreSpecificImplementedParamType>

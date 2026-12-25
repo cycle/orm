@@ -180,7 +180,7 @@ final class QueryBuilder
      */
     private function findLoader(string $name, bool $autoload = true): ?LoaderInterface
     {
-        if (\strpos($name, '(')) {
+        if (\str_contains($name, '(')) {
             // expressions are not allowed
             return null;
         }

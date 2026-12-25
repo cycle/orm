@@ -340,6 +340,14 @@ final class QueryBuilderTest extends OrmTestCase
     }
 
     #[Test]
+    public function testResolveKeepsExpressionStartingWithParenthesis(): void
+    {
+        $select = new Select($this->orm, User::class);
+
+        Assert::same($select->getBuilder()->resolve('(user.balance)'), '(user.balance)');
+    }
+
+    #[Test]
     public function testCountKeepsTheSelectQuery(): void
     {
         $select = new Select($this->orm, User::class);

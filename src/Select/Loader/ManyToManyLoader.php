@@ -77,7 +77,7 @@ class ManyToManyLoader extends JoinableLoader
         $pivot = $options['pivot'] ?? [];
         if (isset($options['using']) && !isset($pivot['as']) && !isset($pivot['using'])) {
             // Not `using`: it would win over an `as` the pivot is given later.
-            $pivot['as'] = $loader->getAlias() . '_pivot';
+            $pivot['as'] = self::limitAlias($loader->getAlias() . '_pivot');
         }
 
         $loader->pivot = $loader->pivot->withContext(

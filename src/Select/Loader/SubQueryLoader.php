@@ -47,7 +47,7 @@ final class SubQueryLoader extends JoinableLoader
             'method' => self::SUBQUERY,
         ]);
         $this->options = $options;
-        $this->options['as'] = 'sq_' . $options['as'];
+        $this->options['as'] = self::limitAlias('sq_' . $options['as']);
         $this->columns = $loader->columns;
         $this->parent = $loader->parent;
     }

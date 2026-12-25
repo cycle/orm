@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.21.0](https://github.com/cycle/orm/compare/v2.20.1...v2.21.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **select:** a generated table alias longer than 63 bytes, including the `_pivot` alias of a many to many relation and the `sq_` alias of a joined hierarchy, is now cut and hashed on every driver. Raw SQL or a `using` option that spells out such an alias must set its own alias with `as`.
+
+### Bug Fixes
+
+* **heap:** stop using a null primary key of an embedded role as an array offset ([#658](https://github.com/cycle/orm/issues/658)) ([b1c950b](https://github.com/cycle/orm/commit/b1c950b2f67fb56d44b2edf672e8ce803d369bb9))
+* **psalm:** pass the analysis of Psalm 7.52 ([#659](https://github.com/cycle/orm/issues/659)) ([5311622](https://github.com/cycle/orm/commit/53116223c834ebd3e154ea1b52423f92ba3c4772))
+* **select:** keep generated table aliases within 63 bytes ([#652](https://github.com/cycle/orm/issues/652)) ([8b1cc8d](https://github.com/cycle/orm/commit/8b1cc8dd2ea071d76a908b6dcf2e20dab279fea9))
+
+
+### Documentation
+
+* **select:** fix the alias examples of with() ([8b1cc8d](https://github.com/cycle/orm/commit/8b1cc8dd2ea071d76a908b6dcf2e20dab279fea9))
+
+
+### Dependencies
+
+* require cycle/testing ^1.0 ([8340bba](https://github.com/cycle/orm/commit/8340bba7bfd60a176758b54333574f2aa80c3602))
+
 ## [2.20.1](https://github.com/cycle/orm/compare/v2.20.0...v2.20.1) (2026-12-21)
 
 

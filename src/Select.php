@@ -721,36 +721,38 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      * Method generally used to filter data based on some relation condition. Attention, with()
      * method WILL NOT load relation data, it will only make it accessible in query.
      *
-     * By default joined tables will be available in query based on relation name, you can change
-     * joined table alias using relation option "alias".
+     * Conditions refer to a joined table by its relation path. The table is joined under a generated
+     * SQL alias: the parent alias, "_" and the relation name, for example "user_posts_comments".
+     * A generated alias longer than 63 bytes is cut and ends with a hash of the whole alias.
+     * Set the alias with the "as" option when raw SQL or the "using" option has to name the table.
      *
      * Do not forget to set DISTINCT flag while including HAS_MANY and MANY_TO_MANY relations. In
      * other scenario you will not able to paginate data well.
      *
      * Examples:
      *
-     *     // Find all users who have comments comments
+     *     // Find all users who have comments
      *     User::find()->with('comments');
      *
-     *     // Find all users who have approved comments (we can use comments table alias in where statement)
+     *     // Find all users who have approved comments
      *     User::find()->with('comments')->where('comments.approved', true);
      *
      *     // Find all users who have posts which have approved comments
-     *     User::find()->with('posts.comments')->where('posts_comments.approved', true);
+     *     User::find()->with('posts.comments')->where('posts.comments.approved', true);
      *
-     *     // Custom join alias for post comments relation
-     *     $user->with('posts.comments', [
+     *     // Custom SQL alias for post comments relation, conditions can use it as well
+     *     User::find()->with('posts.comments', [
      *         'as' => 'comments'
      *     ])->where('comments.approved', true);
      *
-     *     // If you joining MANY_TO_MANY relation you will be able to use pivot table used as relation name plus "_pivot" postfix. Let's load all users with approved tags.
-     *     $user->with('tags')->where('tags_pivot.approved', true);
+     *     // The pivot table of a MANY_TO_MANY relation is reached with "@". Let's find all users with approved tags.
+     *     User::find()->with('tags')->where('tags.@.approved', true);
      *
-     *     // You can also use custom alias for pivot table as well
+     *     // You can also use custom SQL alias for pivot table as well
      *     User::find()->with('tags', [
-     *         'pivotAlias' => 'tags_connection'
+     *         'pivot' => ['as' => 'tags_connection']
      *     ])
-     *     ->where('tags_connection.approved', false);
+     *     ->where('tags.@.approved', false);
      *
      *
      * You can safely combine with() and load() methods.
@@ -771,15 +773,8 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      *             ]);
      *
      * As you might notice previous construction will create 2 queries, however we can simplify
-     * this construction to use already joined table as source of data for relation via "using" keyword
-     *
-     *     User::find()
-     *         ->with('comments')
-     *         ->where('comments.approved', true)
-     *         ->load('comments', ['using' => 'comments']);
-     *
-     * You will get only one query with INNER JOIN, to better understand this example let's use
-     * custom alias for comments in with() method.
+     * this construction to use already joined table as source of data for relation via "using" keyword.
+     * It takes the SQL alias of the joined table, so set one with "as".
      *
      *     User::find()
      *         ->with('comments', ['as' => 'commentsR'])

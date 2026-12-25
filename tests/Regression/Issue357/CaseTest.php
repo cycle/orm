@@ -96,6 +96,16 @@ final class CaseTest extends OrmTestCase
         Assert::string($sql)->contains('sq_l_translation_editor');
     }
 
+    #[Test]
+    public function testLongAliasOfJoinedHierarchyIsCut(): void
+    {
+        $sql = (new Select($this->orm, Translation::class))
+            ->load('editor', ['method' => Select::SINGLE_QUERY, 'as' => self::LONG_ALIAS])
+            ->sqlStatement();
+
+        Assert::string($sql)->contains('sq_alias_that_takes_all_of_the_sixty_three_bytes_postg_fc5144d6');
+    }
+
     #[BeforeTest]
     public function setUp(): void
     {

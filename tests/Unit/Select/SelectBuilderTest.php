@@ -136,6 +136,42 @@ final class SelectBuilderTest
             ->contains('"' . $alias . '"."id" = "' . $as . '"."user_id"');
     }
 
+    /**
+     * The driver caches statements and compiled queries by their SQL, so the same select must give the same
+     * aliases in every process: the hash is a literal here, not computed by the test.
+     */
+    public function cutAliasIsTheSameForEveryBuild(): void
+    {
+        $build = fn(): string => $this->select()
+            ->load('comments', ['as' => \str_repeat('a', 58), 'method' => Select\JoinableLoader::JOIN])
+            ->load('comments.user', ['method' => Select\JoinableLoader::JOIN])
+            ->sqlStatement();
+
+        $sql = $build();
+
+        Assert::same($build(), $sql);
+        Assert::string($sql)->contains('JOIN "user" AS "l_' . \str_repeat('a', 52) . '_4ce0b2df"');
+    }
+
+    public function longPivotAliasIsCut(): void
+    {
+        $sql = $this->select()->with('tags', ['as' => \str_repeat('a', 58)])->sqlStatement();
+
+        Assert::string($sql)->contains('JOIN "tag_user_map" AS "' . \str_repeat('a', 54) . '_0fe0d821"');
+    }
+
+    public function pivotAliasOfLoadUsingJoinedRelationIsCutTheSameWay(): void
+    {
+        $as = \str_repeat('a', 63);
+        $pivot = \str_repeat('a', 54) . '_9539cca3';
+
+        $sql = $this->select()->with('tags', ['as' => $as])->load('tags', ['using' => $as])->sqlStatement();
+
+        Assert::string($sql)
+            ->contains('JOIN "tag_user_map" AS "' . $pivot . '"')
+            ->contains('"' . $pivot . '"."tag_id" AS');
+    }
+
     public function unknownCallsReachTheQueryAndReturnItsResult(): void
     {
         $select = $this->select()->limit(5);

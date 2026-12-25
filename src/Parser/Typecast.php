@@ -106,7 +106,7 @@ final class Typecast implements CastableInterface, UncastableInterface
                         ? $rule::tryFrom((string) $value)
                         : null
                     // Int backed enum
-                    : static fn(mixed $value): ?\BackedEnum => \is_int($value) || \is_string($value) && \preg_match('/^\\d++$/', $value) === 1
+                    : static fn(mixed $value): ?\BackedEnum => \is_int($value) || \is_string($value) && \preg_match('/^-?\\d++$/', $value) === 1
                         ? $rule::tryFrom((int) $value)
                         : null;
 

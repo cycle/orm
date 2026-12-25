@@ -54,6 +54,9 @@ final class EntityFactory implements EntityFactoryInterface
                     }
                     $ids[$key] = $data[$key];
                 }
+            } elseif ($pk === null) {
+                // An embedded role has no primary key and is never looked up in the heap.
+                $ids = null;
             } else {
                 $ids = isset($data[$pk]) ? [$pk => $data[$pk]] : null;
             }

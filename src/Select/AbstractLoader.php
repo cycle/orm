@@ -459,7 +459,7 @@ abstract class AbstractLoader implements LoaderInterface
     }
 
     /**
-     * @return iterable<LoaderInterface>
+     * @return iterable<int, LoaderInterface>
      */
     protected function generateSubclassLoaders(): iterable
     {
@@ -472,10 +472,11 @@ abstract class AbstractLoader implements LoaderInterface
     }
 
     /**
-     * @return iterable<non-empty-string>
+     * @return iterable<int, non-empty-string>
      */
     protected function generateEagerRelationLoaders(string $target): iterable
     {
+        /** @var array<non-empty-string, array> $relations */
         $relations = $this->ormSchema->define($target, SchemaInterface::RELATIONS) ?? [];
         foreach ($relations as $relation => $schema) {
             if (($schema[Relation::LOAD] ?? null) === Relation::LOAD_EAGER) {

@@ -66,7 +66,7 @@ class PivotedCollection extends ArrayCollection implements PivotedCollectionInte
      */
     protected function createFrom(array $elements): static
     {
-        /** @psalm-suppress MissingTemplateParam */
+        /** @var static<K, V, TPivot> $new */
         $new = parent::createFrom($elements);
         $new->pivotContext = $this->pivotContext;
 

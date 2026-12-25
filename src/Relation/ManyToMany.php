@@ -402,7 +402,9 @@ class ManyToMany extends AbstractRelation
         if ($this->inversion !== null) {
             $relatedStorage = $rTuple->state->getRelation($this->inversion);
             if ($relatedStorage instanceof PivotedStorage && $relatedStorage->hasContext($parent)) {
-                return $relatedStorage->get($parent);
+                $existing = $relatedStorage->get($parent);
+                \assert($existing === null || \is_object($existing));
+                return $existing;
             }
         }
 

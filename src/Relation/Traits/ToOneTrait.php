@@ -63,6 +63,7 @@ trait ToOneTrait
 
     public function collect(mixed $data): ?object
     {
+        \assert($data === null || \is_object($data));
         return $data;
     }
 

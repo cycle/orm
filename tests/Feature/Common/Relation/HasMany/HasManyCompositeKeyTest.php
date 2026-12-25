@@ -72,7 +72,7 @@ final class HasManyCompositeKeyTest extends OrmTestCase
     }
 
     #[Test]
-    #[ExceptDriver(Driver::MySQL)]
+    #[ExceptDriver(Driver::MySQL, Driver::MariaDB)]
     public function testCursorChunksByWholeCompositeKey(): void
     {
         $select = (new Select($this->orm, CompositePK::class))->load(self::CHILD_CONTAINER);

@@ -66,7 +66,7 @@ final class CaseTest extends OrmTestCase
     }
 
     #[Test]
-    #[ExceptDriver(Driver::SQLite, Driver::MySQL)]
+    #[ExceptDriver(Driver::SQLite, Driver::MySQL, Driver::MariaDB)]
     public function testSelectWithFullJoin(): void
     {
         $select = new Select($this->orm, Product::class);

@@ -6,13 +6,13 @@
         ]
     },
     "timeout": 10,
-    "minMsi": 89,
-    "minCoveredMsi": 89,
+    "minMsi": 90,
+    "minCoveredMsi": 90,
     "testFramework": "testo",
     "tmpDir": "runtime",
     "logs": {
         "stryker": {
-            "badge": "2.x"
+            "report": "2.x"
         }
     }
 }

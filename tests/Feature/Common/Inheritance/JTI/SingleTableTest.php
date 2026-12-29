@@ -12,6 +12,8 @@ use Cycle\ORM\Tests\Feature\Common\Inheritance\Fixture\Employee;
 use Cycle\ORM\Tests\Feature\Common\Inheritance\Fixture\Engineer;
 use Cycle\ORM\Tests\Feature\Common\Inheritance\Fixture\Manager;
 use Cycle\ORM\Tests\Feature\Common\Inheritance\Fixture\Programator;
+use Cycle\Testing\Database\Attribute\ExceptDriver;
+use Cycle\Testing\Database\Driver;
 use Testo\Assert;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
@@ -64,6 +66,18 @@ final class SingleTableTest extends SimpleCasesTest
     // todo: remove when STI will support classless entities and Schema::CHILDREN's roles
     protected const PROGRAMATOR_ROLE = Programator::class;
     protected const ENGINEER_ROLE = Engineer::class;
+
+    /**
+     * Firebird checks a foreign key with a NULL column on insert as unset, and on delete as matching a parent
+     * key with a NULL in the same column: the programator `(2, NULL)` keeps the engineer `(2, NULL)`.
+     */
+    #[Test]
+    #[ExceptDriver(Driver::Firebird)]
+    #[\Override]
+    public function testRemoveEngineer(): void
+    {
+        parent::testRemoveEngineer();
+    }
 
     #[Test]
     public function testFetchAllChildren(): void

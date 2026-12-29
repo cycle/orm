@@ -11,6 +11,7 @@ use Cycle\ORM\Schema;
 use Cycle\ORM\Select;
 use Cycle\ORM\Tests\Fixtures\Post;
 use Cycle\ORM\Tests\Fixtures\User;
+use Cycle\Testing\Database\Attribute\ExceptDriver;
 use Cycle\Testing\Database\Driver;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
@@ -18,6 +19,7 @@ use Testo\Expect;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
 
+#[ExceptDriver(Driver::Firebird)] // no JSON type
 final class JsonMethodsTest extends OrmTestCase
 {
     #[Test]

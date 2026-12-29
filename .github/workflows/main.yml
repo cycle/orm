@@ -20,7 +20,7 @@ jobs:
     name: Testo
     uses: cycle/gh-actions/.github/workflows/testo.yml@v4.7.0
     with:
-      drivers: '["sqlite","mysql","mariadb","postgres","sqlserver","oracle"]'
+      drivers: '["sqlite","mysql","mariadb","postgres","sqlserver","oracle","firebird"]'
       coverage: true
     secrets: inherit
 

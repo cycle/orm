@@ -87,8 +87,8 @@ final class CaseTest extends OrmTestCase
         $this->makeTable(Entity\Profile::ROLE, [
             'uuid' => 'string,primary',
             'updated_at' => 'datetime',
-            'first_name' => 'string',
-            'last_name' => 'string',
+            'first_name' => 'string,nullable', // Oracle stores an empty string as NULL
+            'last_name' => 'string,nullable',
         ]);
         $this->makeFK(
             Entity\Profile::ROLE,

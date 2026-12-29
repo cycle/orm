@@ -22,7 +22,7 @@ final class CaseTest extends OrmTestCase
         $select = new Select($this->orm, Product::class);
         $product = $select
             ->join('inner', 'filter_products', 'fp')->on('id', 'fp.product_id')
-            ->where(new Fragment('fp.filter_id = ?', 5))
+            ->where($this->filterIdIs(5))
             ->fetchOne();
 
         Assert::same($product->title, 'Product-2');
@@ -34,7 +34,7 @@ final class CaseTest extends OrmTestCase
         $select = new Select($this->orm, Product::class);
         $product = $select
             ->innerJoin('filter_products', 'fp')->on('id', 'fp.product_id')
-            ->where(new Fragment('fp.filter_id = ?', 5))
+            ->where($this->filterIdIs(5))
             ->fetchOne();
 
         Assert::same($product->title, 'Product-2');
@@ -47,7 +47,7 @@ final class CaseTest extends OrmTestCase
         $select = new Select($this->orm, Product::class);
         $product = $select
             ->rightJoin('filter_products', 'fp')->on('id', 'fp.product_id')
-            ->where(new Fragment('fp.filter_id = ?', 5))
+            ->where($this->filterIdIs(5))
             ->fetchOne();
 
         Assert::same($product->title, 'Product-2');
@@ -59,7 +59,7 @@ final class CaseTest extends OrmTestCase
         $select = new Select($this->orm, Product::class);
         $product = $select
             ->leftJoin('filter_products', 'fp')->on('id', 'fp.product_id')
-            ->where(new Fragment('fp.filter_id = ?', 5))
+            ->where($this->filterIdIs(5))
             ->fetchOne();
 
         Assert::same($product->title, 'Product-2');
@@ -72,7 +72,7 @@ final class CaseTest extends OrmTestCase
         $select = new Select($this->orm, Product::class);
         $product = $select
             ->fullJoin('filter_products', 'fp')->on('id', 'fp.product_id')
-            ->where(new Fragment('fp.filter_id = ?', 5))
+            ->where($this->filterIdIs(5))
             ->fetchOne();
 
         Assert::same($product->title, 'Product-2');
@@ -85,6 +85,13 @@ final class CaseTest extends OrmTestCase
         $this->fillData();
 
         $this->loadSchema(__DIR__ . '/schema.php');
+    }
+
+    private function filterIdIs(int $id): Fragment
+    {
+        $driver = $this->getDatabase()->getDriver();
+
+        return new Fragment($driver->identifier('fp') . '.' . $driver->identifier('filter_id') . ' = ?', $id);
     }
 
     private function makeTables(): void

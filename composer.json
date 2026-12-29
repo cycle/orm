@@ -48,7 +48,7 @@
     "prefer-stable": true,
     "require": {
         "php": ">=8.2",
-        "cycle/database": "^2.24",
+        "cycle/database": "^2.25",
         "doctrine/instantiator": "^2.0",
         "internal/destroy": "^1.0",
         "spiral/core": "^3.18"
@@ -148,6 +148,10 @@
         ],
         "test:mysql": "testo --suite=Feature/MySQL --suite=Regression/MySQL",
         "test:new-case": "cycle-testing new-case --template=orm",
+        "test:oracle": [
+            "@putenv DB_DRIVERS=oracle",
+            "testo --suite=Feature/Oracle --suite=Regression/Oracle"
+        ],
         "test:postgres": "testo --suite=Feature/Postgres --suite=Regression/Postgres",
         "test:sqlite": "testo --suite=Feature/SQLite --suite=Regression/SQLite",
         "test:sqlserver": "testo --suite=Feature/SQLServer --suite=Regression/SQLServer",

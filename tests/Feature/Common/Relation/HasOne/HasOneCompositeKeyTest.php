@@ -16,6 +16,8 @@ use Cycle\ORM\Tests\Fixtures\CompositePK;
 use Cycle\ORM\Tests\Fixtures\CompositePKChild;
 use Cycle\ORM\Tests\Fixtures\CompositePKNested;
 use Cycle\ORM\Transaction;
+use Cycle\Testing\Database\Attribute\ExceptDriver;
+use Cycle\Testing\Database\Driver;
 use Cycle\Testing\ORM\OrmTestCase;
 use Testo\Assert;
 use Testo\Lifecycle\BeforeTest;
@@ -205,6 +207,7 @@ final class HasOneCompositeKeyTest extends OrmTestCase
     }
 
     #[Test]
+    #[ExceptDriver(Driver::Oracle)] // no ON UPDATE CASCADE for the nested entity
     public function testChangeChildPK(): void
     {
         $selector = new Select($this->orm, CompositePK::class);
@@ -372,7 +375,8 @@ final class HasOneCompositeKeyTest extends OrmTestCase
     public function testFetchNestedRelation(): void
     {
         $selector = (new Select($this->orm, CompositePK::class))
-            ->load('child_entity.nested');
+            ->load('child_entity.nested')
+            ->orderBy('parent_entity.key3');
 
         Assert::equals($selector->fetchData(), self::FULL_NESTED);
     }

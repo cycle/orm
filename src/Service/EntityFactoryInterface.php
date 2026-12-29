@@ -12,6 +12,9 @@ interface EntityFactoryInterface
     /**
      * Create new entity based on given role and input data.
      *
+     * The data is trusted: the `@role` key, relation keys and the STI discriminator decide the type
+     * of the entity and the graph of related entities it builds. Never pass raw request data.
+     *
      * @template T
      *
      * @param non-empty-string|class-string<T> $role Entity role.
@@ -20,6 +23,8 @@ interface EntityFactoryInterface
      *
      * @return T
      * @throws MapperException
+     *
+     * @psalm-taint-sink extract $data
      */
     public function make(string $role, array $data = [], int $status = Node::NEW, bool $typecast = false): object;
 }

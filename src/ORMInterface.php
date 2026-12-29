@@ -33,6 +33,9 @@ interface ORMInterface extends
      * Create new entity based on given role and input data. Method will attempt to re-use
      * already loaded entity.
      *
+     * The data is trusted: the `@role` key, relation keys and the STI discriminator decide the type
+     * of the entity and the graph of related entities it builds. Never pass raw request data.
+     *
      * @template TEntity of object
      *
      * @param class-string<TEntity>|string $role Entity role or class name.
@@ -42,6 +45,8 @@ interface ORMInterface extends
      * @return TEntity
      *
      * @psalm-return ($role is class-string ? TEntity : object)
+     *
+     * @psalm-taint-sink extract $data
      */
     public function make(string $role, array $data = [], int $status = Node::NEW, bool $typecast = false): object;
 

@@ -110,9 +110,18 @@ final class TypecastTest
         ) {
             yield 'int: ' . $k => \array_merge([['foo' => TypeIntEnum::class]], $v);
         }
-        yield 'signed int: negative int' => [['foo' => TypeSignedIntEnum::class], ['foo' => -1], ['foo' => TypeSignedIntEnum::Debt]];
-        yield 'signed int: stringed negative int' => [['foo' => TypeSignedIntEnum::class], ['foo' => '-1'], ['foo' => TypeSignedIntEnum::Debt]];
-        yield 'signed int: minus only' => [['foo' => TypeSignedIntEnum::class], ['foo' => '-'], ['foo' => null]];
+        // Signed Int Enum
+        foreach (
+            [
+                'negative int' => [['foo' => -1], ['foo' => TypeSignedIntEnum::Debt]],
+                'stringed negative int' => [['foo' => '-1'], ['foo' => TypeSignedIntEnum::Debt]],
+                'stringed negative zero' => [['foo' => '-0'], ['foo' => TypeSignedIntEnum::Zero]],
+                'minus only' => [['foo' => '-'], ['foo' => null]],
+                'minus then letters' => [['foo' => '-x'], ['foo' => null]],
+            ] as $k => $v
+        ) {
+            yield 'signed int: ' . $k => \array_merge([['foo' => TypeSignedIntEnum::class]], $v);
+        }
     }
 
     /**

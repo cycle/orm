@@ -33,6 +33,7 @@ namespace Cycle\ORM\Collection;
  */
 final class ArrayCollectionFactory implements CollectionFactoryInterface
 {
+    #[\Override]
     public function getInterface(): ?string
     {
         return null;
@@ -41,11 +42,13 @@ final class ArrayCollectionFactory implements CollectionFactoryInterface
     /**
      * @psalm-param string $class
      */
+    #[\Override]
     public function withCollectionClass(string $class): static
     {
         return $this;
     }
 
+    #[\Override]
     public function collect(iterable $data): array
     {
         return \is_array($data) ? $data : \iterator_to_array($data);

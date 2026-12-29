@@ -69,6 +69,7 @@ class ManyToManyLoader extends JoinableLoader
         $this->options['orderBy'] = $schema[Relation::ORDER_BY] ?? [];
     }
 
+    #[\Override]
     public function withContext(LoaderInterface $parent, array $options = []): static
     {
         /** @var ManyToManyLoader $loader */
@@ -92,6 +93,7 @@ class ManyToManyLoader extends JoinableLoader
         return $loader;
     }
 
+    #[\Override]
     public function loadRelation(
         string|LoaderInterface $relation,
         LoadOptions|array $options,
@@ -115,6 +117,7 @@ class ManyToManyLoader extends JoinableLoader
         return parent::loadRelation($relation, $options, $join, $load);
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->isLoaded() && $this->isJoined() && (int) $query->getLimit() !== 0) {
@@ -208,6 +211,7 @@ class ManyToManyLoader extends JoinableLoader
         return parent::configureQuery($this->pivot->configureQuery($query));
     }
 
+    #[\Override]
     public function createNode(): AbstractNode
     {
         $node = $this->pivot->createNode();
@@ -219,12 +223,14 @@ class ManyToManyLoader extends JoinableLoader
     /**
      * Make sure that pivot loader is always carried with parent relation.
      */
+    #[\Override]
     public function __clone()
     {
         parent::__clone();
         $this->pivot = clone $this->pivot;
     }
 
+    #[\Override]
     protected function loadChild(AbstractNode $node, bool $includeRole = false): void
     {
         $rootNode = $node->getNode('@');
@@ -235,6 +241,7 @@ class ManyToManyLoader extends JoinableLoader
         $this->pivot->loadChild($node, $includeRole);
     }
 
+    #[\Override]
     protected function mountColumns(
         SelectQuery $query,
         bool $minify = false,
@@ -246,6 +253,7 @@ class ManyToManyLoader extends JoinableLoader
         return parent::mountColumns($query, $minify, $prefix, false, $addToGroup);
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new SingularNode(

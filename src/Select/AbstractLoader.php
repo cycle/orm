@@ -110,21 +110,25 @@ abstract class AbstractLoader implements LoaderInterface
         $this->table = $this->source->getTable();
     }
 
+    #[\Override]
     public function isHierarchical(): bool
     {
         return $this->inherit !== null || ($this->loadSubclasses && $this->children !== []);
     }
 
+    #[\Override]
     public function setSubclassesLoading(bool $enabled): void
     {
         $this->loadSubclasses = $enabled;
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function withContext(LoaderInterface $parent, array $options = []): static
     {
         // check that given options are known
@@ -157,6 +161,7 @@ abstract class AbstractLoader implements LoaderInterface
      * @return LoaderInterface Must return loader for a requested relation.
      * @throws LoaderException
      */
+    #[\Override]
     public function loadRelation(
         string|LoaderInterface $relation,
         LoadOptions|array $options,
@@ -250,6 +255,7 @@ abstract class AbstractLoader implements LoaderInterface
     /**
      * @return TNode
      */
+    #[\Override]
     public function createNode(): AbstractNode
     {
         $node = $this->initNode();
@@ -276,6 +282,7 @@ abstract class AbstractLoader implements LoaderInterface
         return $node;
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         $this->loadChild($node, $includeRole);

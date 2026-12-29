@@ -33,16 +33,19 @@ class PivotedCollection extends ArrayCollection implements PivotedCollectionInte
         $this->pivotContext = $pivotData ?? new \SplObjectStorage();
     }
 
+    #[\Override]
     public function hasPivot(object $element): bool
     {
         return $this->pivotContext->offsetExists($element);
     }
 
+    #[\Override]
     public function getPivot(object $element): mixed
     {
         return $this->pivotContext[$element] ?? null;
     }
 
+    #[\Override]
     public function setPivot(object $element, mixed $pivot): void
     {
         $this->pivotContext[$element] = $pivot;
@@ -51,6 +54,7 @@ class PivotedCollection extends ArrayCollection implements PivotedCollectionInte
     /**
      * @return \SplObjectStorage<TEntity, TPivot>
      */
+    #[\Override]
     public function getPivotContext(): \SplObjectStorage
     {
         return $this->pivotContext;
@@ -64,6 +68,7 @@ class PivotedCollection extends ArrayCollection implements PivotedCollectionInte
      * @template K of TKey
      * @template V of TEntity
      */
+    #[\Override]
     protected function createFrom(array $elements): static
     {
         /** @var static<K, V, TPivot> $new */

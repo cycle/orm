@@ -39,15 +39,18 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         private ORMInterface $orm,
     ) {}
 
+    #[\Override]
     public function collect(object ...$entities): RelationLoaderInterface
     {
         if ($entities === []) {
             return new class implements RelationLoaderInterface {
+                #[\Override]
                 public function load(string $relation, LoadOptions|array $options = []): static
                 {
                     return $this;
                 }
 
+                #[\Override]
                 public function run(): void {}
             };
         }
@@ -74,6 +77,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         return $clone;
     }
 
+    #[\Override]
     public function load(string $relation, LoadOptions|array $options = []): static
     {
         $this->loader->loadRelation($relation, $options, load: true);
@@ -96,6 +100,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         return $this;
     }
 
+    #[\Override]
     public function run(): void
     {
         $role = $this->loader->getTarget();

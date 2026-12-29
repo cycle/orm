@@ -36,24 +36,28 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
         $this->discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR) ?? $this->discriminator;
     }
 
+    #[\Override]
     public function init(array $data, ?string $role = null): object
     {
         $class = $this->resolveClass($data, $role);
         return $this->entityFactory->create($this->relationMap, $class);
     }
 
+    #[\Override]
     public function hydrate(object $entity, array $data): object
     {
         $this->entityFactory->upgrade($this->relationMap, $entity, $data);
         return $entity;
     }
 
+    #[\Override]
     public function extract(object $entity): array
     {
         return $this->entityFactory->extractData($this->relationMap, $entity)
             + $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
+    #[\Override]
     public function fetchFields(object $entity): array
     {
         $values = \array_intersect_key(
@@ -63,11 +67,13 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
         return $values + $this->getDiscriminatorValues($entity);
     }
 
+    #[\Override]
     public function fetchRelations(object $entity): array
     {
         return $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
+    #[\Override]
     public function dispose(object $entity): void
     {
         $this->entityFactory->dispose($this->relationMap, $entity);

@@ -47,6 +47,7 @@ class HasMany extends AbstractRelation
             ->orderBy($this->schema[Relation::ORDER_BY] ?? []);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $node = $tuple->node;
@@ -103,6 +104,7 @@ class HasMany extends AbstractRelation
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $node = $tuple->node;
@@ -140,6 +142,7 @@ class HasMany extends AbstractRelation
     /**
      * Init relation state and entity collection.
      */
+    #[\Override]
     public function init(EntityFactoryInterface $factory, Node $node, array $data): iterable
     {
         $elements = [];
@@ -151,6 +154,7 @@ class HasMany extends AbstractRelation
         return $this->collect($elements);
     }
 
+    #[\Override]
     public function cast(?array $data): array
     {
         if (!$data) {
@@ -170,6 +174,7 @@ class HasMany extends AbstractRelation
         return $data;
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = $this->getReferenceScope($node);
@@ -178,6 +183,7 @@ class HasMany extends AbstractRelation
             : new Reference($this->target, $scope);
     }
 
+    #[\Override]
     public function resolve(ReferenceInterface $reference, bool $load): ?iterable
     {
         if ($reference->hasValue()) {
@@ -202,6 +208,7 @@ class HasMany extends AbstractRelation
         return $result;
     }
 
+    #[\Override]
     public function collect(mixed $data): iterable
     {
         if (!\is_iterable($data)) {

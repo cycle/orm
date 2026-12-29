@@ -12,11 +12,13 @@ use Cycle\ORM\Reference\ReferenceInterface;
  */
 final class StdMapper extends DatabaseMapper implements DisposingMapperInterface
 {
+    #[\Override]
     public function init(array $data, ?string $role = null): object
     {
         return new \stdClass();
     }
 
+    #[\Override]
     public function hydrate($entity, array $data): object
     {
         $relations = $this->relationMap->getRelations();
@@ -36,6 +38,7 @@ final class StdMapper extends DatabaseMapper implements DisposingMapperInterface
         return $entity;
     }
 
+    #[\Override]
     public function extract($entity): array
     {
         return \get_object_vars($entity);
@@ -44,6 +47,7 @@ final class StdMapper extends DatabaseMapper implements DisposingMapperInterface
     /**
      * Get entity columns.
      */
+    #[\Override]
     public function fetchFields(object $entity): array
     {
         return \array_intersect_key(
@@ -52,6 +56,7 @@ final class StdMapper extends DatabaseMapper implements DisposingMapperInterface
         );
     }
 
+    #[\Override]
     public function fetchRelations(object $entity): array
     {
         return \array_intersect_key(
@@ -60,6 +65,7 @@ final class StdMapper extends DatabaseMapper implements DisposingMapperInterface
         );
     }
 
+    #[\Override]
     public function dispose(object $entity): void
     {
         foreach ($this->relationMap->getRelations() as $name => $_) {

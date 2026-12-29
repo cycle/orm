@@ -29,11 +29,13 @@ class ShadowBelongsTo implements ReversedRelationInterface, DependencyInterface
         $this->cascade = (bool) ($schema[Relation::SCHEMA][Relation::CASCADE] ?? false);
     }
 
+    #[\Override]
     public function getInnerKeys(): array
     {
         return $this->innerKeys;
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $tuple->state->setRelation($this->getName(), $related);
@@ -41,6 +43,7 @@ class ShadowBelongsTo implements ReversedRelationInterface, DependencyInterface
         $tuple->state->setRelationStatus($this->getName(), RelationInterface::STATUS_PROCESS);
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $status = $tuple->state->getRelationStatus($this->getName());
@@ -55,16 +58,19 @@ class ShadowBelongsTo implements ReversedRelationInterface, DependencyInterface
         }
     }
 
+    #[\Override]
     public function getName(): string
     {
         return $this->name;
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function isCascade(): bool
     {
         return $this->cascade;

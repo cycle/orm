@@ -68,6 +68,7 @@ final class Factory implements FactoryInterface
         $this->defaultCollectionFactory = $defaultCollectionFactory ?? new ArrayCollectionFactory();
     }
 
+    #[\Override]
     public function make(
         string $alias,
         array $parameters = [],
@@ -75,6 +76,7 @@ final class Factory implements FactoryInterface
         return $this->factory->make($alias, $parameters);
     }
 
+    #[\Override]
     public function typecast(SchemaInterface $schema, DatabaseInterface $database, string $role): ?TypecastInterface
     {
         // Get parent's typecast
@@ -120,6 +122,7 @@ final class Factory implements FactoryInterface
             : new CompositeTypecast($parentHandler, $handler);
     }
 
+    #[\Override]
     public function mapper(ORMInterface $orm, string $role): MapperInterface
     {
         $schema = $orm->getSchema();
@@ -139,6 +142,7 @@ final class Factory implements FactoryInterface
         );
     }
 
+    #[\Override]
     public function loader(
         SchemaInterface $schema,
         SourceProviderInterface $sourceProvider,
@@ -169,6 +173,7 @@ final class Factory implements FactoryInterface
         );
     }
 
+    #[\Override]
     public function collection(
         ?string $name = null,
     ): CollectionFactoryInterface {
@@ -192,6 +197,7 @@ final class Factory implements FactoryInterface
         return $this->collectionFactoryAlias[$name] = $this->factory->make($name);
     }
 
+    #[\Override]
     public function relation(
         ORMInterface $orm,
         SchemaInterface $schema,
@@ -215,11 +221,13 @@ final class Factory implements FactoryInterface
         );
     }
 
+    #[\Override]
     public function database(?string $database = null): DatabaseInterface
     {
         return $this->dbal->database($database);
     }
 
+    #[\Override]
     public function repository(
         ORMInterface $orm,
         SchemaInterface $schema,
@@ -242,6 +250,7 @@ final class Factory implements FactoryInterface
         );
     }
 
+    #[\Override]
     public function source(
         SchemaInterface $schema,
         string $role,
@@ -274,6 +283,7 @@ final class Factory implements FactoryInterface
         return $source->withScope(\is_object($scope) ? $scope : $this->factory->make($scope));
     }
 
+    #[\Override]
     public function withDefaultSchemaClasses(array $defaults): self
     {
         $clone = clone $this;
@@ -283,6 +293,7 @@ final class Factory implements FactoryInterface
         return $clone;
     }
 
+    #[\Override]
     public function withCollectionFactory(
         string $alias,
         CollectionFactoryInterface $factory,

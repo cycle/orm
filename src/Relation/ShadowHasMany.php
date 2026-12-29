@@ -31,11 +31,13 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
     /**
      * @return string[]
      */
+    #[\Override]
     public function getInnerKeys(): array
     {
         return $this->innerKeys;
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $value = $tuple->state->getRelation($this->getName());
@@ -43,6 +45,7 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
         $tuple->state->setRelationStatus($this->getName(), RelationInterface::STATUS_PROCESS);
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         if ($tuple->status <= Tuple::STATUS_WAITED) {
@@ -64,16 +67,19 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
         }
     }
 
+    #[\Override]
     public function getName(): string
     {
         return $this->name;
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function isCascade(): bool
     {
         return true;

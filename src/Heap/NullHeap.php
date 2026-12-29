@@ -15,24 +15,30 @@ namespace Cycle\ORM\Heap;
  */
 final class NullHeap implements HeapInterface
 {
+    #[\Override]
     public function has(object $entity): bool
     {
         return false;
     }
 
+    #[\Override]
     public function get(object $entity): ?Node
     {
         return null;
     }
 
+    #[\Override]
     public function find(string $role, array $scope): ?object
     {
         return null;
     }
 
+    #[\Override]
     public function attach(object $entity, Node $node, array $index = []): void {}
 
+    #[\Override]
     public function detach(object $entity): void {}
 
+    #[\Override]
     public function clean(): void {}
 }

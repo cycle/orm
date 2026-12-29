@@ -21,6 +21,7 @@ final class TupleStorage implements \IteratorAggregate, \Countable, Destroyable
     /**
      * @return \Traversable<object, Tuple>
      */
+    #[\Override]
     public function getIterator(): \Traversable
     {
         $iterator = $this->storage;
@@ -83,11 +84,13 @@ final class TupleStorage implements \IteratorAggregate, \Countable, Destroyable
     /**
      * @return int<0, max>
      */
+    #[\Override]
     public function count(): int
     {
         return \count($this->storage);
     }
 
+    #[\Override]
     public function destroy(): void
     {
         $this->storage = [];

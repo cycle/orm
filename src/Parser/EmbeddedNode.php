@@ -11,6 +11,7 @@ use Cycle\ORM\Exception\ParserException;
  */
 final class EmbeddedNode extends AbstractNode
 {
+    #[\Override]
     protected function push(array &$data): void
     {
         if ($this->parent === null) {

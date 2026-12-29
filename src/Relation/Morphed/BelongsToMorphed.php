@@ -28,6 +28,7 @@ class BelongsToMorphed extends BelongsTo
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = $this->getReferenceScope($node);
@@ -41,6 +42,7 @@ class BelongsToMorphed extends BelongsTo
         return $scope === [] ? new EmptyReference($target, null) : new Reference($target, $scope);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         parent::prepare($pool, $tuple, $related, $load);
@@ -61,11 +63,13 @@ class BelongsToMorphed extends BelongsTo
      *
      * @throws RelationException
      */
+    #[\Override]
     protected function assertValid(Node $related): void
     {
         // no need to validate morphed relation yet
     }
 
+    #[\Override]
     protected function setNullFromRelated(Tuple $tuple, bool $isPreparing): void
     {
         if ($tuple->node->getRelation($this->getName()) !== null) {

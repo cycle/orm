@@ -25,6 +25,7 @@ final class Transaction implements TransactionInterface
         private ?RunnerInterface $runner = null,
     ) {}
 
+    #[\Override]
     public function persist(object $entity, int $mode = self::MODE_CASCADE): self
     {
         $this->initUow()->persistDeferred($entity, $mode === self::MODE_CASCADE);
@@ -32,6 +33,7 @@ final class Transaction implements TransactionInterface
         return $this;
     }
 
+    #[\Override]
     public function delete(object $entity, int $mode = self::MODE_CASCADE): self
     {
         $this->initUow()->delete($entity, $mode === self::MODE_CASCADE);
@@ -39,6 +41,7 @@ final class Transaction implements TransactionInterface
         return $this;
     }
 
+    #[\Override]
     public function run(): void
     {
         if ($this->uow === null) {

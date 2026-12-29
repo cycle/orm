@@ -40,11 +40,13 @@ final class UpdateLoader extends AbstractLoader
         $this->columns = $this->normalizeColumns($this->define(SchemaInterface::COLUMNS));
     }
 
+    #[\Override]
     public function getAlias(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         // loading child datasets
@@ -55,11 +57,13 @@ final class UpdateLoader extends AbstractLoader
         // $this->loadHierarchy($node, $includeRole);
     }
 
+    #[\Override]
     public function isLoaded(): bool
     {
         return true;
     }
 
+    #[\Override]
     protected function initNode(): StaticNode
     {
         return new StaticNode($this->columnNames(), (array) $this->define(SchemaInterface::PRIMARY_KEY));

@@ -34,6 +34,7 @@ class RefersToMorphed extends RefersTo
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = $this->getReferenceScope($node);
@@ -46,6 +47,7 @@ class RefersToMorphed extends RefersTo
         return $scope === [] ? new EmptyReference($target, null) : new Reference($target, $scope);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         // The parent RefersTo resets the node relation while handling a null value, so capture
@@ -55,6 +57,7 @@ class RefersToMorphed extends RefersTo
         $this->syncMorphKey($pool, $tuple, $hadRelation);
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $hadRelation = $tuple->node->getRelation($this->getName()) !== null;
@@ -67,6 +70,7 @@ class RefersToMorphed extends RefersTo
      *
      * @throws RelationException
      */
+    #[\Override]
     protected function assertValid(Node $related): void
     {
         // no need to validate morphed relation yet

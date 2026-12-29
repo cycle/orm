@@ -27,21 +27,25 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         $this->reset();
     }
 
+    #[\Override]
     public function getIterator(): \SplObjectStorage
     {
         return $this->storage;
     }
 
+    #[\Override]
     public function has(object $entity): bool
     {
         return $this->storage->offsetExists($entity);
     }
 
+    #[\Override]
     public function get(object $entity): ?Node
     {
         return $this->storage->offsetExists($entity) ? $this->storage->offsetGet($entity) : null;
     }
 
+    #[\Override]
     public function find(string $role, array $scope): ?object
     {
         if (!\array_key_exists($role, $this->paths) || $this->paths[$role] === []) {
@@ -83,6 +87,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         return null;
     }
 
+    #[\Override]
     public function attach(object $entity, Node $node, array $index = []): void
     {
         $this->storage->offsetSet($entity, $node);
@@ -137,6 +142,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         }
     }
 
+    #[\Override]
     public function detach(object $entity): void
     {
         $node = $this->get($entity);
@@ -155,6 +161,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         $this->storage->offsetUnset($entity);
     }
 
+    #[\Override]
     public function clean(): void
     {
         $storage = $this->storage;
@@ -170,6 +177,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         }
     }
 
+    #[\Override]
     public function setHook(HeapHook $type, ?\Closure $hook): ?\Closure
     {
         $previous = $this->cleanHook;
@@ -180,6 +188,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
     /**
      * Cleans the heap, calling the hook as {@see clean()} does, then removes the hook.
      */
+    #[\Override]
     public function destroy(): void
     {
         $this->clean();

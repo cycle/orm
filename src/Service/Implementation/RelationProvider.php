@@ -28,6 +28,7 @@ final class RelationProvider implements RelationProviderInterface
     /**
      * Get relation map associated with the given class.
      */
+    #[\Override]
     public function getRelationMap(string $entity): RelationMap
     {
         if (isset($this->relMaps[$entity])) {

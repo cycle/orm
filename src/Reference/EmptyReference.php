@@ -11,26 +11,31 @@ final class EmptyReference implements ReferenceInterface
         private mixed $value,
     ) {}
 
+    #[\Override]
     public function getRole(): string
     {
         return $this->role;
     }
 
+    #[\Override]
     public function getScope(): array
     {
         throw new \RuntimeException();
     }
 
+    #[\Override]
     public function hasValue(): bool
     {
         return true;
     }
 
+    #[\Override]
     public function setValue(mixed $value): void
     {
         $this->value = $value;
     }
 
+    #[\Override]
     public function getValue(): mixed
     {
         return $this->value;

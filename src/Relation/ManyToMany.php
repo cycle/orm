@@ -62,6 +62,7 @@ class ManyToMany extends AbstractRelation
         $this->throughOuterKeys = (array) $this->schema[Relation::THROUGH_OUTER_KEY];
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $node = $tuple->node;
@@ -121,6 +122,7 @@ class ManyToMany extends AbstractRelation
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $related = $tuple->state->getRelation($this->getName());
@@ -133,6 +135,7 @@ class ManyToMany extends AbstractRelation
         $this->finalize($pool, $tuple, $related);
     }
 
+    #[\Override]
     public function init(EntityFactoryInterface $factory, Node $node, array $data): iterable
     {
         $elements = [];
@@ -161,6 +164,7 @@ class ManyToMany extends AbstractRelation
         return $this->collect($collection);
     }
 
+    #[\Override]
     public function cast(?array $data): array
     {
         if (!$data) {
@@ -192,6 +196,7 @@ class ManyToMany extends AbstractRelation
         return $data;
     }
 
+    #[\Override]
     public function collect(mixed $data): iterable
     {
         return $this->factory->collection(
@@ -240,6 +245,7 @@ class ManyToMany extends AbstractRelation
         return $related;
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = [];
@@ -254,6 +260,7 @@ class ManyToMany extends AbstractRelation
         return new Reference($this->target, $scope);
     }
 
+    #[\Override]
     public function resolve(ReferenceInterface $reference, bool $load): ?iterable
     {
         if ($reference->hasValue()) {

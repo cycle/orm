@@ -16,6 +16,7 @@ class MorphedHasManyLoader extends HasManyLoader
 {
     use WhereTrait;
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         $morphKey = $this->localKey(Relation::MORPH_KEY);

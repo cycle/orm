@@ -81,6 +81,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
     /**
      * Relation table alias.
      */
+    #[\Override]
     public function getAlias(): string
     {
         if ($this->options['using'] !== null) {
@@ -95,6 +96,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
         throw new LoaderException('Unable to resolve loader alias.');
     }
 
+    #[\Override]
     public function withContext(LoaderInterface $parent, array $options = []): static
     {
         /**
@@ -144,6 +146,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
         return $loader;
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         if ($this->isJoined() || !$this->isLoaded()) {
@@ -180,6 +183,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
     /**
      * Indicated that loaded must generate JOIN statement.
      */
+    #[\Override]
     public function isJoined(): bool
     {
         /** It's impossible to join with {@see UpdateLoader} because it doesn't produce any SQL */
@@ -205,6 +209,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
     /**
      * Indication that loader want to load data.
      */
+    #[\Override]
     public function isLoaded(): bool
     {
         return $this->options['load'] || \in_array($this->getMethod(), [self::INLOAD, self::POSTLOAD], true);
@@ -215,6 +220,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
      *
      * @param array $outerKeys Set of OUTER_KEY values collected by parent loader.
      */
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->isLoaded()) {
@@ -270,6 +276,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
         return $loader->configureQuery($query);
     }
 
+    #[\Override]
     protected function applyScope(SelectQuery $query): SelectQuery
     {
         $this->scope?->apply($this->makeQueryBuilder($query));

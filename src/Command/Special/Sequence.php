@@ -29,6 +29,7 @@ final class Sequence implements CommandInterface, \IteratorAggregate, \Countable
         return $this->primary;
     }
 
+    #[\Override]
     public function isExecuted(): bool
     {
         foreach ($this->commands as $command) {
@@ -39,6 +40,7 @@ final class Sequence implements CommandInterface, \IteratorAggregate, \Countable
         return true;
     }
 
+    #[\Override]
     public function isReady(): bool
     {
         // always ready since check will be delegated to underlying nodes
@@ -63,6 +65,7 @@ final class Sequence implements CommandInterface, \IteratorAggregate, \Countable
         return $this->commands;
     }
 
+    #[\Override]
     public function getIterator(): \Generator
     {
         foreach ($this->commands as $command) {
@@ -75,16 +78,19 @@ final class Sequence implements CommandInterface, \IteratorAggregate, \Countable
         }
     }
 
+    #[\Override]
     public function count(): int
     {
         return \count($this->commands);
     }
 
+    #[\Override]
     public function execute(): void
     {
         // nothing
     }
 
+    #[\Override]
     public function getDatabase(): ?DatabaseInterface
     {
         return null;

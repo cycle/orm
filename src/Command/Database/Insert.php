@@ -40,11 +40,13 @@ final class Insert extends StoreCommand
         $this->mapper = $mapper;
     }
 
+    #[\Override]
     public function isReady(): bool
     {
         return true;
     }
 
+    #[\Override]
     public function hasData(): bool
     {
         return match (true) {
@@ -55,6 +57,7 @@ final class Insert extends StoreCommand
         };
     }
 
+    #[\Override]
     public function getStoreData(): array
     {
         if ($this->appendix !== []) {
@@ -65,6 +68,7 @@ final class Insert extends StoreCommand
         return \array_merge($this->columns, $this->mapper?->mapColumns($data) ?? $data);
     }
 
+    #[\Override]
     public function getMergeData(): array
     {
         if ($this->appendix !== []) {
@@ -87,6 +91,7 @@ final class Insert extends StoreCommand
     /**
      * Insert data into associated table.
      */
+    #[\Override]
     public function execute(): void
     {
         $state = $this->state;

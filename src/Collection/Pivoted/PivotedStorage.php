@@ -66,6 +66,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
     /**
      * @return \Traversable<array-key, TEntity>
      */
+    #[\Override]
     public function getIterator(): \Traversable
     {
         return new \ArrayIterator($this->getElements());
@@ -120,6 +121,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
         $this->context()->offsetSet($entity, $pivot);
     }
 
+    #[\Override]
     public function count(): int
     {
         return \count($this->elements);

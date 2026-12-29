@@ -18,6 +18,7 @@ final class EntityProvider implements EntityProviderInterface
         private RepositoryProviderInterface $repositoryProvider,
     ) {}
 
+    #[\Override]
     public function get(string $role, array $scope, bool $load = true): ?object
     {
         $e = $this->heap->find($role, $scope);

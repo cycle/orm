@@ -15,16 +15,19 @@ final class Source implements SourceInterface
         private string $table,
     ) {}
 
+    #[\Override]
     public function getDatabase(): DatabaseInterface
     {
         return $this->database;
     }
 
+    #[\Override]
     public function getTable(): string
     {
         return $this->table;
     }
 
+    #[\Override]
     public function withScope(?ScopeInterface $scope): SourceInterface
     {
         $source = clone $this;
@@ -33,6 +36,7 @@ final class Source implements SourceInterface
         return $source;
     }
 
+    #[\Override]
     public function getScope(): ?ScopeInterface
     {
         return $this->scope;

@@ -16,16 +16,19 @@ abstract class DatabaseCommand implements CommandInterface
         protected ?string $table = null,
     ) {}
 
+    #[\Override]
     public function getDatabase(): ?DatabaseInterface
     {
         return $this->db;
     }
 
+    #[\Override]
     public function isExecuted(): bool
     {
         return $this->executed;
     }
 
+    #[\Override]
     public function execute(): void
     {
         $this->executed = true;

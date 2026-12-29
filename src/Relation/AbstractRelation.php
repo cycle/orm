@@ -53,26 +53,31 @@ abstract class AbstractRelation implements ActiveRelationInterface, \Stringable
         $this->inversion = $schema[Relation::INVERSION] ?? null;
     }
 
+    #[\Override]
     public function getInnerKeys(): array
     {
         return $this->innerKeys;
     }
 
+    #[\Override]
     public function getName(): string
     {
         return $this->name;
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function isCascade(): bool
     {
         return $this->schema[Relation::CASCADE] ?? false;
     }
 
+    #[\Override]
     public function __toString(): string
     {
         // this is incorrect class

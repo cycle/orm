@@ -67,11 +67,13 @@ final class MergeCommand implements CommandInterface, \IteratorAggregate, \Count
         return $this->primary;
     }
 
+    #[\Override]
     public function isExecuted(): bool
     {
         return $this->primary->isExecuted();
     }
 
+    #[\Override]
     public function isReady(): bool
     {
         return $this->primary->isReady();
@@ -95,6 +97,7 @@ final class MergeCommand implements CommandInterface, \IteratorAggregate, \Count
         return $this->commands;
     }
 
+    #[\Override]
     public function getIterator(): \Generator
     {
         $merged = $separate = [];
@@ -128,16 +131,19 @@ final class MergeCommand implements CommandInterface, \IteratorAggregate, \Count
         }
     }
 
+    #[\Override]
     public function count(): int
     {
         return \count($this->commands);
     }
 
+    #[\Override]
     public function execute(): void
     {
         // nothing
     }
 
+    #[\Override]
     public function getDatabase(): ?DatabaseInterface
     {
         return $this->primary->getDatabase();

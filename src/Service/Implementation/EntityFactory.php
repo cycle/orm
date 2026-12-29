@@ -29,6 +29,7 @@ final class EntityFactory implements EntityFactoryInterface
         private RoleResolverInterface $roleResolver,
     ) {}
 
+    #[\Override]
     public function make(
         string $role,
         array $data = [],

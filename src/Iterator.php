@@ -90,6 +90,7 @@ final class Iterator implements \IteratorAggregate
      *
      * @return \Generator<array-key|array, TEntity, mixed, void>
      */
+    #[\Override]
     public function getIterator(): \Generator
     {
         foreach ($this->source as $index => $data) {

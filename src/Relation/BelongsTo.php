@@ -33,6 +33,7 @@ class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRe
         parent::__construct($orm, $role, $name, $target, $schema);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $state = $tuple->state;
@@ -76,6 +77,7 @@ class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRe
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $state = $tuple->state;

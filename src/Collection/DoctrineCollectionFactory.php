@@ -35,11 +35,13 @@ final class DoctrineCollectionFactory implements CollectionFactoryInterface
         }
     }
 
+    #[\Override]
     public function getInterface(): ?string
     {
         return Collection::class;
     }
 
+    #[\Override]
     public function withCollectionClass(string $class): static
     {
         $clone = clone $this;
@@ -47,6 +49,7 @@ final class DoctrineCollectionFactory implements CollectionFactoryInterface
         return $clone;
     }
 
+    #[\Override]
     public function collect(iterable $data): Collection
     {
         if ($data instanceof PivotedStorage) {

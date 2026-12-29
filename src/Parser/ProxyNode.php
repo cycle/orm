@@ -41,16 +41,19 @@ final class ProxyNode extends AbstractNode
         return $this->includeNodes[$target];
     }
 
+    #[\Override]
     public function linkNode(?string $container, AbstractNode $node): void
     {
         $this->parent->linkNode($container, $node);
     }
 
+    #[\Override]
     public function joinNode(?string $container, AbstractNode $node): void
     {
         $this->parent->joinNode($container, $node);
     }
 
+    #[\Override]
     protected function push(array &$data): void
     {
         // BelongsToMorphedNode doesn't store data itself

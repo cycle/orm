@@ -33,6 +33,7 @@ abstract class AbstractMergeNode extends AbstractNode
         $this->setDuplicateCriteria($primaryKeys);
     }
 
+    #[\Override]
     public function mergeInheritanceNodes(bool $includeRole = false): void
     {
         if ($this->parent === null) {
@@ -56,6 +57,7 @@ abstract class AbstractMergeNode extends AbstractNode
         $this->results = [];
     }
 
+    #[\Override]
     protected function push(array &$data): void
     {
         $this->results[] = &$data;

@@ -122,6 +122,7 @@ final class HasOneLoadOptions extends JoinableLoadOptions
         parent::__construct($method, $scope, $minify, $as, $using, $table);
     }
 
+    #[\Override]
     public function toArray(): array
     {
         $result = parent::toArray();

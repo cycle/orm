@@ -17,16 +17,19 @@ final class WrappedStoreCommand extends WrappedCommand implements StoreCommandIn
         return new self($command);
     }
 
+    #[\Override]
     public function registerAppendix(string $key, mixed $value): void
     {
         $this->command->registerAppendix($key, $value);
     }
 
+    #[\Override]
     public function registerColumn(string $key, mixed $value): void
     {
         $this->command->registerColumn($key, $value);
     }
 
+    #[\Override]
     public function hasData(): bool
     {
         return $this->command->hasData();

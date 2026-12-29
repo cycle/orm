@@ -34,6 +34,7 @@ class HasOne extends AbstractRelation implements ToOneRelationInterface
         parent::__construct($orm, $role, $name, $target, $schema);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $node = $tuple->node;
@@ -94,6 +95,7 @@ class HasOne extends AbstractRelation implements ToOneRelationInterface
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         if ($tuple->task !== Tuple::TASK_STORE) {

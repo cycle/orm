@@ -541,6 +541,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      *
      * @param non-empty-string|null $column When column is null DISTINCT(PK) will be generated.
      */
+    #[\Override]
     public function count(?string $column = null): int
     {
         if ($column === null) {
@@ -618,6 +619,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
     /**
      * @return static<TEntity>
      */
+    #[\Override]
     public function limit(int $limit): self
     {
         $this->limit = $limit;
@@ -629,6 +631,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
     /**
      * @return static<TEntity>
      */
+    #[\Override]
     public function offset(int $offset): self
     {
         $this->offset = $offset;
@@ -867,6 +870,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
     /**
      * @return Iterator<TEntity>
      */
+    #[\Override]
     public function getIterator(bool $findInHeap = false): Iterator
     {
         return Iterator::createWithServices(

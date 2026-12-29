@@ -29,6 +29,7 @@ class MorphedHasOne extends HasOne
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         parent::queue($pool, $tuple);
@@ -50,11 +51,13 @@ class MorphedHasOne extends HasOne
         }
     }
 
+    #[\Override]
     protected function getReferenceScope(Node $node): ?array
     {
         return parent::getReferenceScope($node) + [$this->morphKey => $node->getRole()];
     }
 
+    #[\Override]
     protected function getTargetRelationName(): string
     {
         return '~morphed~:' . $this->name;
@@ -65,6 +68,7 @@ class MorphedHasOne extends HasOne
      *
      * @throws RelationException
      */
+    #[\Override]
     protected function assertValid(Node $related): void
     {
         // no need to validate morphed relation yet

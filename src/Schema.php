@@ -31,11 +31,13 @@ final class Schema implements SchemaInterface
         [$this->schema, $this->aliases] = $this->normalize($schema);
     }
 
+    #[\Override]
     public function getRoles(): array
     {
         return \array_keys($this->schema);
     }
 
+    #[\Override]
     public function getRelations(string $role): array
     {
         return \array_keys($this->define($role, self::RELATIONS) ?? []);
@@ -99,11 +101,13 @@ final class Schema implements SchemaInterface
         return $this->schema[$role][SchemaInterface::RELATIONS] ?? [];
     }
 
+    #[\Override]
     public function defines(string $role): bool
     {
         return isset($this->schema[$role]) || isset($this->aliases[$role]);
     }
 
+    #[\Override]
     public function define(string $role, int $property): mixed
     {
         if ($property === SchemaInterface::ENTITY) {
@@ -118,6 +122,7 @@ final class Schema implements SchemaInterface
         return $this->schema[$role][$property] ?? null;
     }
 
+    #[\Override]
     public function defineRelation(string $role, string $relation): array
     {
         $relations = $this->define($role, self::RELATIONS);
@@ -129,6 +134,7 @@ final class Schema implements SchemaInterface
         return $relations[$relation];
     }
 
+    #[\Override]
     public function resolveAlias(string $role): ?string
     {
         // walk through all children until parent entity found
@@ -141,6 +147,7 @@ final class Schema implements SchemaInterface
         return $role;
     }
 
+    #[\Override]
     public function getInheritedRoles(string $parent): array
     {
         return $this->subclasses[$parent] ?? [];

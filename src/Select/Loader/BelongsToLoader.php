@@ -38,6 +38,7 @@ class BelongsToLoader extends JoinableLoader
         'where' => null,
     ];
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->options['using'] !== null) {
@@ -57,6 +58,7 @@ class BelongsToLoader extends JoinableLoader
         return parent::configureQuery($query);
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new SingularNode(

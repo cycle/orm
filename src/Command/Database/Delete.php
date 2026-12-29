@@ -31,6 +31,7 @@ final class Delete extends DatabaseCommand implements ScopeCarrierInterface
         $this->mapper = $mapper;
     }
 
+    #[\Override]
     public function isReady(): bool
     {
         return $this->isScopeReady();
@@ -39,6 +40,7 @@ final class Delete extends DatabaseCommand implements ScopeCarrierInterface
     /**
      * Inserting data into associated table.
      */
+    #[\Override]
     public function execute(): void
     {
         if ($this->scope === []) {

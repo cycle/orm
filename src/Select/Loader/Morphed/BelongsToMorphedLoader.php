@@ -67,21 +67,25 @@ final class BelongsToMorphedLoader extends AbstractLoader
         $this->outerKey = (array) $schema[Relation::OUTER_KEY];
     }
 
+    #[\Override]
     public function getAlias(): string
     {
         return $this->target ?? throw new \RuntimeException('Target role is not defined yet.');
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target ?? throw new \RuntimeException('Target role is not defined yet.');
     }
 
+    #[\Override]
     public function initNode(): AbstractNode
     {
         return new ProxyNode([$this->morphKey, ...$this->innerKey]);
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         // Get references from the parent node
@@ -96,6 +100,7 @@ final class BelongsToMorphedLoader extends AbstractLoader
         }
     }
 
+    #[\Override]
     public function isLoaded(): bool
     {
         // This loader is always loaded

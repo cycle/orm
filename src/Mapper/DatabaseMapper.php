@@ -71,11 +71,13 @@ abstract class DatabaseMapper implements MapperInterface
         }
     }
 
+    #[\Override]
     public function getRole(): string
     {
         return $this->role;
     }
 
+    #[\Override]
     public function cast(array $data): array
     {
         if ($this->typecast instanceof CastableInterface) {
@@ -99,6 +101,7 @@ abstract class DatabaseMapper implements MapperInterface
         return $data;
     }
 
+    #[\Override]
     public function uncast(array $data): array
     {
         if (!$this->typecast instanceof UncastableInterface) {
@@ -108,6 +111,7 @@ abstract class DatabaseMapper implements MapperInterface
         return $this->typecast->uncast($data);
     }
 
+    #[\Override]
     public function queueCreate(object $entity, Node $node, State $state): CommandInterface
     {
         $values = $state->getData();
@@ -135,6 +139,7 @@ abstract class DatabaseMapper implements MapperInterface
         );
     }
 
+    #[\Override]
     public function queueUpdate(object $entity, Node $node, State $state): CommandInterface
     {
         $fromData = $state->getTransactionData();
@@ -155,6 +160,7 @@ abstract class DatabaseMapper implements MapperInterface
         return $update;
     }
 
+    #[\Override]
     public function queueDelete(object $entity, Node $node, State $state): CommandInterface
     {
         $delete = new Delete(
@@ -176,6 +182,7 @@ abstract class DatabaseMapper implements MapperInterface
         return $delete;
     }
 
+    #[\Override]
     public function mapColumns(array &$values): array
     {
         $result = [];

@@ -54,6 +54,7 @@ class SubclassLoader extends JoinableLoader
         parent::__construct($ormSchema, $sourceProvider, $factory, $role, $target, $schemaArray);
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->options['using'] !== null) {
@@ -66,11 +67,13 @@ class SubclassLoader extends JoinableLoader
         return parent::configureQuery($query);
     }
 
+    #[\Override]
     protected function getJoinMethod(): string
     {
         return 'LEFT';
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new SubclassMergeNode(
@@ -82,6 +85,7 @@ class SubclassLoader extends JoinableLoader
         );
     }
 
+    #[\Override]
     protected function generateParentLoader(string $role): ?LoaderInterface
     {
         return null;

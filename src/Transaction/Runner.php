@@ -56,6 +56,7 @@ final class Runner implements RunnerInterface
         return new self($strict ? self::MODE_CONTINUE_TRANSACTION : self::MODE_IGNORE_TRANSACTION);
     }
 
+    #[\Override]
     public function run(CommandInterface $command): void
     {
         if ($command instanceof \Traversable) {
@@ -91,11 +92,13 @@ final class Runner implements RunnerInterface
         }
     }
 
+    #[\Override]
     public function count(): int
     {
         return $this->countExecuted;
     }
 
+    #[\Override]
     public function complete(): void
     {
         if ($this->mode === self::MODE_OPEN_TRANSACTION) {
@@ -115,6 +118,7 @@ final class Runner implements RunnerInterface
         $this->drivers = $this->executed = [];
     }
 
+    #[\Override]
     public function rollback(): void
     {
         if ($this->mode === self::MODE_OPEN_TRANSACTION) {

@@ -60,6 +60,7 @@ class HasOneLoader extends JoinableLoader
         $this->options['orderBy'] = $schema[Relation::ORDER_BY] ?? [];
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->options['using'] !== null) {
@@ -86,6 +87,7 @@ class HasOneLoader extends JoinableLoader
         return parent::configureQuery($query);
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new SingularNode(

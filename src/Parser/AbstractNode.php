@@ -264,6 +264,7 @@ abstract class AbstractNode implements Destroyable
      * Unlinks the tree once its result is taken. A child links back to its parent, so a tree left as it is keeps
      * every row it parsed until the garbage collector runs. The node is unusable afterwards.
      */
+    #[\Override]
     public function destroy(): void
     {
         foreach ($this->nodes as $node) {

@@ -17,6 +17,7 @@ use Cycle\ORM\SchemaInterface;
  */
 class CommandGenerator implements CommandGeneratorInterface
 {
+    #[\Override]
     public function generateStoreCommand(ORMInterface $orm, Tuple $tuple): ?CommandInterface
     {
         $isNew = $tuple->node->getStatus() === Node::NEW;
@@ -36,6 +37,7 @@ class CommandGenerator implements CommandGeneratorInterface
         };
     }
 
+    #[\Override]
     public function generateDeleteCommand(ORMInterface $orm, Tuple $tuple): ?CommandInterface
     {
         // currently we rely on db to delete all nested records (or soft deletes)

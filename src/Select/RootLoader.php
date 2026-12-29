@@ -59,6 +59,7 @@ final class RootLoader extends AbstractLoader
         }
     }
 
+    #[\Override]
     public function getAlias(): string
     {
         return $this->target;
@@ -124,6 +125,7 @@ final class RootLoader extends AbstractLoader
         return $this->configureQuery(clone $this->query);
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         $statement = $this->buildQuery()->run();
@@ -169,6 +171,7 @@ final class RootLoader extends AbstractLoader
         $this->loadHierarchy($node, $includeRole);
     }
 
+    #[\Override]
     public function isLoaded(): bool
     {
         // root loader is always loaded
@@ -190,12 +193,14 @@ final class RootLoader extends AbstractLoader
     /**
      * Clone the underlying query.
      */
+    #[\Override]
     public function __clone()
     {
         $this->query = clone $this->query;
         parent::__clone();
     }
 
+    #[\Override]
     protected function configureQuery(SelectQuery $query): SelectQuery
     {
         return parent::configureQuery(
@@ -203,6 +208,7 @@ final class RootLoader extends AbstractLoader
         );
     }
 
+    #[\Override]
     protected function initNode(): RootNode
     {
         return new RootNode($this->columnNames(), (array) $this->define(SchemaInterface::PRIMARY_KEY));

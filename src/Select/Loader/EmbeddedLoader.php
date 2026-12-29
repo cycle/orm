@@ -40,17 +40,20 @@ final class EmbeddedLoader implements JoinableInterface
         }
     }
 
+    #[\Override]
     public function getAlias(): string
     {
         // always fallback to parent table name
         return $this->parent->getAlias();
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function withContext(LoaderInterface $parent, array $options = []): LoaderInterface
     {
         $loader = clone $this;
@@ -60,6 +63,7 @@ final class EmbeddedLoader implements JoinableInterface
         return $loader;
     }
 
+    #[\Override]
     public function isJoined(): bool
     {
         return true;
@@ -73,6 +77,7 @@ final class EmbeddedLoader implements JoinableInterface
         return $this->options['load'] ?? false;
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->isLoaded() && $this->parent->isLoaded()) {
@@ -82,6 +87,7 @@ final class EmbeddedLoader implements JoinableInterface
         return $query;
     }
 
+    #[\Override]
     public function createNode(): AbstractNode
     {
         return new EmbeddedNode(
@@ -90,13 +96,16 @@ final class EmbeddedLoader implements JoinableInterface
         );
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         // embedded entities does not support inner loaders... for now! :)
     }
 
+    #[\Override]
     public function setSubclassesLoading(bool $enabled): void {}
 
+    #[\Override]
     public function isHierarchical(): bool
     {
         // Embedded can't be hierarchical

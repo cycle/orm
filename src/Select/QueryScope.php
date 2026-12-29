@@ -55,6 +55,7 @@ final class QueryScope implements ScopeInterface
         private readonly bool $wrapWhere = false,
     ) {}
 
+    #[\Override]
     public function apply(QueryBuilder $query): void
     {
         if ($this->wrapWhere) {

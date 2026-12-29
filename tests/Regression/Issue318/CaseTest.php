@@ -54,18 +54,19 @@ final class CaseTest extends OrmTestCase
     {
         // Make tables
         $this->makeTable('users', [
-            'uuid' => 'string',
+            'uuid' => 'string(36)',
             'login' => 'string',
         ], pk: ['uuid']);
 
         $this->makeTable('groups', [
-            'uuid' => 'string',
+            'uuid' => 'string(36)',
             'title' => 'string',
         ], pk: ['uuid']);
 
+        // Two keys of 255 characters exceed the index key of Firebird with 8 KB pages.
         $this->makeTable('user_groups', [
-            'user_uuid' => 'string',
-            'group_uuid' => 'string',
+            'user_uuid' => 'string(36)',
+            'group_uuid' => 'string(36)',
         ], pk: ['user_uuid', 'group_uuid']);
     }
 }

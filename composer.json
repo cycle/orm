@@ -57,7 +57,7 @@
         "ext-pdo": "*",
         "bamarni/composer-bin-plugin": "^1.9",
         "buggregator/trap": "^1.29",
-        "cycle/testing": "^1.0",
+        "cycle/testing": "^1.1",
         "doctrine/collections": "^2.6 || ^3.0",
         "illuminate/collections": "12 - 13",
         "llm/skills": "^1.20",
@@ -142,6 +142,10 @@
             "infection --ansi --configuration=infection.json --logger-github --threads=max --show-mutations=0 --git-diff-lines --ignore-msi-with-no-mutations"
         ],
         "test": "testo",
+        "test:firebird": [
+            "@putenv DB_DRIVERS=firebird",
+            "testo --suite=Feature/Firebird --suite=Regression/Firebird"
+        ],
         "test:mariadb": [
             "@putenv DB_DRIVERS=mariadb",
             "testo --suite=Feature/MariaDB --suite=Regression/MariaDB"

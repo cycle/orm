@@ -199,7 +199,8 @@ final class CompositePKTest extends SimpleCasesTest
             'subrole_id' => 'integer',
             'language' => 'string',
         ], fk: [
-            ['from' => ['id', 'subrole_id'], 'table' => 'role', 'column' => ['role_id', 'id']],
+            // In the order of the primary key: Firebird refers to a key only in the order of its columns.
+            ['from' => ['subrole_id', 'id'], 'table' => 'role', 'column' => ['id', 'role_id']],
         ], pk: ['id', 'subrole_id']);
 
         $this->getDatabase()->table('employee')->insertMultiple(

@@ -26,6 +26,9 @@ class Repository implements RepositoryInterface
         protected Select $select,
     ) {}
 
+    /**
+     * @param mixed $id
+     */
     #[\Override]
     public function findByPK($id): ?object
     {

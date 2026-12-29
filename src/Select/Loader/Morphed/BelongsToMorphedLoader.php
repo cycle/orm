@@ -50,7 +50,12 @@ final class BelongsToMorphedLoader extends AbstractLoader
     private array $outerKey;
 
     /**
-     * @param array<non-empty-string, mixed> $schema Relation schema
+     * @param array{
+     *     Relation::MORPH_KEY: non-empty-string,
+     *     Relation::INNER_KEY: non-empty-string|list<non-empty-string>,
+     *     Relation::OUTER_KEY: non-empty-string|list<non-empty-string>,
+     *     ...<array-key, mixed>
+     * } $schema Relation schema
      */
     public function __construct(
         SchemaInterface $ormSchema,
@@ -125,7 +130,9 @@ final class BelongsToMorphedLoader extends AbstractLoader
     private function groupReferencesByRole(array $references): array
     {
         $grouped = [];
+        /** @var array<non-empty-string, mixed> $ref */
         foreach ($references as $ref) {
+            /** @var non-empty-string $role */
             $role = $ref[$this->morphKey];
             unset($ref[$this->morphKey]);
             $grouped[$role] = $ref;
@@ -147,11 +154,13 @@ final class BelongsToMorphedLoader extends AbstractLoader
         $self = $this->cloneForRole($role);
         $newNode = new SingularNode(
             columns: \array_keys($self->columns),
-            primaryKeys: (array) $self->ormSchema->define($role, SchemaInterface::PRIMARY_KEY),
+            primaryKeys: (array) $self->define(SchemaInterface::PRIMARY_KEY),
             innerKeys: $self->outerKey,
             outerKeys: [$self->morphKey, ...$self->innerKey],
             role: $role,
         );
+
+        \assert($node instanceof ProxyNode);
 
         // Register this role in the morphed node
         $roleNode = $node->addNode($role, $newNode);
@@ -178,6 +187,7 @@ final class BelongsToMorphedLoader extends AbstractLoader
         $statement = $query->run();
 
         // Parse fetched rows into the ROLE-SPECIFIC node
+        /** @var array $row */
         foreach ($statement->fetchAll(StatementInterface::FETCH_NUM) as $row) {
             $roleNode->parseRow(0, $row);
         }
@@ -194,7 +204,7 @@ final class BelongsToMorphedLoader extends AbstractLoader
         $self->target = $role;
         $self->children = $self->ormSchema->getInheritedRoles($role);
         $self->source = $self->sourceProvider->getSource($role);
-        $self->columns = $self->normalizeColumns($self->ormSchema->define($role, SchemaInterface::COLUMNS));
+        $self->columns = $self->normalizeColumns($self->define(SchemaInterface::COLUMNS));
 
         return $self;
     }

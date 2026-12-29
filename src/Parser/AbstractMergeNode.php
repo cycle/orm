@@ -11,6 +11,7 @@ use Cycle\ORM\Select\LoaderInterface;
  */
 abstract class AbstractMergeNode extends AbstractNode
 {
+    /** @var bool */
     protected const OVERWRITE_DATA = false;
 
     /** @var list<array<non-empty-string, mixed>> */

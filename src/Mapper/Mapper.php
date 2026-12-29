@@ -21,6 +21,7 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
     /** @var class-string */
     protected string $entity;
 
+    /** @var array<array-key, class-string> Discriminator value => class. */
     protected array $children = [];
 
     public function __construct(
@@ -31,9 +32,15 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
         parent::__construct($orm, $role);
 
         $this->schema = $orm->getSchema();
-        $this->entity = $this->schema->define($role, SchemaInterface::ENTITY);
-        $this->children = $this->schema->define($role, SchemaInterface::CHILDREN) ?? [];
-        $this->discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR) ?? $this->discriminator;
+        /** @var class-string $entity */
+        $entity = $this->schema->define($role, SchemaInterface::ENTITY);
+        $this->entity = $entity;
+        /** @var array<array-key, class-string>|null $children */
+        $children = $this->schema->define($role, SchemaInterface::CHILDREN);
+        $this->children = $children ?? [];
+        /** @var string|null $discriminator */
+        $discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR);
+        $this->discriminator = $discriminator ?? $this->discriminator;
     }
 
     #[\Override]

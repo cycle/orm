@@ -32,7 +32,7 @@ final class Factory implements FactoryInterface
     private RelationConfig $config;
     private CoreFactory $factory;
 
-    /** @var array<int, string> */
+    /** @var array<int, mixed> */
     private array $defaults = [
         SchemaInterface::REPOSITORY => Repository::class,
         SchemaInterface::SOURCE => Source::class,

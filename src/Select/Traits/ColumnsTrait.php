@@ -81,7 +81,7 @@ trait ColumnsTrait
     abstract protected function getAlias(): string;
 
     /**
-     * @param non-empty-string[] $columns
+     * @param array<int|non-empty-string, non-empty-string> $columns
      *
      * @return array<non-empty-string, non-empty-string>
      *

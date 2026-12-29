@@ -25,12 +25,14 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
     use MapperTrait;
     use ScopeTrait;
 
+    /**
+     * @param string[] $primaryKeys
+     */
     public function __construct(
         DatabaseInterface $db,
         string $table,
         State $state,
         ?MapperInterface $mapper,
-        /** @var string[] */
         array $primaryKeys,
     ) {
         parent::__construct($db, $table, $state);

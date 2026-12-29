@@ -17,6 +17,7 @@ final class State
     use RelationTrait;
     use WaitFieldTrait;
 
+    /** @var array<string, mixed> */
     private array $transactionData;
 
     /** @var array<string, int> */
@@ -92,6 +93,8 @@ final class State
 
     /**
      * Get current state data.
+     *
+     * @return array<string, mixed>
      */
     public function getData(): array
     {
@@ -100,6 +103,8 @@ final class State
 
     /**
      * Get current state data.
+     *
+     * @return array<string, mixed>
      */
     public function getTransactionData(): array
     {

@@ -23,7 +23,7 @@ class ProxyEntityFactory
      */
     private array $classMap = [];
 
-    /** @var PropertyMap[] */
+    /** @var array<class-string, array<string, PropertyMap>> */
     private array $classProperties = [];
 
     /** @var array<class-string, list<\Closure(object): void>> Unsetters of relation properties, one per scope. */
@@ -37,6 +37,9 @@ class ProxyEntityFactory
         private ClassPropertiesExtractor $propertiesExtractor,
     ) {
         $this->instantiator = new Instantiator();
+        /**
+         * @param array<string, string> $properties
+         */
         $this->initializer = static function (object $entity, array $properties): void {
             foreach ($properties as $name) {
                 unset($entity->$name);
@@ -120,6 +123,7 @@ class ProxyEntityFactory
             return \array_intersect_key($this->entityToArray($entity), $relMap->getRelations());
         }
 
+        /** @var array<string, mixed> $currentData */
         $currentData = $entity->__cycle_orm_rel_data;
         foreach ($relMap->getRelations() as $key => $relation) {
             if (!\array_key_exists($key, $currentData)) {
@@ -144,6 +148,9 @@ class ProxyEntityFactory
         return \array_diff_key($this->entityToArray($entity), $relMap->getRelations());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function entityToArray(object $entity): array
     {
         $result = [];
@@ -161,6 +168,9 @@ class ProxyEntityFactory
         return $result;
     }
 
+    /**
+     * @return class-string
+     */
     private function defineClass(string $class): string
     {
         if (!\class_exists($class, true)) {
@@ -178,6 +188,7 @@ class ProxyEntityFactory
         if ($reflection->isFinal()) {
             throw new \RuntimeException(\sprintf('The entity `%s` class is final and can\'t be extended.', $class));
         }
+        /** @var class-string $className */
         $className = "{$class} Cycle ORM Proxy";
         $this->classMap[$class] = $className;
 
@@ -235,7 +246,7 @@ class ProxyEntityFactory
     /**
      * Gets property map (primitive fields, relations) for given Entity.
      *
-     * @return PropertyMap[]
+     * @return array<string, PropertyMap>
      * @throws \ReflectionException
      */
     private function getEntityProperties(object $entity, RelationMap $relMap): array

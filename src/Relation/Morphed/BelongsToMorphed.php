@@ -22,9 +22,13 @@ class BelongsToMorphed extends BelongsTo
 {
     private string $morphKey;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         parent::__construct($orm, $role, $name, $target, $schema);
+        /** @var string */
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
@@ -37,6 +41,7 @@ class BelongsToMorphed extends BelongsTo
             return new EmptyReference('?', null);
         }
         // $scope[$this->morphKey] = $nodeData[$this->morphKey];
+        /** @var string $target */
         $target = $nodeData[$this->morphKey];
 
         return $scope === [] ? new EmptyReference($target, null) : new Reference($target, $scope);

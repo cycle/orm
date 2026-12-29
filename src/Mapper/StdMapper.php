@@ -38,6 +38,9 @@ final class StdMapper extends DatabaseMapper implements DisposingMapperInterface
         return $entity;
     }
 
+    /**
+     * @param object $entity
+     */
     #[\Override]
     public function extract($entity): array
     {

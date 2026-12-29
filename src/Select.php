@@ -27,6 +27,8 @@ use Spiral\Pagination\PaginableInterface;
  * Trait provides the ability to transparently configure underlying loader query.
  *
  * @template-covariant TEntity of object
+ *
+ * @implements \IteratorAggregate<array-key|array, TEntity>
  */
 class Select implements \IteratorAggregate, \Countable, PaginableInterface
 {
@@ -551,7 +553,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
                 : \sprintf('DISTINCT(%s)', \reset($pk));
         }
 
-        return (int) $this->builder->withQuery(
+        return $this->builder->withQuery(
             $this->buildQuery(),
         )->count($column);
     }
@@ -864,6 +866,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
             );
         }
 
+        /** @var list<TEntity> */
         return $result;
     }
 
@@ -873,6 +876,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
     #[\Override]
     public function getIterator(bool $findInHeap = false): Iterator
     {
+        /** @var Iterator<TEntity> */
         return Iterator::createWithServices(
             $this->heap,
             $this->schema,
@@ -916,7 +920,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
      *        a batch of hydrated entities. This is **independent** of any
      *        DBAL-level chunk knob (e.g. Postgres `FETCH FORWARD N`), which is
      *        configured via `$options`.
-     * @param CursorOptions|null $options Driver-specific cursor configuration forwarded
+     * @param CursorOptions $options Driver-specific cursor configuration forwarded
      *        to {@see \Cycle\Database\Database::cursor()}. Use driver-specific subclasses
      *        ({@see \Cycle\Database\Driver\Postgres\PostgresCursorOptions},
      *        {@see \Cycle\Database\Driver\SQLServer\SQLServerCursorOptions}) to tune
@@ -954,6 +958,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
             $hasLast = false;
             $parentCount = 0;
 
+            /** @var array $row */
             foreach ($database->cursor($query, $options, StatementInterface::FETCH_NUM) as $row) {
                 $rowPk = $extractPk($row);
 
@@ -1124,7 +1129,7 @@ class Select implements \IteratorAggregate, \Countable, PaginableInterface
 
     /**
      * @param list<non-empty-string> $pk
-     * @param list<array|int|object|string> $args
+     * @param array<array-key, array|int|object|string> $args
      *
      * @return static<TEntity>
      */

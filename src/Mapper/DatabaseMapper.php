@@ -27,7 +27,11 @@ use Cycle\ORM\Service\TypecastProviderInterface;
 abstract class DatabaseMapper implements MapperInterface
 {
     protected SourceInterface $source;
+
+    /** @var array<string, string> Property => column. */
     protected array $columns = [];
+
+    /** @var array<string, string> Property => column. */
     protected array $parentColumns = [];
 
     /** @var string[] */
@@ -51,21 +55,31 @@ abstract class DatabaseMapper implements MapperInterface
         $this->relationMap = $orm->getService(RelationProviderInterface::class)->getRelationMap($role);
 
         $schema = $orm->getSchema();
-        foreach ($schema->define($role, SchemaInterface::COLUMNS) as $property => $column) {
+        /** @var array<int|non-empty-string, non-empty-string> $columns */
+        $columns = $schema->define($role, SchemaInterface::COLUMNS);
+        foreach ($columns as $property => $column) {
             $this->columns[\is_int($property) ? $column : $property] = $column;
         }
 
-        $this->generatedFields = $schema->define($role, SchemaInterface::GENERATED_FIELDS) ?? [];
+        /** @var array<non-empty-string, int>|null $generatedFields */
+        $generatedFields = $schema->define($role, SchemaInterface::GENERATED_FIELDS);
+        $this->generatedFields = $generatedFields ?? [];
         // Parent's fields
+        /** @var non-empty-string|null $parent */
         $parent = $schema->define($role, SchemaInterface::PARENT);
         while ($parent !== null) {
-            foreach ($schema->define($parent, SchemaInterface::COLUMNS) as $property => $column) {
+            /** @var array<int|non-empty-string, non-empty-string> $columns */
+            $columns = $schema->define($parent, SchemaInterface::COLUMNS);
+            foreach ($columns as $property => $column) {
                 $this->parentColumns[\is_int($property) ? $column : $property] = $column;
             }
+            /** @var non-empty-string|null $parent */
             $parent = $schema->define($parent, SchemaInterface::PARENT);
         }
 
-        $this->primaryKeys = (array) $schema->define($role, SchemaInterface::PRIMARY_KEY);
+        /** @var non-empty-string|non-empty-string[]|null $primaryKeys */
+        $primaryKeys = $schema->define($role, SchemaInterface::PRIMARY_KEY);
+        $this->primaryKeys = (array) $primaryKeys;
         foreach ($this->primaryKeys as $PK) {
             $this->primaryColumns[] = $this->columns[$PK] ?? $PK;
         }
@@ -199,6 +213,8 @@ abstract class DatabaseMapper implements MapperInterface
 
     /**
      * Generate next sequential entity ID. Return null to use autoincrement value.
+     *
+     * @return array<string, mixed>|null
      */
     protected function nextPrimaryKey(): ?array
     {

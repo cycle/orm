@@ -11,6 +11,9 @@ final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInt
 {
     protected ClasslessProxyFactory $entityFactory;
 
+    /**
+     * @param non-empty-string $role
+     */
     public function __construct(ORMInterface $orm, string $role)
     {
         parent::__construct($orm, $role);
@@ -31,6 +34,9 @@ final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInt
         return $entity;
     }
 
+    /**
+     * @param object $entity
+     */
     #[\Override]
     public function extract($entity): array
     {

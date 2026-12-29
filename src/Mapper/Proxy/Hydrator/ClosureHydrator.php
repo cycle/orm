@@ -128,10 +128,15 @@ class ClosureHydrator
 
     /**
      * Map private relations of non-proxy entity
+     *
+     * @param array<string, array<string, string>> $properties
      */
     private function setRelationProperties(array $properties, RelationMap $relMap, object $object, array &$data): void
     {
         $refl = new \ReflectionClass($object);
+        /**
+         * @param array<string, string> $props
+         */
         $setter = static function (object $object, array $props, array &$data) use ($refl, $relMap): void {
             foreach ($props as $property) {
                 if (!\array_key_exists($property, $data)) {

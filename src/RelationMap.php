@@ -18,16 +18,18 @@ use Cycle\ORM\Service\EntityFactoryInterface;
  * Manages the position of node in the relation graph and provide access to neighbours.
  *
  * @internal
+ *
+ * @psalm-import-type RelationSchema from SchemaInterface
  */
 final class RelationMap
 {
     /** @var array<non-empty-string, ActiveRelationInterface> */
     private array $innerRelations;
 
-    /** @var array<non-empty-string, DependencyInterface> */
+    /** @var array<string, DependencyInterface> */
     private array $dependencies = [];
 
-    /** @var array<non-empty-string, RelationInterface> */
+    /** @var array<string, RelationInterface> */
     private array $slaves = [];
 
     /** @var array<non-empty-string, SameRowRelationInterface> */
@@ -64,7 +66,7 @@ final class RelationMap
     /**
      * @param bool $resolveFromHeap Whether {@see init()} takes lazy to-one relations from the heap by default.
      */
-    public static function build(OrmInterface $orm, string $role, bool $resolveFromHeap = false): self
+    public static function build(ORMInterface $orm, string $role, bool $resolveFromHeap = false): self
     {
         $factory = $orm->getFactory();
         $schema = $orm->getSchema();
@@ -193,6 +195,9 @@ final class RelationMap
         return $this->innerRelations;
     }
 
+    /**
+     * @param RelationSchema $relationSchema
+     */
     private function registerOuterRelation(string $role, string $container, array $relationSchema): void
     {
         // todo: it better to check instanceOf \Cycle\ORM\Relation\DependencyInterface instead of int

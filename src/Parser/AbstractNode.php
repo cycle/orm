@@ -76,7 +76,7 @@ abstract class AbstractNode implements Destroyable
         protected array $columns,
         ?array $outerKeys = null,
     ) {
-        $this->indexName = empty($outerKeys) ? null : \implode(':', $outerKeys);
+        $this->indexName = $outerKeys === null || $outerKeys === [] ? null : \implode(':', $outerKeys);
         $this->outerKeys = $outerKeys ?? [];
         $this->indexedData = new MultiKeyCollection();
     }
@@ -403,6 +403,8 @@ abstract class AbstractNode implements Destroyable
      * Register data result.
      *
      * @param array<non-empty-string, mixed> $data
+     *
+     * @return void
      */
     abstract protected function push(array &$data);
 

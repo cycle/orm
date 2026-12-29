@@ -37,6 +37,9 @@ class ParentLoader extends JoinableLoader
         'using' => null,
     ];
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,

@@ -24,6 +24,7 @@ use Cycle\ORM\Service\SourceProviderInterface;
  * purposes).
  *
  * @extends JoinableLoader<SingularNode>
+ * @psalm-import-type JoinableSchema from JoinableLoader
  *
  * @internal
  */
@@ -47,6 +48,10 @@ class HasOneLoader extends JoinableLoader
         'orderBy' => null,
     ];
 
+    /**
+     * @param non-empty-string $target
+     * @param JoinableSchema $schema
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,

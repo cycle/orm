@@ -18,9 +18,13 @@ class MorphedHasMany extends HasMany
 {
     private string $morphKey;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         parent::__construct($orm, $role, $name, $target, $schema);
+        /** @var string */
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 

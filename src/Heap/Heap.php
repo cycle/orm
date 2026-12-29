@@ -10,9 +10,14 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
 {
     private const INDEX_KEY_SEPARATOR = ':';
 
-    /** @var \SplObjectStorage<object, Node>|null */
-    private ?\SplObjectStorage $storage = null;
+    /** @var \SplObjectStorage<object, Node> */
+    private \SplObjectStorage $storage;
 
+    /**
+     * Role => index name => an entity under the values of the index keys, one level per key.
+     *
+     * @var array<string, array<array-key, array|null>>
+     */
     private array $paths = [];
 
     /**
@@ -52,7 +57,6 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
             return null;
         }
 
-        /** @var array<array-key, array|null> $indexes */
         $indexes = $this->paths[$role];
         // The hot path: every row with a simple primary key goes through it.
         if (\count($scope) === 1) {
@@ -93,9 +97,10 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         $this->storage->offsetSet($entity, $node);
         $role = $node->getRole();
 
-        if ($node->hasState()) {
+        $state = $node->getState();
+        if ($state !== null) {
             $this->eraseIndexes($role, $node->getData(), $entity);
-            $data = $node->getState()->getData();
+            $data = $state->getData();
         } else {
             $data = $node->getData();
         }
@@ -103,8 +108,9 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         if ($data === []) {
             return;
         }
+        /** @var string|list<string> $key */
         foreach ($index as $key) {
-            $isComposite = false;
+            $compositeKeys = null;
             if (\is_array($key)) {
                 switch (\count($key)) {
                     case 0:
@@ -113,7 +119,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
                         $indexName = \current($key);
                         break;
                     default:
-                        $isComposite = true;
+                        $compositeKeys = $key;
                         $indexName = \implode(self::INDEX_KEY_SEPARATOR, $key);
                 }
             } else {
@@ -123,8 +129,8 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
             $rolePath = &$this->paths[$role][$indexName];
 
             // composite key
-            if ($isComposite) {
-                foreach ($key as $k) {
+            if ($compositeKeys !== null) {
+                foreach ($compositeKeys as $k) {
                     if (!isset($data[$k])) {
                         continue 2;
                     }
@@ -154,8 +160,9 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
 
         // erase all the indexes
         $this->eraseIndexes($role, $node->getData(), $entity);
-        if ($node->hasState()) {
-            $this->eraseIndexes($role, $node->getState()->getData(), $entity);
+        $state = $node->getState();
+        if ($state !== null) {
+            $this->eraseIndexes($role, $state->getData(), $entity);
         }
 
         $this->storage->offsetUnset($entity);
@@ -168,7 +175,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
         // Emptied before the hook runs: a hook that throws or touches the heap still leaves it clean.
         $this->reset();
 
-        if ($this->cleanHook !== null && $storage !== null) {
+        if ($this->cleanHook !== null) {
             foreach ($storage as $entity) {
                 /** @var Node $node */
                 $node = $storage[$entity];
@@ -235,7 +242,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
             return;
         }
         foreach ($this->paths[$role] as $index => &$values) {
-            if (empty($values)) {
+            if ($values === null || $values === []) {
                 continue;
             }
             $keys = \explode(self::INDEX_KEY_SEPARATOR, $index);
@@ -252,7 +259,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
                 // If last key
                 if ($i === $j) {
                     if ($next[$value] === $entity) {
-                        unset($removeFrom[$removeKey ?? $value]);
+                        unset($removeFrom[$removeKey]);
                     }
                     break;
                 }

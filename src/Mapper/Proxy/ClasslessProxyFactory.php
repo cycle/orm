@@ -66,6 +66,7 @@ class ClasslessProxyFactory
         if (!\property_exists($entity, '__cycle_orm_rel_data')) {
             return \array_intersect_key($this->entityToArray($entity), $relMap->getRelations());
         }
+        /** @var array<string, mixed> $currentData */
         $currentData = $entity->__cycle_orm_rel_data;
         foreach ($relMap->getRelations() as $key => $relation) {
             if (!\array_key_exists($key, $currentData)) {
@@ -88,6 +89,7 @@ class ClasslessProxyFactory
             $key = (string) $key;
             $result[$key[0] === "\0" ? \substr($key, \strrpos($key, "\0", 1) + 1) : $key] = $value;
         }
+        /** @var array<string, mixed> $relations */
         $relations = $result['__cycle_orm_rel_data'] ?? [];
         unset($result['__cycle_orm_rel_map'], $result['__cycle_orm_rel_data']);
         return $relations + $result;
@@ -132,6 +134,7 @@ class ClasslessProxyFactory
         do {
             $className = "Classless {$role} {$i} Cycle ORM Proxy";
             $namespace = 'Cycle\\ORM\\ClasslessProxy';
+            /** @var class-string $class */
             $class = $namespace . '\\' . $className;
             ++$i;
         } while (\class_exists($class, false));

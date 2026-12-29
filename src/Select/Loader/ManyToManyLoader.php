@@ -48,6 +48,9 @@ class ManyToManyLoader extends JoinableLoader
 
     protected PivotLoader $pivot;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,
@@ -72,7 +75,7 @@ class ManyToManyLoader extends JoinableLoader
     #[\Override]
     public function withContext(LoaderInterface $parent, array $options = []): static
     {
-        /** @var ManyToManyLoader $loader */
+        /** @var static $loader */
         $loader = parent::withContext($parent, $options);
         /** @var array $pivot */
         $pivot = $options['pivot'] ?? [];

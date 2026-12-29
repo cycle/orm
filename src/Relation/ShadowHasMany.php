@@ -16,8 +16,9 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
     private string $targetContainer;
 
     /**
-     * @param string[] $innerKeys
-     * @param string[] $outerKeys
+     * @param non-empty-string $name
+     * @param list<non-empty-string> $innerKeys
+     * @param list<non-empty-string> $outerKeys
      */
     public function __construct(
         private string $name,
@@ -29,7 +30,7 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
     }
 
     /**
-     * @return string[]
+     * @return list<non-empty-string>
      */
     #[\Override]
     public function getInnerKeys(): array
@@ -53,6 +54,7 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
         }
         $tuple->state->setRelationStatus($this->getName(), RelationInterface::STATUS_RESOLVED);
 
+        /** @var array<array-key, object> $related Pivots sent by {@see ManyToMany::newLink()} */
         $related = $tuple->state->getRelation($this->getName());
 
         if (\count($related) === 0) {
@@ -67,6 +69,9 @@ class ShadowHasMany implements ReversedRelationInterface, DependencyInterface
         }
     }
 
+    /**
+     * @return non-empty-string
+     */
     #[\Override]
     public function getName(): string
     {

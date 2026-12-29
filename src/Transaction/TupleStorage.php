@@ -16,6 +16,7 @@ final class TupleStorage implements \IteratorAggregate, \Countable, Destroyable
     /** @var array<int, Tuple> */
     private array $storage = [];
 
+    /** @var array<int, array<int, Tuple>> Collections of the running iterators, by the ID of their cleaner. */
     private array $iterators = [];
 
     /**
@@ -27,7 +28,7 @@ final class TupleStorage implements \IteratorAggregate, \Countable, Destroyable
         $iterator = $this->storage;
         // When the generator is destroyed, the reference to the iterator is removed from the collection.
         $cleaner = new class {
-            public array $iterators;
+            public array $iterators = [];
 
             public function __destruct()
             {

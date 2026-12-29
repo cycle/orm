@@ -9,6 +9,8 @@ namespace Cycle\ORM\Collection\Pivoted;
  *
  * @template TEntity of object
  * @template TPivot of object|array
+ *
+ * @implements \IteratorAggregate<array-key, TEntity>
  */
 class PivotedStorage implements \IteratorAggregate, \Countable
 {

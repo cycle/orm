@@ -22,9 +22,6 @@ final class SourceProvider implements SourceProviderInterface
         private SchemaInterface $schema,
     ) {}
 
-    /**
-     * @param non-empty-string $entity
-     */
     #[\Override]
     public function getSource(string $entity): SourceInterface
     {

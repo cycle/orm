@@ -9,6 +9,8 @@ use Cycle\ORM\Command\CommandInterface;
 
 /**
  * Wraps multiple commands into one sequence.
+ *
+ * @implements \IteratorAggregate<int, CommandInterface>
  */
 final class Sequence implements CommandInterface, \IteratorAggregate, \Countable
 {

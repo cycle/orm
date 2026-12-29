@@ -68,6 +68,7 @@ final class SubQueryLoader extends JoinableLoader
 
         $aliases = [];
         // Move columns to parent query
+        /** @var string $column */
         foreach ($bodyColumns as $column) {
             \preg_match('/^([^\\s]+)\\.([^\\s]+) AS ([^\\s]+)$/i', $column, $matches);
             [, $table, $column, $as] = $matches;

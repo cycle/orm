@@ -6,6 +6,7 @@ namespace Cycle\ORM\Heap\Traits;
 
 trait RelationTrait
 {
+    /** @var array<string, mixed> */
     private array $relations = [];
 
     public function setRelation(string $name, mixed $context): void
@@ -24,6 +25,9 @@ trait RelationTrait
         return $this->relations[$name] ?? null;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getRelations(): array
     {
         return $this->relations;

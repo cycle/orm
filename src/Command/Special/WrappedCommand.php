@@ -20,6 +20,9 @@ class WrappedCommand implements CommandInterface
         protected CommandInterface $command,
     ) {}
 
+    /**
+     * @param string[] $primaryKeys
+     */
     public static function createInsert(
         DatabaseInterface $db,
         string $table,
@@ -31,6 +34,9 @@ class WrappedCommand implements CommandInterface
         return new WrappedStoreCommand(new Insert($db, $table, $state, $mapper, $primaryKeys, $pkColumn));
     }
 
+    /**
+     * @param string[] $primaryKeys
+     */
     public static function createUpdate(
         DatabaseInterface $db,
         string $table,

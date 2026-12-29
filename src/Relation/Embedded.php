@@ -31,11 +31,14 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
     private MapperProviderInterface $mapperProvider;
     private EntityProviderInterface $entityProvider;
 
-    /** @var string[] */
+    /** @var list<non-empty-string> */
     private array $primaryKeys;
 
     private array $columns;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(
         /** @internal */
         ORMInterface $orm,
@@ -47,7 +50,9 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
         $this->mapper = $this->mapperProvider->getMapper($target);
 
         // this relation must manage column association manually, bypassing related mapper
+        /** @var list<non-empty-string> */
         $this->primaryKeys = (array) $orm->getSchema()->define($target, SchemaInterface::PRIMARY_KEY);
+        /** @var array */
         $this->columns = $orm->getSchema()->define($target, SchemaInterface::COLUMNS);
     }
 

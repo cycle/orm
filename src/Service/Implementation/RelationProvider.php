@@ -14,7 +14,7 @@ use Cycle\ORM\Service\RelationProviderInterface;
  */
 final class RelationProvider implements RelationProviderInterface
 {
-    /** @var array<non-empty-string, RelationMap> */
+    /** @var array<string, RelationMap> */
     private array $relMaps = [];
 
     /**

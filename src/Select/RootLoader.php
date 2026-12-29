@@ -37,6 +37,7 @@ final class RootLoader extends AbstractLoader
     private bool $forceGroupBy = false;
 
     /**
+     * @param non-empty-string $target
      * @param bool $loadRelations Define loading eager relations and JTI hierarchy.
      */
     public function __construct(

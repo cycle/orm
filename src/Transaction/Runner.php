@@ -74,8 +74,9 @@ final class Runner implements RunnerInterface
             return;
         }
 
-        if ($command->getDatabase() !== null) {
-            $driver = $command->getDatabase()->getDriver();
+        $database = $command->getDatabase();
+        if ($database !== null) {
+            $driver = $database->getDriver();
 
             if (!\in_array($driver, $this->drivers, true)) {
                 $this->prepareTransaction($driver);

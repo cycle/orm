@@ -106,6 +106,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         $role = $this->loader->getTarget();
         $mapper = $this->orm->getMapper($role);
         $node = $this->loader->createNode();
+        /** @var list<non-empty-string> $pk */
         $pk = (array) $this->orm->getSchema()->define($role, SchemaInterface::PRIMARY_KEY);
         $relMap = $this->orm->getRelationMap($role);
         $relations = $relMap->getRelations();
@@ -220,7 +221,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
      * Index entity by provided keys and data.
      *
      * @param non-empty-array<non-empty-string> $keys
-     * @param non-empty-array<non-empty-string> $data
+     * @param array<non-empty-string, mixed> $data
      */
     private function indexEntity(Node $node, array $keys, array $data, object $entity): void
     {

@@ -9,6 +9,7 @@ use Cycle\Database\StatementInterface;
 use Cycle\ORM\Exception\LoaderException;
 use Cycle\ORM\FactoryInterface;
 use Cycle\ORM\Parser\AbstractNode;
+use Cycle\ORM\Relation;
 use Cycle\ORM\SchemaInterface;
 use Cycle\ORM\Select\Loader\SubQueryLoader;
 use Cycle\ORM\Select\Traits\ColumnsTrait;
@@ -20,6 +21,12 @@ use Cycle\ORM\Service\SourceProviderInterface;
  *
  * @template-covariant TNode of AbstractNode
  * @extends AbstractLoader<TNode>
+ *
+ * @psalm-type JoinableSchema = array{
+ *     Relation::OUTER_KEY: non-empty-string|list<non-empty-string>,
+ *     Relation::INNER_KEY: non-empty-string|list<non-empty-string>,
+ *     ...<array-key, mixed>
+ * }
  *
  * @internal
  */
@@ -66,6 +73,10 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
      */
     private bool $eagerLoaded = false;
 
+    /**
+     * @param non-empty-string $target
+     * @param JoinableSchema $schema
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,
@@ -101,7 +112,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
     {
         /**
          * @var AbstractLoader $parent
-         * @var self $loader
+         * @var static $loader
          */
         $loader = parent::withContext($parent, $options);
 
@@ -166,6 +177,7 @@ abstract class JoinableLoader extends AbstractLoader implements JoinableInterfac
         // Ensure all nested relations
         $statement = $this->configureQuery($this->initQuery(), $references)->run();
 
+        /** @var array $row */
         foreach ($statement->fetchAll(StatementInterface::FETCH_NUM) as $row) {
             try {
                 $node->parseRow(0, $row);

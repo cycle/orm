@@ -26,6 +26,9 @@ class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRe
 {
     use ToOneTrait;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         $this->entityProvider = $orm->getService(EntityProviderInterface::class);

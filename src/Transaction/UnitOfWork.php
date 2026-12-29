@@ -85,6 +85,9 @@ final class UnitOfWork implements StateInterface
         return $this;
     }
 
+    /**
+     * @return $this
+     */
     public function run(): StateInterface
     {
         $this->stage = match ($this->stage) {

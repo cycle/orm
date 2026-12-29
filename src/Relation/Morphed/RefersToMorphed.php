@@ -28,9 +28,13 @@ class RefersToMorphed extends RefersTo
 {
     private string $morphKey;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         parent::__construct($orm, $role, $name, $target, $schema);
+        /** @var string */
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
@@ -42,6 +46,7 @@ class RefersToMorphed extends RefersTo
         if (!isset($nodeData[$this->morphKey], $scope)) {
             return new EmptyReference('?', null);
         }
+        /** @var string $target */
         $target = $nodeData[$this->morphKey];
 
         return $scope === [] ? new EmptyReference($target, null) : new Reference($target, $scope);

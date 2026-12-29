@@ -95,6 +95,8 @@ interface FactoryInterface extends DatabaseProviderInterface, CoreFactory
 
     /**
      * Add default classes for producing
+     *
+     * @param array<int, mixed> $defaults [{@see SchemaInterface} constant => default value]
      */
     public function withDefaultSchemaClasses(array $defaults): self;
 

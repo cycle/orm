@@ -29,7 +29,7 @@ final class CaseTest extends OrmTestCase
     {
         // Get entity
         $user = new Entity\User('Test User', 'test@example.com');
-        $post = new Entity\Post('New title', 'New content');
+        $post = new Entity\Post('New title', 'New content', 'metadata'); // Oracle stores an empty string as NULL
         $post->user = $user;
         $user->id = 42;
 

@@ -186,7 +186,7 @@ final class CompositePKTest extends SimpleCasesTest
         $this->makeTable('role', [
             'id' => 'integer',
             'role_id' => 'integer',
-            '_type' => 'string',
+            '_type' => 'string,nullable', // Oracle reads the empty default as NULL
             'level' => 'integer,nullable',
             'rank' => 'string,nullable',
         ], fk: [

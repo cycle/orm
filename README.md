@@ -90,7 +90,7 @@ Entity mapping with PHP attributes is covered by the `cycle-orm-attributes` skil
 - hackable: persist strategies, mappers, relations, transactions
 - works with directed graphs and cyclic graphs using command chains
 - designed to work in long-running applications: immutable service core, disposable UoW
-- supports MySQL, MariaDB, PostgreSQL, SQL Server, SQLite
+- supports MySQL, MariaDB, PostgreSQL, SQL Server, SQLite, Oracle
 - schema scaffolding, introspection, migrations and debugging
 - supports global query scopes, UUIDs as PK, soft deletes, auto timestamps and macros
 - custom column types, FKs to non-primary columns
@@ -111,8 +111,8 @@ composer test              # every suite; a driver whose server is down is skipp
 composer db:down
 ```
 
-`composer test:mysql`, `test:postgres` and `test:sqlserver` run one driver. MariaDB is opt-in: `composer db:up -- mariadb`,
-then `composer test:mariadb`. To reproduce a new issue, generate a case:
+`composer test:mysql`, `test:postgres` and `test:sqlserver` run one driver. MariaDB and Oracle are opt-in: `composer db:up -- mariadb`,
+then `composer test:mariadb` (the same for `oracle`). To reproduce a new issue, generate a case:
 `composer test:new-case -- 123` writes `tests/Regression/Issue123`.
 
 The benchmarks in `tests/Bench/` count instructions, cycles and memory with [Tally](https://github.com/phpstan/tally) instead of

@@ -47,7 +47,7 @@ final class SelectTest extends OrmTestCase
         )['queries'];
 
         Assert::count($queries, 1);
-        Assert::string($queries[0])->matchesRegex('/LIMIT\s+1\b|BETWEEN\s+1\s+AND\s+1\b/i');
+        Assert::string($queries[0])->matchesRegex('/LIMIT\s+1\b|BETWEEN\s+1\s+AND\s+1\b|FETCH\s+NEXT\s+1\s+ROWS\b/i');
     }
 
     #[Test]

@@ -10,6 +10,7 @@ use Cycle\ORM\Exception\TypecastException;
 use Cycle\ORM\Parser\Typecast;
 use Cycle\ORM\Tests\Fixtures\Enum\CustomStringable;
 use Cycle\ORM\Tests\Fixtures\Enum\TypeIntEnum;
+use Cycle\ORM\Tests\Fixtures\Enum\TypeSignedIntEnum;
 use Cycle\ORM\Tests\Fixtures\Enum\TypeStringEnum;
 use Cycle\ORM\Tests\Fixtures\StaticCallableRule;
 use Cycle\ORM\Tests\Fixtures\Uuid;
@@ -108,6 +109,18 @@ final class TypecastTest
             ] as $k => $v
         ) {
             yield 'int: ' . $k => \array_merge([['foo' => TypeIntEnum::class]], $v);
+        }
+        // Signed Int Enum
+        foreach (
+            [
+                'negative int' => [['foo' => -1], ['foo' => TypeSignedIntEnum::Debt]],
+                'stringed negative int' => [['foo' => '-1'], ['foo' => TypeSignedIntEnum::Debt]],
+                'stringed negative zero' => [['foo' => '-0'], ['foo' => TypeSignedIntEnum::Zero]],
+                'minus only' => [['foo' => '-'], ['foo' => null]],
+                'minus then letters' => [['foo' => '-x'], ['foo' => null]],
+            ] as $k => $v
+        ) {
+            yield 'signed int: ' . $k => \array_merge([['foo' => TypeSignedIntEnum::class]], $v);
         }
     }
 

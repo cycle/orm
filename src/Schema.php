@@ -8,9 +8,19 @@ use Cycle\ORM\Exception\SchemaException;
 
 /**
  * Static schema with automatic class name => role aliasing.
+ *
+ * @psalm-import-type RelationSchema from SchemaInterface
+ * @psalm-type EntitySchema = array{
+ *     SchemaInterface::ENTITY?: string,
+ *     SchemaInterface::PARENT?: string,
+ *     SchemaInterface::CHILDREN?: array<string>,
+ *     SchemaInterface::RELATIONS?: array<string, RelationSchema>,
+ *     ...<int, mixed>
+ * }
  */
 final class Schema implements SchemaInterface
 {
+    /** @var array<string, string> */
     private array $aliases;
 
     /**
@@ -20,9 +30,10 @@ final class Schema implements SchemaInterface
      */
     private array $classes = [];
 
-    /** @var array<string, array> */
+    /** @var array<string, array<string, array>> */
     private array $subclasses = [];
 
+    /** @var array<non-empty-string, EntitySchema> */
     private array $schema;
 
     public function __construct(array $schema)
@@ -31,14 +42,19 @@ final class Schema implements SchemaInterface
         [$this->schema, $this->aliases] = $this->normalize($schema);
     }
 
+    #[\Override]
     public function getRoles(): array
     {
         return \array_keys($this->schema);
     }
 
+    #[\Override]
     public function getRelations(string $role): array
     {
-        return \array_keys($this->define($role, self::RELATIONS) ?? []);
+        /** @var array<string, RelationSchema>|null $relations */
+        $relations = $this->define($role, self::RELATIONS);
+
+        return \array_keys($relations ?? []);
     }
 
     /**
@@ -50,7 +66,7 @@ final class Schema implements SchemaInterface
     }
 
     /**
-     * @return array [role => [relation name => relation schema]]
+     * @return array<string, array<string, RelationSchema>> [role => [relation name => relation schema]]
      */
     public function getOuterRelations(string $role): array
     {
@@ -92,18 +108,20 @@ final class Schema implements SchemaInterface
     }
 
     /**
-     * @return array [relation name => relation schema]
+     * @return array<string, RelationSchema> [relation name => relation schema]
      */
     public function getInnerRelations(string $role): array
     {
         return $this->schema[$role][SchemaInterface::RELATIONS] ?? [];
     }
 
+    #[\Override]
     public function defines(string $role): bool
     {
         return isset($this->schema[$role]) || isset($this->aliases[$role]);
     }
 
+    #[\Override]
     public function define(string $role, int $property): mixed
     {
         if ($property === SchemaInterface::ENTITY) {
@@ -118,8 +136,10 @@ final class Schema implements SchemaInterface
         return $this->schema[$role][$property] ?? null;
     }
 
+    #[\Override]
     public function defineRelation(string $role, string $relation): array
     {
+        /** @var array<string, RelationSchema>|null $relations */
         $relations = $this->define($role, self::RELATIONS);
 
         if (!isset($relations[$relation])) {
@@ -129,6 +149,7 @@ final class Schema implements SchemaInterface
         return $relations[$relation];
     }
 
+    #[\Override]
     public function resolveAlias(string $role): ?string
     {
         // walk through all children until parent entity found
@@ -141,13 +162,19 @@ final class Schema implements SchemaInterface
         return $role;
     }
 
+    #[\Override]
     public function getInheritedRoles(string $parent): array
     {
         return $this->subclasses[$parent] ?? [];
     }
 
     /**
-     * @param array{schema: array, aliases: array, classes: class-string[], subclasses: array<string, array>} $an_array
+     * @param array{
+     *     schema: array<non-empty-string, EntitySchema>,
+     *     aliases: array<string, string>,
+     *     classes: class-string[],
+     *     subclasses: array<string, array<string, array>>,
+     * } $an_array
      */
     public static function __set_state(array $an_array): self
     {
@@ -163,7 +190,9 @@ final class Schema implements SchemaInterface
     /**
      * Automatically replace class names with their aliases.
      *
-     * @return array Pair of [schema, aliases]
+     * @param array<array<int, mixed>> $schema
+     *
+     * @return array{array<non-empty-string, EntitySchema>, array<string, string>} Pair of [schema, aliases]
      */
     private function normalize(array $schema): array
     {
@@ -237,7 +266,10 @@ final class Schema implements SchemaInterface
     }
 
     /**
-     * @return \Generator<array-key, mixed, mixed, void>
+     * @param array<string, RelationSchema> $relations
+     * @param array<string, string> $aliases
+     *
+     * @return \Generator<string, RelationSchema, mixed, void>
      */
     private function normalizeRelations(array $relations, array $aliases): \Generator
     {
@@ -268,6 +300,12 @@ final class Schema implements SchemaInterface
         }
     }
 
+    /**
+     * @param array<non-empty-string, EntitySchema> $schemaArray
+     * @param array<string, string> $aliases
+     *
+     * @return array<non-empty-string, EntitySchema>
+     */
     private function linkRelations(array $schemaArray, array $aliases): array
     {
         $result = $schemaArray;
@@ -320,6 +358,10 @@ final class Schema implements SchemaInterface
         return $result;
     }
 
+    /**
+     * @param RelationSchema $relation
+     * @param array<string, RelationSchema> $targetRelations
+     */
     private function findInvertedRelation(
         string $role,
         string $container,
@@ -327,7 +369,7 @@ final class Schema implements SchemaInterface
         array $targetRelations,
     ): ?string {
         $nullable = $relation[Relation::SCHEMA][Relation::NULLABLE] ?? null;
-        /** @var callable $compareCallback */
+        /** @var (callable(RelationSchema, RelationSchema): bool)|null $compareCallback */
         $compareCallback = match ($relation[Relation::TYPE]) {
             Relation::MANY_TO_MANY => [$this, 'compareManyToMany'],
             Relation::BELONGS_TO => [$this, 'checkBelongsToInversion'],
@@ -356,6 +398,10 @@ final class Schema implements SchemaInterface
         return null;
     }
 
+    /**
+     * @param RelationSchema $relation
+     * @param RelationSchema $targetRelation
+     */
     private function compareManyToMany(array $relation, array $targetRelation): bool
     {
         $schema = $relation[Relation::SCHEMA];
@@ -378,6 +424,10 @@ final class Schema implements SchemaInterface
             || ($schema[Relation::THROUGH_WHERE] ?? []) !== ($targetSchema[Relation::THROUGH_WHERE] ?? []));
     }
 
+    /**
+     * @param RelationSchema $relation
+     * @param RelationSchema $targetRelation
+     */
     private function checkBelongsToInversion(array $relation, array $targetRelation): bool
     {
         $schema = $relation[Relation::SCHEMA];
@@ -395,10 +445,7 @@ final class Schema implements SchemaInterface
         return empty($schema[Relation::WHERE]) && empty($targetSchema[Relation::WHERE]);
     }
 
-    /**
-     * @psalm-return null|class-string
-     */
-    private function defineEntityClass(string $role): ?string
+    private function defineEntityClass(string $role): string
     {
         if (\array_key_exists($role, $this->classes)) {
             return $this->classes[$role];

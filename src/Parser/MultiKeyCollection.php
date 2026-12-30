@@ -15,27 +15,37 @@ final class MultiKeyCollection
     /**
      * [Index] = [key1, key2, ...]
      *
-     * @var string[][]
+     * @var array<string, string[]>
      */
     private array $indexes = [];
 
     /**
      * [Index][key1-value][key2-value][...] = [ITEM1, ITEM2, ...].
+     *
+     * @var array<string, array>
      */
     private array $data = [];
 
     /**
      * Contains key values of last added item for each Index
      * [index] = [key1-value, key2-value, ...]
+     *
+     * @var array<string, list<scalar>>
      */
     private array $lastItemKeys = [];
 
+    /**
+     * @param string[] $keys
+     */
     public function createIndex(string $name, array $keys): void
     {
         $this->indexes[$name] = $keys;
         $this->data[$name] = [];
     }
 
+    /**
+     * @return list<string>
+     */
     public function getIndexes(): array
     {
         return \array_keys($this->indexes);
@@ -63,6 +73,9 @@ final class MultiKeyCollection
         return $this->getValues($this->data[$index], $values);
     }
 
+    /**
+     * @return list<scalar>
+     */
     public function getLastItemKeys(string $index): array
     {
         return $this->lastItemKeys[$index];
@@ -107,7 +120,7 @@ final class MultiKeyCollection
     {
         $depth = \count($this->indexes[$indexName]);
 
-        $iterator = static function (array $data, $deep) use (&$depth, &$iterator) {
+        $iterator = static function (array $data, int $deep) use (&$depth, &$iterator): \Generator {
             if ($deep < $depth) {
                 ++$deep;
                 foreach ($data as $subset) {

@@ -13,7 +13,7 @@ trait ScopeTrait
 {
     protected array $scope = [];
 
-    /** @var string[] */
+    /** @var array<string, true> */
     protected array $waitScope = [];
 
     private int $affectedRows = 0;

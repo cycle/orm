@@ -23,12 +23,17 @@ class MorphedHasOne extends HasOne
 {
     private string $morphKey;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         parent::__construct($orm, $role, $name, $target, $schema);
+        /** @var string */
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         parent::queue($pool, $tuple);
@@ -50,11 +55,13 @@ class MorphedHasOne extends HasOne
         }
     }
 
+    #[\Override]
     protected function getReferenceScope(Node $node): ?array
     {
         return parent::getReferenceScope($node) + [$this->morphKey => $node->getRole()];
     }
 
+    #[\Override]
     protected function getTargetRelationName(): string
     {
         return '~morphed~:' . $this->name;
@@ -65,6 +72,7 @@ class MorphedHasOne extends HasOne
      *
      * @throws RelationException
      */
+    #[\Override]
     protected function assertValid(Node $related): void
     {
         // no need to validate morphed relation yet

@@ -28,6 +28,7 @@ abstract class OutputNode extends AbstractNode
         return $this->result;
     }
 
+    #[\Override]
     public function destroy(): void
     {
         $this->result = [];
@@ -37,12 +38,14 @@ abstract class OutputNode extends AbstractNode
     /**
      * Destructing.
      */
+    #[\Override]
     public function __destruct()
     {
         $this->result = [];
         parent::__destruct();
     }
 
+    #[\Override]
     protected function push(array &$data): void
     {
         $this->result[] = &$data;

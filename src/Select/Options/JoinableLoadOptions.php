@@ -85,6 +85,7 @@ class JoinableLoadOptions extends LoadOptions
         parent::__construct($scope, $minify, $table);
     }
 
+    #[\Override]
     public function toArray(): array
     {
         $result = parent::toArray();

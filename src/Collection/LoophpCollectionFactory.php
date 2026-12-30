@@ -39,11 +39,13 @@ final class LoophpCollectionFactory implements CollectionFactoryInterface
         }
     }
 
+    #[\Override]
     public function getInterface(): string
     {
         return CollectionInterface::class;
     }
 
+    #[\Override]
     public function withCollectionClass(string $class): static
     {
         if (
@@ -66,6 +68,7 @@ final class LoophpCollectionFactory implements CollectionFactoryInterface
         return clone $this;
     }
 
+    #[\Override]
     public function collect(iterable $data): CollectionInterface
     {
         if ($data instanceof PivotedStorage && $this->decoratorExists) {

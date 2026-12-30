@@ -26,16 +26,22 @@ class Repository implements RepositoryInterface
         protected Select $select,
     ) {}
 
+    /**
+     * @param mixed $id
+     */
+    #[\Override]
     public function findByPK($id): ?object
     {
         return $this->select()->wherePK($id)->fetchOne();
     }
 
+    #[\Override]
     public function findOne(array $scope = []): ?object
     {
         return $this->select()->fetchOne($scope);
     }
 
+    #[\Override]
     public function findAll(array $scope = [], array $orderBy = []): iterable
     {
         return $this->select()->where($scope)->orderBy($orderBy)->fetchAll();

@@ -15,6 +15,7 @@ class ClassPropertiesExtractor
     /**
      * Extract all properties from given class
      *
+     * @param class-string|object $objectOrClass
      * @param string[] $relations
      *
      * @return array<string, PropertyMap>

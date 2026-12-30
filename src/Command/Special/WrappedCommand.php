@@ -20,6 +20,9 @@ class WrappedCommand implements CommandInterface
         protected CommandInterface $command,
     ) {}
 
+    /**
+     * @param string[] $primaryKeys
+     */
     public static function createInsert(
         DatabaseInterface $db,
         string $table,
@@ -31,6 +34,9 @@ class WrappedCommand implements CommandInterface
         return new WrappedStoreCommand(new Insert($db, $table, $state, $mapper, $primaryKeys, $pkColumn));
     }
 
+    /**
+     * @param string[] $primaryKeys
+     */
     public static function createUpdate(
         DatabaseInterface $db,
         string $table,
@@ -60,16 +66,19 @@ class WrappedCommand implements CommandInterface
         return $clone;
     }
 
+    #[\Override]
     public function isReady(): bool
     {
         return $this->command->isReady();
     }
 
+    #[\Override]
     public function isExecuted(): bool
     {
         return $this->command->isExecuted();
     }
 
+    #[\Override]
     public function execute(): void
     {
         if ($this->beforeExecute !== null) {
@@ -81,6 +90,7 @@ class WrappedCommand implements CommandInterface
         }
     }
 
+    #[\Override]
     public function getDatabase(): ?DatabaseInterface
     {
         return $this->command->getDatabase();

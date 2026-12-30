@@ -32,18 +32,24 @@ use Cycle\ORM\Transaction\Tuple;
  */
 class ManyToMany extends AbstractRelation
 {
-    /** @var string[] */
+    /** @var list<non-empty-string> */
     protected array $throughInnerKeys;
 
-    /** @var string[] */
+    /** @var list<non-empty-string> */
     protected array $throughOuterKeys;
 
+    /** @var non-empty-string */
     protected string $pivotRole;
+
     protected EntityFactoryInterface $entityFactory;
     protected SourceProviderInterface $sourceProvider;
     protected FactoryInterface $factory;
     private HeapInterface $heap;
 
+    /**
+     * @param non-empty-string $role
+     * @param non-empty-string $target
+     */
     public function __construct(
         ORMInterface $orm,
         private string $role,
@@ -56,12 +62,16 @@ class ManyToMany extends AbstractRelation
         $this->sourceProvider = $orm->getService(SourceProviderInterface::class);
         $this->entityFactory = $orm->getService(EntityFactoryInterface::class);
         $this->factory = $orm->getFactory();
+        /** @var non-empty-string */
         $this->pivotRole = $this->schema[Relation::THROUGH_ENTITY];
 
+        /** @var list<non-empty-string> */
         $this->throughInnerKeys = (array) $this->schema[Relation::THROUGH_INNER_KEY];
+        /** @var list<non-empty-string> */
         $this->throughOuterKeys = (array) $this->schema[Relation::THROUGH_OUTER_KEY];
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $node = $tuple->node;
@@ -121,6 +131,7 @@ class ManyToMany extends AbstractRelation
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $related = $tuple->state->getRelation($this->getName());
@@ -133,6 +144,7 @@ class ManyToMany extends AbstractRelation
         $this->finalize($pool, $tuple, $related);
     }
 
+    #[\Override]
     public function init(EntityFactoryInterface $factory, Node $node, array $data): iterable
     {
         $elements = [];
@@ -146,6 +158,10 @@ class ManyToMany extends AbstractRelation
             $data,
             true,
         );
+        /**
+         * @var array<non-empty-string, mixed>|array-key $pivot
+         * @var object $entity
+         */
         foreach ($iterator as $pivot => $entity) {
             if (!\is_array($pivot)) {
                 // skip partially selected entities (DB level filter)
@@ -161,9 +177,10 @@ class ManyToMany extends AbstractRelation
         return $this->collect($collection);
     }
 
+    #[\Override]
     public function cast(?array $data): array
     {
-        if (!$data) {
+        if ($data === null || $data === []) {
             return [];
         }
         /**
@@ -173,18 +190,22 @@ class ManyToMany extends AbstractRelation
         $pivotMappers = [];
         $targetMappers = [];
 
+        /** @var array<string, mixed> $pivot */
         foreach ($data as $key => $pivot) {
             if (isset($pivot['@'])) {
+                /** @var array<string, mixed> $d */
                 $d = $pivot['@'];
                 // break link
                 unset($pivot['@']);
 
+                /** @var non-empty-string $targetRole */
                 $targetRole = $d[LoaderInterface::ROLE_KEY] ?? $this->target;
                 $pivot['@'] = ($targetMappers[$targetRole] ??= $this->mapperProvider->getMapper($targetRole))->cast($d);
             }
             // break link
             unset($data[$key]);
 
+            /** @var non-empty-string $pivotRole */
             $pivotRole = $pivot[LoaderInterface::ROLE_KEY] ?? $this->pivotRole;
             $data[$key] = ($pivotMappers[$pivotRole] ??= $this->mapperProvider->getMapper($pivotRole))->cast($pivot);
         }
@@ -192,11 +213,12 @@ class ManyToMany extends AbstractRelation
         return $data;
     }
 
+    #[\Override]
     public function collect(mixed $data): iterable
     {
-        return $this->factory->collection(
-            $this->schema[Relation::COLLECTION_TYPE] ?? null,
-        )->collect($data);
+        /** @var string|null $collectionType */
+        $collectionType = $this->schema[Relation::COLLECTION_TYPE] ?? null;
+        return $this->factory->collection($collectionType)->collect($data);
     }
 
     /**
@@ -240,6 +262,7 @@ class ManyToMany extends AbstractRelation
         return $related;
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = [];
@@ -254,6 +277,7 @@ class ManyToMany extends AbstractRelation
         return new Reference($this->target, $scope);
     }
 
+    #[\Override]
     public function resolve(ReferenceInterface $reference, bool $load): ?iterable
     {
         if ($reference->hasValue()) {
@@ -299,10 +323,7 @@ class ManyToMany extends AbstractRelation
         $query = $loader->configureQuery($query, [$scope]);
 
         // we are going to add pivot node into virtual root node (only ID) to aggregate the results
-        $root = new RootNode(
-            (array) $this->schema[Relation::INNER_KEY],
-            (array) $this->schema[Relation::INNER_KEY],
-        );
+        $root = new RootNode($this->innerKeys, $this->innerKeys);
 
         $node = $loader->createNode();
         $root->linkNode('output', $node);
@@ -334,9 +355,13 @@ class ManyToMany extends AbstractRelation
             true,
             typecast: true,
         );
+        /**
+         * @var array<non-empty-string, mixed> $pivot
+         * @var object $entity
+         */
         foreach ($iterator as $pivot => $entity) {
             $pivots[] = $this->entityFactory->make(
-                $this->schema[Relation::THROUGH_ENTITY],
+                $this->pivotRole,
                 $pivot,
                 Node::MANAGED,
                 typecast: true,
@@ -383,6 +408,7 @@ class ManyToMany extends AbstractRelation
             // send the Pivot into child's State for the ShadowHasMany relation
             // $relName = $tuple->node->getRole() . '.' . $this->name . ':' . $this->target;
             $relName = $this->getTargetRelationName();
+            /** @var list<object> $pivots */
             $pivots = $rTuple->state->getRelations()[$relName] ?? [];
             $pivots[] = $pivot;
             $rTuple->state->setRelation($relName, $pivots);

@@ -22,9 +22,7 @@ final class SourceProvider implements SourceProviderInterface
         private SchemaInterface $schema,
     ) {}
 
-    /**
-     * @param non-empty-string $entity
-     */
+    #[\Override]
     public function getSource(string $entity): SourceInterface
     {
         return $this->sources[$entity] ?? ($this->sources[$entity] = $this->factory->source($this->schema, $entity));

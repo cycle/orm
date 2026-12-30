@@ -9,6 +9,8 @@ namespace Cycle\ORM\Collection\Pivoted;
  *
  * @template TEntity of object
  * @template TPivot of object|array
+ *
+ * @implements \IteratorAggregate<array-key, TEntity>
  */
 class PivotedStorage implements \IteratorAggregate, \Countable
 {
@@ -66,6 +68,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
     /**
      * @return \Traversable<array-key, TEntity>
      */
+    #[\Override]
     public function getIterator(): \Traversable
     {
         return new \ArrayIterator($this->getElements());
@@ -120,6 +123,7 @@ class PivotedStorage implements \IteratorAggregate, \Countable
         $this->context()->offsetSet($entity, $pivot);
     }
 
+    #[\Override]
     public function count(): int
     {
         return \count($this->elements);

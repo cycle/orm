@@ -13,5 +13,6 @@ use Cycle\ORM\Transaction\Tuple;
  */
 interface SameRowRelationInterface extends ActiveRelationInterface
 {
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple, ?StoreCommandInterface $command = null): void;
 }

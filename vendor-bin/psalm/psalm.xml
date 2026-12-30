@@ -25,10 +25,8 @@
     <issueHandlers>
         <!-- Making public classes final would break BC for users who extend them -->
         <ClassMustBeFinal errorLevel="suppress" />
-        <MissingOverrideAttribute errorLevel="suppress" />
-        <PossiblyUnusedMethod errorLevel="suppress" />
+        <!-- Typed class constants need PHP 8.3, the package supports 8.2 -->
         <MissingClassConstType errorLevel="suppress" />
-        <UnusedClass errorLevel="suppress" />
         <UndefinedAttributeClass>
             <errorLevel type="suppress">
                 <referencedClass name="JetBrains\PhpStorm\ExpectedValues" />

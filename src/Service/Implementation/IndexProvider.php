@@ -18,6 +18,7 @@ final class IndexProvider implements IndexProviderInterface
         private SchemaInterface $schema,
     ) {}
 
+    #[\Override]
     public function getIndexes(string $entity): array
     {
         if (isset($this->indexes[$entity])) {

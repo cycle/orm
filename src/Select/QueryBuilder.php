@@ -41,6 +41,7 @@ use JetBrains\PhpStorm\ExpectedValues;
  * @method int min($identifier) Perform aggregation (MIN) based on column or expression value.
  * @method int max($identifier) Perform aggregation (MAX) based on column or expression value.
  * @method int sum($identifier) Perform aggregation (SUM) based on column or expression value.
+ * @method int count(string $column = '*') Perform aggregation (COUNT) based on column or expression value.
  */
 final class QueryBuilder
 {
@@ -130,6 +131,7 @@ final class QueryBuilder
         }
 
         $split = \strrpos($identifier, '.');
+        \assert($split !== false);
 
         $loader = $this->findLoader(\substr($identifier, 0, $split), $autoload);
         if ($loader !== null) {
@@ -238,6 +240,7 @@ final class QueryBuilder
         }
 
         if ($args[0] instanceof \Closure) {
+            /** @param SelectQuery $q */
             $args[0] = function ($q) use ($args): void {
                 $args[0]($this->withQuery($q));
             };
@@ -258,6 +261,7 @@ final class QueryBuilder
         }
 
         if ($value instanceof \Closure) {
+            /** @param SelectQuery $q */
             $value = function ($q) use ($value): void {
                 $value($this->withQuery($q));
             };

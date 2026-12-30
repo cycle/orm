@@ -28,6 +28,8 @@ final class Node
     public const DELETED = 6;
 
     private ?State $state = null;
+
+    /** @var array<string, mixed> */
     private array $rawData = [];
 
     /**
@@ -198,6 +200,8 @@ final class Node
 
     /**
      * The intial (post-load) node date. Does not change during the transaction.
+     *
+     * @return array<string, mixed>
      */
     public function getData(): array
     {

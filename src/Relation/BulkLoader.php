@@ -39,15 +39,18 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         private ORMInterface $orm,
     ) {}
 
+    #[\Override]
     public function collect(object ...$entities): RelationLoaderInterface
     {
         if ($entities === []) {
             return new class implements RelationLoaderInterface {
+                #[\Override]
                 public function load(string $relation, LoadOptions|array $options = []): static
                 {
                     return $this;
                 }
 
+                #[\Override]
                 public function run(): void {}
             };
         }
@@ -74,6 +77,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         return $clone;
     }
 
+    #[\Override]
     public function load(string $relation, LoadOptions|array $options = []): static
     {
         $this->loader->loadRelation($relation, $options, load: true);
@@ -96,11 +100,13 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
         return $this;
     }
 
+    #[\Override]
     public function run(): void
     {
         $role = $this->loader->getTarget();
         $mapper = $this->orm->getMapper($role);
         $node = $this->loader->createNode();
+        /** @var list<non-empty-string> $pk */
         $pk = (array) $this->orm->getSchema()->define($role, SchemaInterface::PRIMARY_KEY);
         $relMap = $this->orm->getRelationMap($role);
         $relations = $relMap->getRelations();
@@ -215,7 +221,7 @@ final class BulkLoader implements BulkLoaderInterface, RelationLoaderInterface
      * Index entity by provided keys and data.
      *
      * @param non-empty-array<non-empty-string> $keys
-     * @param non-empty-array<non-empty-string> $data
+     * @param array<non-empty-string, mixed> $data
      */
     private function indexEntity(Node $node, array $keys, array $data, object $entity): void
     {

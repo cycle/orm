@@ -24,6 +24,7 @@ trait SingleTableTrait
         }
         $class = $this->entity;
         if ($this->children !== [] && isset($data[$this->discriminator])) {
+            /** @var array-key|\BackedEnum $key */
             $key = $data[$this->discriminator];
             if ($key instanceof \BackedEnum) {
                 $key = $key->value;
@@ -50,6 +51,7 @@ trait SingleTableTrait
 
     private function resolveChildClassByRole(string $role): string
     {
+        /** @var class-string $class */
         $class = $this->schema->define($role, SchemaInterface::ENTITY);
         if (!\in_array($class, $this->children, true)) {
             throw new \InvalidArgumentException(

@@ -26,6 +26,9 @@ class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRe
 {
     use ToOneTrait;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         $this->entityProvider = $orm->getService(EntityProviderInterface::class);
@@ -33,6 +36,7 @@ class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRe
         parent::__construct($orm, $role, $name, $target, $schema);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $state = $tuple->state;
@@ -76,6 +80,7 @@ class BelongsTo extends AbstractRelation implements DependencyInterface, ToOneRe
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $state = $tuple->state;

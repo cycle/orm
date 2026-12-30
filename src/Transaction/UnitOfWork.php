@@ -43,16 +43,19 @@ final class UnitOfWork implements StateInterface
         $this->ignoreUninitializedRelations = $orm->getService(Options::class)->ignoreUninitializedRelations;
     }
 
+    #[\Override]
     public function isSuccess(): bool
     {
         return $this->stage === self::STAGE_FINISHED;
     }
 
+    #[\Override]
     public function getLastError(): ?\Throwable
     {
         return $this->error;
     }
 
+    #[\Override]
     public function retry(): static
     {
         return $this->run();
@@ -82,6 +85,9 @@ final class UnitOfWork implements StateInterface
         return $this;
     }
 
+    /**
+     * @return $this
+     */
     public function run(): StateInterface
     {
         $this->stage = match ($this->stage) {

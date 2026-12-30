@@ -17,6 +17,7 @@ use Cycle\ORM\SchemaInterface;
  */
 class CommandGenerator implements CommandGeneratorInterface
 {
+    #[\Override]
     public function generateStoreCommand(ORMInterface $orm, Tuple $tuple): ?CommandInterface
     {
         $isNew = $tuple->node->getStatus() === Node::NEW;
@@ -36,6 +37,7 @@ class CommandGenerator implements CommandGeneratorInterface
         };
     }
 
+    #[\Override]
     public function generateDeleteCommand(ORMInterface $orm, Tuple $tuple): ?CommandInterface
     {
         // currently we rely on db to delete all nested records (or soft deletes)
@@ -49,9 +51,11 @@ class CommandGenerator implements CommandGeneratorInterface
     {
         $schema = $orm->getSchema();
         $parents = $commands = [];
+        /** @var non-empty-string|null $parent */
         $parent = $schema->define($tuple->node->getRole(), SchemaInterface::PARENT);
         while (\is_string($parent)) {
             \array_unshift($parents, $parent);
+            /** @var non-empty-string|null $parent */
             $parent = $schema->define($parent, SchemaInterface::PARENT);
         }
         foreach ($parents as $parent) {
@@ -113,8 +117,10 @@ class CommandGenerator implements CommandGeneratorInterface
             $command = WrappedStoreCommand::wrapStoreCommand($command);
 
             // Transact PK from previous parent to current
+            /** @var list<string> $parentKey */
             $parentKey = (array) ($schema->define($role, SchemaInterface::PARENT_KEY)
                 ?? $schema->define($parent, SchemaInterface::PRIMARY_KEY));
+            /** @var list<string> $primaryKey */
             $primaryKey = (array) $schema->define($role, SchemaInterface::PRIMARY_KEY);
             $result[] = $command->withBeforeExecution(
                 static function (StoreCommandInterface $command) use ($tuple, $parentKey, $primaryKey): void {

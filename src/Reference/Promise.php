@@ -26,26 +26,31 @@ final class Promise implements ReferenceInterface
         $this->relation->resolve($this->origin, true);
     }
 
+    #[\Override]
     public function getRole(): string
     {
         return $this->origin->getRole();
     }
 
+    #[\Override]
     public function getScope(): array
     {
         return $this->origin->getScope();
     }
 
+    #[\Override]
     public function hasValue(): bool
     {
         return $this->origin->hasValue();
     }
 
+    #[\Override]
     public function setValue(mixed $value): void
     {
         $this->origin->setValue($value);
     }
 
+    #[\Override]
     public function getValue(): mixed
     {
         return $this->origin->getValue();

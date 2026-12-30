@@ -11,6 +11,9 @@ final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInt
 {
     protected ClasslessProxyFactory $entityFactory;
 
+    /**
+     * @param non-empty-string $role
+     */
     public function __construct(ORMInterface $orm, string $role)
     {
         parent::__construct($orm, $role);
@@ -18,17 +21,23 @@ final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInt
         $this->entityFactory = new ClasslessProxyFactory();
     }
 
+    #[\Override]
     public function init(array $data, ?string $role = null): object
     {
         return $this->entityFactory->create($this->relationMap, $this->role, \array_keys($this->columns + $this->parentColumns));
     }
 
+    #[\Override]
     public function hydrate($entity, array $data): object
     {
         $this->entityFactory->upgrade($entity, $data);
         return $entity;
     }
 
+    /**
+     * @param object $entity
+     */
+    #[\Override]
     public function extract($entity): array
     {
         return $this->entityFactory->entityToArray($entity);
@@ -37,6 +46,7 @@ final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInt
     /**
      * Get entity columns.
      */
+    #[\Override]
     public function fetchFields(object $entity): array
     {
         return \array_intersect_key(
@@ -45,11 +55,13 @@ final class ClasslessMapper extends DatabaseMapper implements DisposingMapperInt
         );
     }
 
+    #[\Override]
     public function fetchRelations(object $entity): array
     {
         return $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
+    #[\Override]
     public function dispose(object $entity): void
     {
         $this->entityFactory->dispose($this->relationMap, $entity);

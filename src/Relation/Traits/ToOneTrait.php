@@ -28,10 +28,11 @@ trait ToOneTrait
 
     public function cast(?array $data): ?array
     {
+        /** @var non-empty-string $role */
         $role = $data[LoaderInterface::ROLE_KEY] ?? $this->target;
         return $data === null
             ? null
-            : ($this->mapperProvider->getMapper($role)?->cast($data) ?? $data);
+            : $this->mapperProvider->getMapper($role)->cast($data);
     }
 
     public function initReference(Node $node): ReferenceInterface

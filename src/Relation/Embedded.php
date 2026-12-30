@@ -31,11 +31,14 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
     private MapperProviderInterface $mapperProvider;
     private EntityProviderInterface $entityProvider;
 
-    /** @var string[] */
+    /** @var list<non-empty-string> */
     private array $primaryKeys;
 
     private array $columns;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(
         /** @internal */
         ORMInterface $orm,
@@ -47,31 +50,38 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
         $this->mapper = $this->mapperProvider->getMapper($target);
 
         // this relation must manage column association manually, bypassing related mapper
+        /** @var list<non-empty-string> */
         $this->primaryKeys = (array) $orm->getSchema()->define($target, SchemaInterface::PRIMARY_KEY);
+        /** @var array */
         $this->columns = $orm->getSchema()->define($target, SchemaInterface::COLUMNS);
     }
 
+    #[\Override]
     public function getName(): string
     {
         return $this->name;
     }
 
+    #[\Override]
     public function getInnerKeys(): array
     {
         return $this->primaryKeys;
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function isCascade(): bool
     {
         // always cascade
         return true;
     }
 
+    #[\Override]
     public function init(EntityFactoryInterface $factory, Node $node, array $data): object
     {
         foreach ($this->primaryKeys as $key) {
@@ -85,6 +95,7 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
         return $item;
     }
 
+    #[\Override]
     public function cast(?array $data): ?array
     {
         return $data === null
@@ -92,12 +103,14 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
             : $this->mapperProvider->getMapper($this->target)->cast($data);
     }
 
+    #[\Override]
     public function collect(mixed $data): ?object
     {
         \assert($data === null || \is_object($data));
         return $data;
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = $this->getReferenceScope($node);
@@ -109,12 +122,14 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
         return $scope === [] ? new EmptyReference($this->target, null) : new Reference($this->target, $scope);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         // $related = $tuple->state->getRelation($this->getName());
         // $pool->attach($related, Tuple::TASK_STORE, false);
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple, ?StoreCommandInterface $command = null): void
     {
         if ($tuple->task !== Tuple::TASK_STORE) {
@@ -175,6 +190,7 @@ final class Embedded implements SameRowRelationInterface, ToOneRelationInterface
     /**
      * Resolve the reference to the object.
      */
+    #[\Override]
     public function resolve(ReferenceInterface $reference, bool $load): ?object
     {
         if ($reference->hasValue()) {

@@ -65,32 +65,38 @@ final class ORM implements ORMInterface, Destroyable
         $this->resetRegistry();
     }
 
+    #[\Override]
     public function resolveRole(string|object $entity): string
     {
         return $this->roleResolver->resolveRole($entity);
     }
 
+    #[\Override]
     public function get(string $role, array $scope, bool $load = true): ?object
     {
         $role = $this->resolveRole($role);
         return $this->entityProvider->get($role, $scope, $load);
     }
 
+    #[\Override]
     public function make(string $role, array $data = [], int $status = Node::NEW, bool $typecast = false): object
     {
         return $this->entityFactory->make($role, $data, $status, $typecast);
     }
 
+    #[\Override]
     public function getCommandGenerator(): CommandGeneratorInterface
     {
         return $this->commandGenerator;
     }
 
+    #[\Override]
     public function getFactory(): FactoryInterface
     {
         return $this->factory;
     }
 
+    #[\Override]
     public function getService(
         #[ExpectedValues(values: [
             EntityFactoryInterface::class,
@@ -118,16 +124,19 @@ final class ORM implements ORMInterface, Destroyable
         };
     }
 
+    #[\Override]
     public function getSchema(): SchemaInterface
     {
         return $this->schema;
     }
 
+    #[\Override]
     public function getHeap(): HeapInterface
     {
         return $this->heap;
     }
 
+    #[\Override]
     public function getMapper(string|object $entity): MapperInterface
     {
         return $this->mapperProvider->getMapper(
@@ -135,6 +144,7 @@ final class ORM implements ORMInterface, Destroyable
         );
     }
 
+    #[\Override]
     public function getRepository(string|object $entity): RepositoryInterface
     {
         return $this->repositoryProvider->getRepository(
@@ -142,6 +152,7 @@ final class ORM implements ORMInterface, Destroyable
         );
     }
 
+    #[\Override]
     public function getSource(string $entity): SourceInterface
     {
         return $this->sourceProvider->getSource(
@@ -149,6 +160,7 @@ final class ORM implements ORMInterface, Destroyable
         );
     }
 
+    #[\Override]
     public function getIndexes(string $entity): array
     {
         return $this->indexProvider->getIndexes(
@@ -159,6 +171,7 @@ final class ORM implements ORMInterface, Destroyable
     /**
      * Get relation map associated with the given role or class.
      */
+    #[\Override]
     public function getRelationMap(string $entity): RelationMap
     {
         return $this->relationProvider->getRelationMap(
@@ -166,6 +179,7 @@ final class ORM implements ORMInterface, Destroyable
         );
     }
 
+    #[\Override]
     public function with(
         ?SchemaInterface $schema = null,
         ?FactoryInterface $factory = null,
@@ -229,6 +243,7 @@ final class ORM implements ORMInterface, Destroyable
      * Destroys the heap and unlinks the services that link back to this ORM, so it is freed without waiting for the
      * garbage collector. The ORM is unusable afterwards.
      */
+    #[\Override]
     public function destroy(): void
     {
         $this->heap instanceof Destroyable ? $this->heap->destroy() : $this->heap->clean();

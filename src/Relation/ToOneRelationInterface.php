@@ -17,5 +17,6 @@ interface ToOneRelationInterface extends ActiveRelationInterface
     /**
      * @param bool $load If false, the entity is only searched in the heap, and NULL means it is not there.
      */
+    #[\Override]
     public function resolve(ReferenceInterface $reference, bool $load): ?object;
 }

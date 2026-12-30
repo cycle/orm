@@ -17,6 +17,7 @@ class EntityManager implements EntityManagerInterface
         $this->clean();
     }
 
+    #[\Override]
     public function persistState(object $entity, bool $cascade = true): static
     {
         $this->unitOfWork->persistState($entity, $cascade);
@@ -24,6 +25,7 @@ class EntityManager implements EntityManagerInterface
         return $this;
     }
 
+    #[\Override]
     public function persist(object $entity, bool $cascade = true): static
     {
         $this->unitOfWork->persistDeferred($entity, $cascade);
@@ -31,6 +33,7 @@ class EntityManager implements EntityManagerInterface
         return $this;
     }
 
+    #[\Override]
     public function delete(object $entity, bool $cascade = true): static
     {
         $this->unitOfWork->delete($entity, $cascade);
@@ -38,6 +41,7 @@ class EntityManager implements EntityManagerInterface
         return $this;
     }
 
+    #[\Override]
     public function run(bool $throwException = true, ?RunnerInterface $runner = null): StateInterface
     {
         if ($runner !== null) {
@@ -54,6 +58,7 @@ class EntityManager implements EntityManagerInterface
         return $state;
     }
 
+    #[\Override]
     public function clean(bool $cleanHeap = false): static
     {
         $this->unitOfWork = new UnitOfWork($this->orm);

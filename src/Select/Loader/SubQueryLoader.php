@@ -52,6 +52,7 @@ final class SubQueryLoader extends JoinableLoader
         $this->parent = $loader->parent;
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         $alias = $this->options['as'];
@@ -67,6 +68,7 @@ final class SubQueryLoader extends JoinableLoader
 
         $aliases = [];
         // Move columns to parent query
+        /** @var string $column */
         foreach ($bodyColumns as $column) {
             \preg_match('/^([^\\s]+)\\.([^\\s]+) AS ([^\\s]+)$/i', $column, $matches);
             [, $table, $column, $as] = $matches;
@@ -87,6 +89,7 @@ final class SubQueryLoader extends JoinableLoader
         return $query->join($this->getJoinMethod(), $body, $alias)->on($on);
     }
 
+    #[\Override]
     protected function initNode(): RootNode
     {
         throw new \RuntimeException('You shouldn\'t run this method.');

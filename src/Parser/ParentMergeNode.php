@@ -11,6 +11,7 @@ class ParentMergeNode extends AbstractMergeNode
 {
     protected const OVERWRITE_DATA = false;
 
+    #[\Override]
     public function mergeInheritanceNodes(bool $includeRole = false): void
     {
         parent::mergeInheritanceNodes(false);

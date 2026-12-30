@@ -13,7 +13,7 @@ use IteratorAggregate;
 /**
  * Iterates over given data-set and instantiates objects.
  *
- * @template TEntity
+ * @template-covariant TEntity
  *
  * @template-implements IteratorAggregate<array-key|array, TEntity>
  */
@@ -33,7 +33,7 @@ final class Iterator implements \IteratorAggregate
     ) {}
 
     /**
-     * @template TE
+     * @template TE of object
      *
      * @param class-string<TE>|string $class
      * @param iterable<array-key, array> $source
@@ -62,7 +62,7 @@ final class Iterator implements \IteratorAggregate
      * @param non-empty-string $role
      * @param iterable<array-key, array> $source
      *
-     * @return self<mixed>
+     * @return self<object>
      */
     public static function createWithServices(
         HeapInterface $heap,
@@ -90,6 +90,7 @@ final class Iterator implements \IteratorAggregate
      *
      * @return \Generator<array-key|array, TEntity, mixed, void>
      */
+    #[\Override]
     public function getIterator(): \Generator
     {
         foreach ($this->source as $index => $data) {
@@ -97,10 +98,12 @@ final class Iterator implements \IteratorAggregate
             if (isset($data['@'])) {
                 $index = $data;
                 unset($index['@']);
+                /** @var array $data */
                 $data = $data['@'];
             }
 
             // get role from joined table inheritance
+            /** @var non-empty-string $role */
             $role = $data[LoaderInterface::ROLE_KEY] ?? $this->role;
 
             // add pipeline filter support?
@@ -110,7 +113,7 @@ final class Iterator implements \IteratorAggregate
     }
 
     /**
-     * @param class-string<TEntity>|string $role
+     * @param non-empty-string $role
      *
      * @return TEntity
      */
@@ -134,6 +137,7 @@ final class Iterator implements \IteratorAggregate
             }
         }
 
+        /** @var TEntity */
         return $e ?? $this->entityFactory->make($role, $data, Node::MANAGED, typecast: $this->typecast);
     }
 }

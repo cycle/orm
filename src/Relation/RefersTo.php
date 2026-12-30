@@ -23,6 +23,9 @@ class RefersTo extends AbstractRelation implements DependencyInterface, ToOneRel
 {
     use ToOneTrait;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         $this->entityProvider = $orm->getService(EntityProviderInterface::class);
@@ -30,6 +33,7 @@ class RefersTo extends AbstractRelation implements DependencyInterface, ToOneRel
         parent::__construct($orm, $role, $name, $target, $schema);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $state = $tuple->state;
@@ -68,6 +72,7 @@ class RefersTo extends AbstractRelation implements DependencyInterface, ToOneRel
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $state = $tuple->state;

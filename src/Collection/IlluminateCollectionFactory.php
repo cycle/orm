@@ -29,11 +29,13 @@ final class IlluminateCollectionFactory implements CollectionFactoryInterface
         }
     }
 
+    #[\Override]
     public function getInterface(): ?string
     {
         return Collection::class;
     }
 
+    #[\Override]
     public function withCollectionClass(string $class): static
     {
         $clone = clone $this;
@@ -41,6 +43,7 @@ final class IlluminateCollectionFactory implements CollectionFactoryInterface
         return $clone;
     }
 
+    #[\Override]
     public function collect(iterable $data): Collection
     {
         return new $this->class($data);

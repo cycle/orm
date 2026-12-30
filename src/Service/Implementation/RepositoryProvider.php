@@ -28,6 +28,7 @@ final class RepositoryProvider implements RepositoryProviderInterface
         private FactoryInterface $factory,
     ) {}
 
+    #[\Override]
     public function getRepository(string $entity): RepositoryInterface
     {
         if (isset($this->repositories[$entity])) {

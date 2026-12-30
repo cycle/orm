@@ -11,6 +11,9 @@ use Cycle\ORM\Transaction\Tuple;
 
 class TransactionException extends ORMException
 {
+    /**
+     * @param iterable<Tuple> $tuples
+     */
     public static function unresolvedRelations(
         iterable $tuples,
         RelationProviderInterface $relProvider,

@@ -23,6 +23,7 @@ final class MapperProvider implements MapperProviderInterface
         private FactoryInterface $factory,
     ) {}
 
+    #[\Override]
     public function getMapper(string $entity): MapperInterface
     {
         if (isset($this->mappers[$entity])) {

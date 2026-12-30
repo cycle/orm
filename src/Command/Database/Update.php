@@ -25,12 +25,14 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
     use MapperTrait;
     use ScopeTrait;
 
+    /**
+     * @param string[] $primaryKeys
+     */
     public function __construct(
         DatabaseInterface $db,
         string $table,
         State $state,
         ?MapperInterface $mapper,
-        /** @var string[] */
         array $primaryKeys,
     ) {
         parent::__construct($db, $table, $state);
@@ -41,6 +43,7 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
     /**
      * Avoid opening transaction when no changes are expected.
      */
+    #[\Override]
     public function getDatabase(): ?DatabaseInterface
     {
         if ($this->scope === [] || $this->state->getChanges() === []) {
@@ -50,16 +53,19 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
         return parent::getDatabase();
     }
 
+    #[\Override]
     public function isReady(): bool
     {
         return $this->isScopeReady();
     }
 
+    #[\Override]
     public function hasData(): bool
     {
         return $this->columns !== [] || $this->state->getChanges() !== [];
     }
 
+    #[\Override]
     public function getStoreData(): array
     {
         if ($this->appendix !== []) {
@@ -74,6 +80,7 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
         );
     }
 
+    #[\Override]
     public function getMergeData(): array
     {
         if ($this->appendix !== []) {
@@ -88,6 +95,7 @@ final class Update extends StoreCommand implements ScopeCarrierInterface
     /**
      * Update data in associated table.
      */
+    #[\Override]
     public function execute(): void
     {
         if ($this->scope === []) {

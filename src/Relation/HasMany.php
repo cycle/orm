@@ -35,18 +35,25 @@ class HasMany extends AbstractRelation
     /** @var Select<object> */
     protected Select $select;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         parent::__construct($orm, $role, $name, $target, $schema);
         $sourceProvider = $orm->getService(SourceProviderInterface::class);
         $this->factory = $orm->getFactory();
 
+        /** @var array<non-empty-string, non-empty-string> $orderBy */
+        $orderBy = $this->schema[Relation::ORDER_BY] ?? [];
+
         // Prepare Select Statement
         $this->select = (new Select($orm, $this->target))
             ->scope($sourceProvider->getSource($this->target)->getScope())
-            ->orderBy($this->schema[Relation::ORDER_BY] ?? []);
+            ->orderBy($orderBy);
     }
 
+    #[\Override]
     public function prepare(Pool $pool, Tuple $tuple, mixed $related, bool $load = true): void
     {
         $node = $tuple->node;
@@ -103,6 +110,7 @@ class HasMany extends AbstractRelation
         }
     }
 
+    #[\Override]
     public function queue(Pool $pool, Tuple $tuple): void
     {
         $node = $tuple->node;
@@ -140,9 +148,11 @@ class HasMany extends AbstractRelation
     /**
      * Init relation state and entity collection.
      */
+    #[\Override]
     public function init(EntityFactoryInterface $factory, Node $node, array $data): iterable
     {
         $elements = [];
+        /** @var array<non-empty-string, mixed> $item */
         foreach ($data as $item) {
             $elements[] = $factory->make($this->target, $item, Node::MANAGED);
         }
@@ -151,16 +161,19 @@ class HasMany extends AbstractRelation
         return $this->collect($elements);
     }
 
+    #[\Override]
     public function cast(?array $data): array
     {
-        if (!$data) {
+        if ($data === null || $data === []) {
             return [];
         }
 
         /** @var array<non-empty-string, MapperInterface> $mappers Mappers cache */
         $mappers = [];
 
+        /** @var array<string, mixed> $item */
         foreach ($data as $key => $item) {
+            /** @var non-empty-string $role */
             $role = $item[LoaderInterface::ROLE_KEY] ?? $this->target;
             $mappers[$role] ??= $this->mapperProvider->getMapper($role);
             // break link
@@ -170,6 +183,7 @@ class HasMany extends AbstractRelation
         return $data;
     }
 
+    #[\Override]
     public function initReference(Node $node): ReferenceInterface
     {
         $scope = $this->getReferenceScope($node);
@@ -178,6 +192,7 @@ class HasMany extends AbstractRelation
             : new Reference($this->target, $scope);
     }
 
+    #[\Override]
     public function resolve(ReferenceInterface $reference, bool $load): ?iterable
     {
         if ($reference->hasValue()) {
@@ -192,7 +207,9 @@ class HasMany extends AbstractRelation
             return null;
         }
 
-        $scope = \array_merge($reference->getScope(), $this->schema[Relation::WHERE] ?? []);
+        /** @var array $where */
+        $where = $this->schema[Relation::WHERE] ?? [];
+        $scope = \array_merge($reference->getScope(), $where);
 
         $iterator = (clone $this->select)->where($scope)->getIterator(findInHeap: true);
         $result = \iterator_to_array($iterator, false);
@@ -202,14 +219,15 @@ class HasMany extends AbstractRelation
         return $result;
     }
 
+    #[\Override]
     public function collect(mixed $data): iterable
     {
         if (!\is_iterable($data)) {
             throw new \InvalidArgumentException('Collected data in the HasMany relation should be iterable.');
         }
-        return $this->factory->collection(
-            $this->schema[Relation::COLLECTION_TYPE] ?? null,
-        )->collect($data);
+        /** @var string|null $collectionType */
+        $collectionType = $this->schema[Relation::COLLECTION_TYPE] ?? null;
+        return $this->factory->collection($collectionType)->collect($data);
     }
 
     /**

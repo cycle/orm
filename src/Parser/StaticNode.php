@@ -21,6 +21,7 @@ final class StaticNode extends OutputNode
         $this->setDuplicateCriteria($primaryKeys);
     }
 
+    #[\Override]
     public function push(array &$data): void
     {
         parent::push($data);

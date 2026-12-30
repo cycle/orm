@@ -24,6 +24,7 @@ final class RoleResolver implements RoleResolverInterface
         $this->heap = $heap;
     }
 
+    #[\Override]
     public function resolveRole(object|string $entity): string
     {
         if (\is_object($entity)) {

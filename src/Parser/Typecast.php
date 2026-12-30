@@ -62,6 +62,7 @@ final class Typecast implements CastableInterface, UncastableInterface
         $this->timezone = $database->getDriver()->getTimezone();
     }
 
+    #[\Override]
     public function setRules(array $rules): array
     {
         foreach ($rules as $key => $rule) {
@@ -120,6 +121,7 @@ final class Typecast implements CastableInterface, UncastableInterface
 
             // Callable rules
             if (\is_callable($rule)) {
+                /** @var \Closure(mixed...): mixed $closure */
                 $closure = \Closure::fromCallable($rule);
                 $this->casters[$key] = (new \ReflectionFunction($closure))->getNumberOfParameters() === 1
                     ? $closure
@@ -152,6 +154,7 @@ final class Typecast implements CastableInterface, UncastableInterface
         return $rules;
     }
 
+    #[\Override]
     public function cast(array $data): array
     {
         try {
@@ -174,6 +177,7 @@ final class Typecast implements CastableInterface, UncastableInterface
     /**
      * @throws \JsonException
      */
+    #[\Override]
     public function uncast(array $data): array
     {
         try {

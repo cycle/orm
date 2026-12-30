@@ -24,6 +24,7 @@ final class TypecastProvider implements TypecastProviderInterface
         private SourceProviderInterface $sourceProvider,
     ) {}
 
+    #[\Override]
     public function getTypecast(string $role): ?TypecastInterface
     {
         return \array_key_exists($role, $this->typecasts)

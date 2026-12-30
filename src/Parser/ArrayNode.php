@@ -29,6 +29,7 @@ final class ArrayNode extends AbstractNode
         $this->setDuplicateCriteria($primaryKeys);
     }
 
+    #[\Override]
     protected function push(array &$data): void
     {
         if ($this->parent === null) {

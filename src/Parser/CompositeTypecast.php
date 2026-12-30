@@ -32,6 +32,7 @@ final class CompositeTypecast implements CastableInterface, UncastableInterface
         }
     }
 
+    #[\Override]
     public function setRules(array $rules): array
     {
         foreach ($this->typecasts as $typecast) {
@@ -41,6 +42,7 @@ final class CompositeTypecast implements CastableInterface, UncastableInterface
         return $rules;
     }
 
+    #[\Override]
     public function cast(array $data): array
     {
         foreach ($this->casters as $caster) {
@@ -50,6 +52,7 @@ final class CompositeTypecast implements CastableInterface, UncastableInterface
         return $data;
     }
 
+    #[\Override]
     public function uncast(array $data): array
     {
         foreach ($this->uncasters as $uncaster) {

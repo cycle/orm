@@ -62,6 +62,7 @@ final class Pool implements \Countable, Destroyable
     /**
      * Releases the tuples, the mappers and the ORM. The pool is unusable afterwards.
      */
+    #[\Override]
     public function destroy(): void
     {
         $this->storage->destroy();
@@ -239,6 +240,7 @@ final class Pool implements \Countable, Destroyable
         $this->closeIterator();
     }
 
+    #[\Override]
     public function count(): int
     {
         return \count($this->storage) + ($this->priorityEnabled ? $this->priorityStorage->count() : 0);

@@ -25,11 +25,13 @@ abstract class StoreCommand extends DatabaseCommand implements StoreCommandInter
      */
     abstract public function getStoreData(): array;
 
+    #[\Override]
     public function registerColumn(string $key, mixed $value): void
     {
         $this->columns[$key] = $value;
     }
 
+    #[\Override]
     public function registerAppendix(string $key, mixed $value): void
     {
         $this->appendix[$key] = $value;

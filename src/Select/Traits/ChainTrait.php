@@ -41,6 +41,7 @@ trait ChainTrait
     protected function loadChain(string $chain, array $options, bool $join, bool $load): LoaderInterface
     {
         $position = \strpos($chain, '.');
+        \assert($position !== false);
 
         // chain of relations provided (relation.nestedRelation)
         $child = $this->loadRelation(\substr($chain, 0, $position), [], $join, $load);

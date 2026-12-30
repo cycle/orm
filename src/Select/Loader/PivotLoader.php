@@ -40,6 +40,7 @@ class PivotLoader extends JoinableLoader
         return $this->define(SchemaInterface::TABLE);
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         // user specified WHERE conditions
@@ -52,6 +53,7 @@ class PivotLoader extends JoinableLoader
         return parent::configureQuery($query, $outerKeys);
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new ArrayNode(

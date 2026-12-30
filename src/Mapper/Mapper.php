@@ -21,6 +21,7 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
     /** @var class-string */
     protected string $entity;
 
+    /** @var array<array-key, class-string> Discriminator value => class. */
     protected array $children = [];
 
     public function __construct(
@@ -31,29 +32,39 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
         parent::__construct($orm, $role);
 
         $this->schema = $orm->getSchema();
-        $this->entity = $this->schema->define($role, SchemaInterface::ENTITY);
-        $this->children = $this->schema->define($role, SchemaInterface::CHILDREN) ?? [];
-        $this->discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR) ?? $this->discriminator;
+        /** @var class-string $entity */
+        $entity = $this->schema->define($role, SchemaInterface::ENTITY);
+        $this->entity = $entity;
+        /** @var array<array-key, class-string>|null $children */
+        $children = $this->schema->define($role, SchemaInterface::CHILDREN);
+        $this->children = $children ?? [];
+        /** @var string|null $discriminator */
+        $discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR);
+        $this->discriminator = $discriminator ?? $this->discriminator;
     }
 
+    #[\Override]
     public function init(array $data, ?string $role = null): object
     {
         $class = $this->resolveClass($data, $role);
         return $this->entityFactory->create($this->relationMap, $class);
     }
 
+    #[\Override]
     public function hydrate(object $entity, array $data): object
     {
         $this->entityFactory->upgrade($this->relationMap, $entity, $data);
         return $entity;
     }
 
+    #[\Override]
     public function extract(object $entity): array
     {
         return $this->entityFactory->extractData($this->relationMap, $entity)
             + $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
+    #[\Override]
     public function fetchFields(object $entity): array
     {
         $values = \array_intersect_key(
@@ -63,11 +74,13 @@ class Mapper extends DatabaseMapper implements DisposingMapperInterface
         return $values + $this->getDiscriminatorValues($entity);
     }
 
+    #[\Override]
     public function fetchRelations(object $entity): array
     {
         return $this->entityFactory->extractRelations($this->relationMap, $entity);
     }
 
+    #[\Override]
     public function dispose(object $entity): void
     {
         $this->entityFactory->dispose($this->relationMap, $entity);

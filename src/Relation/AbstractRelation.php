@@ -26,10 +26,10 @@ abstract class AbstractRelation implements ActiveRelationInterface, \Stringable
      */
     protected array $targets = [];
 
-    /** @var string[] */
+    /** @var list<non-empty-string> */
     protected array $innerKeys;
 
-    /** @var string[] */
+    /** @var list<non-empty-string> */
     protected array $outerKeys;
 
     protected ?string $inversion;
@@ -37,7 +37,7 @@ abstract class AbstractRelation implements ActiveRelationInterface, \Stringable
     protected SchemaInterface $ormSchema;
 
     /**
-     * @param string $target Primary target role
+     * @param non-empty-string $target Primary target role
      */
     public function __construct(
         ORMInterface $orm,
@@ -48,31 +48,39 @@ abstract class AbstractRelation implements ActiveRelationInterface, \Stringable
     ) {
         $this->ormSchema = $orm->getSchema();
         $this->mapperProvider = $orm->getService(MapperProviderInterface::class);
+        /** @var list<non-empty-string> */
         $this->innerKeys = (array) $schema[Relation::INNER_KEY];
+        /** @var list<non-empty-string> */
         $this->outerKeys = (array) $schema[Relation::OUTER_KEY];
+        /** @var string|null */
         $this->inversion = $schema[Relation::INVERSION] ?? null;
     }
 
+    #[\Override]
     public function getInnerKeys(): array
     {
         return $this->innerKeys;
     }
 
+    #[\Override]
     public function getName(): string
     {
         return $this->name;
     }
 
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function isCascade(): bool
     {
         return $this->schema[Relation::CASCADE] ?? false;
     }
 
+    #[\Override]
     public function __toString(): string
     {
         // this is incorrect class

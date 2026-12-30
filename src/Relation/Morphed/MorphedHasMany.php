@@ -18,23 +18,30 @@ class MorphedHasMany extends HasMany
 {
     private string $morphKey;
 
+    /**
+     * @param non-empty-string $target
+     */
     public function __construct(ORMInterface $orm, string $role, string $name, string $target, array $schema)
     {
         parent::__construct($orm, $role, $name, $target, $schema);
+        /** @var string */
         $this->morphKey = $schema[Relation::MORPH_KEY];
     }
 
+    #[\Override]
     protected function getReferenceScope(Node $node): ?array
     {
         $scope = parent::getReferenceScope($node);
         return $scope === null ? null : $scope + [$this->morphKey => $node->getRole()];
     }
 
+    #[\Override]
     protected function getTargetRelationName(): string
     {
         return '~morphed~:' . $this->name;
     }
 
+    #[\Override]
     protected function applyChanges(Tuple $parentTuple, Tuple $tuple): void
     {
         parent::applyChanges($parentTuple, $tuple);
@@ -51,6 +58,7 @@ class MorphedHasMany extends HasMany
      *
      * @throws RelationException
      */
+    #[\Override]
     protected function assertValid(Node $related): void
     {
         // no need to validate morphed relation yet

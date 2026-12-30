@@ -48,6 +48,7 @@ interface ORMInterface extends
      *
      * @psalm-taint-sink extract $data
      */
+    #[\Override]
     public function make(string $role, array $data = [], int $status = Node::NEW, bool $typecast = false): object;
 
     /**
@@ -90,6 +91,7 @@ interface ORMInterface extends
      *
      * @param non-empty-string|object $entity
      */
+    #[\Override]
     public function getMapper(string|object $entity): MapperInterface;
 
     /**
@@ -103,5 +105,6 @@ interface ORMInterface extends
      *
      * @psalm-return ($entity is class-string ? RepositoryInterface<TEntity> : RepositoryInterface<object>)
      */
+    #[\Override]
     public function getRepository(string|object $entity): RepositoryInterface;
 }

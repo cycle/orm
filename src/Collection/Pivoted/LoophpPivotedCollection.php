@@ -34,21 +34,25 @@ class LoophpPivotedCollection extends CollectionDecorator implements PivotedColl
         $this->pivotContext = $pivotData ?? new \SplObjectStorage();
     }
 
+    #[\Override]
     public static function fromIterable(iterable $iterable): static
     {
         return new static($iterable instanceof \Traversable ? \iterator_to_array($iterable) : $iterable);
     }
 
+    #[\Override]
     public function hasPivot(object $element): bool
     {
         return $this->pivotContext->offsetExists($element);
     }
 
+    #[\Override]
     public function getPivot(object $element): mixed
     {
         return $this->pivotContext[$element] ?? null;
     }
 
+    #[\Override]
     public function setPivot(object $element, mixed $pivot): void
     {
         $this->pivotContext[$element] = $pivot;
@@ -57,11 +61,13 @@ class LoophpPivotedCollection extends CollectionDecorator implements PivotedColl
     /**
      * @return \SplObjectStorage<TEntity, TPivot>
      */
+    #[\Override]
     public function getPivotContext(): \SplObjectStorage
     {
         return $this->pivotContext;
     }
 
+    #[\Override]
     public function count(): int
     {
         return \iterator_count($this->innerCollection);

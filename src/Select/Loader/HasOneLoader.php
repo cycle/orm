@@ -24,6 +24,7 @@ use Cycle\ORM\Service\SourceProviderInterface;
  * purposes).
  *
  * @extends JoinableLoader<SingularNode>
+ * @psalm-import-type JoinableSchema from JoinableLoader
  *
  * @internal
  */
@@ -47,6 +48,10 @@ class HasOneLoader extends JoinableLoader
         'orderBy' => null,
     ];
 
+    /**
+     * @param non-empty-string $target
+     * @param JoinableSchema $schema
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,
@@ -60,6 +65,7 @@ class HasOneLoader extends JoinableLoader
         $this->options['orderBy'] = $schema[Relation::ORDER_BY] ?? [];
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->options['using'] !== null) {
@@ -86,6 +92,7 @@ class HasOneLoader extends JoinableLoader
         return parent::configureQuery($query);
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new SingularNode(

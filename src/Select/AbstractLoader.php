@@ -60,10 +60,10 @@ abstract class AbstractLoader implements LoaderInterface
         'scope' => true,
     ];
 
-    /** @var LoaderInterface[] */
+    /** @var array<non-empty-string, LoaderInterface> */
     protected array $load = [];
 
-    /** @var AbstractLoader<AbstractNode>[] */
+    /** @var array<non-empty-string, AbstractLoader<AbstractNode>> */
     protected array $join = [];
 
     /**
@@ -110,21 +110,28 @@ abstract class AbstractLoader implements LoaderInterface
         $this->table = $this->source->getTable();
     }
 
+    #[\Override]
     public function isHierarchical(): bool
     {
         return $this->inherit !== null || ($this->loadSubclasses && $this->children !== []);
     }
 
+    #[\Override]
     public function setSubclassesLoading(bool $enabled): void
     {
         $this->loadSubclasses = $enabled;
     }
 
+    /**
+     * @return non-empty-string
+     */
+    #[\Override]
     public function getTarget(): string
     {
         return $this->target;
     }
 
+    #[\Override]
     public function withContext(LoaderInterface $parent, array $options = []): static
     {
         // check that given options are known
@@ -150,13 +157,14 @@ abstract class AbstractLoader implements LoaderInterface
      *
      * @param LoaderInterface|string $relation Relation name, or chain of relations separated by. If you need to set
      * inheritance then pass LoaderInterface object
-     * @param array  $options  Loader options (to be applied to last chain element only).
+     * @param LoadOptions|array $options Loader options (to be applied to last chain element only).
      * @param bool   $join     When set to true loaders will be forced into JOIN mode.
      * @param bool   $load     Load relation data.
      *
      * @return LoaderInterface Must return loader for a requested relation.
      * @throws LoaderException
      */
+    #[\Override]
     public function loadRelation(
         string|LoaderInterface $relation,
         LoadOptions|array $options,
@@ -178,7 +186,7 @@ abstract class AbstractLoader implements LoaderInterface
         }
 
         $relation = $this->resolvePath($relation);
-        $alias ??= $options['alias'] ?? $relation;
+        $alias = $options['alias'] ?? $relation;
         unset($options['alias']);
         if (!empty($options['as'])) {
             // ??
@@ -250,6 +258,7 @@ abstract class AbstractLoader implements LoaderInterface
     /**
      * @return TNode
      */
+    #[\Override]
     public function createNode(): AbstractNode
     {
         $node = $this->initNode();
@@ -276,6 +285,7 @@ abstract class AbstractLoader implements LoaderInterface
         return $node;
     }
 
+    #[\Override]
     public function loadData(AbstractNode $node, bool $includeRole = false): void
     {
         $this->loadChild($node, $includeRole);
@@ -295,6 +305,8 @@ abstract class AbstractLoader implements LoaderInterface
 
     /**
      * Returns inheritance parent loader.
+     *
+     * @return AbstractLoader<AbstractNode>|null
      */
     public function getParentLoader(): ?LoaderInterface
     {
@@ -427,7 +439,11 @@ abstract class AbstractLoader implements LoaderInterface
     /**
      * Define schema option associated with the entity.
      *
-     * @return mixed
+     * @return (
+     *     $property is SchemaInterface::TABLE ? non-empty-string : (
+     *     $property is SchemaInterface::PRIMARY_KEY ? non-empty-string|list<non-empty-string>|null : (
+     *     $property is SchemaInterface::COLUMNS ? array<int|non-empty-string, non-empty-string> : mixed
+     * )))
      */
     protected function define(int $property)
     {
@@ -452,8 +468,7 @@ abstract class AbstractLoader implements LoaderInterface
 
     protected function generateParentLoader(string $role): ?LoaderInterface
     {
-        $parent = $this->ormSchema->define($role, SchemaInterface::PARENT);
-        return $parent === null
+        return $this->ormSchema->define($role, SchemaInterface::PARENT) === null
             ? null
             : $this->factory->loader($this->ormSchema, $this->sourceProvider, $role, FactoryInterface::PARENT_LOADER);
     }

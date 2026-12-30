@@ -6,6 +6,27 @@ namespace Cycle\ORM;
 
 use Cycle\ORM\Exception\SchemaException;
 
+/**
+ * @psalm-type RelationOptions = array{
+ *     Relation::CASCADE?: bool|null,
+ *     Relation::NULLABLE?: bool|null,
+ *     Relation::OUTER_KEY?: non-empty-string|list<non-empty-string>,
+ *     Relation::INNER_KEY?: non-empty-string|list<non-empty-string>,
+ *     Relation::INVERSION?: string|null,
+ *     Relation::WHERE?: array,
+ *     Relation::THROUGH_INNER_KEY?: non-empty-string|list<non-empty-string>,
+ *     Relation::THROUGH_OUTER_KEY?: non-empty-string|list<non-empty-string>,
+ *     Relation::THROUGH_ENTITY?: string,
+ *     Relation::THROUGH_WHERE?: array,
+ *     ...<int, mixed>
+ * }
+ * @psalm-type RelationSchema = array{
+ *     Relation::TYPE: int|string,
+ *     Relation::TARGET: non-empty-string,
+ *     Relation::SCHEMA: RelationOptions,
+ *     ...<int, mixed>
+ * }
+ */
 interface SchemaInterface
 {
     /*

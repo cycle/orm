@@ -19,6 +19,7 @@ use Cycle\ORM\Service\SourceProviderInterface;
 
 /**
  * @extends JoinableLoader<ArrayNode>
+ * @psalm-import-type JoinableSchema from JoinableLoader
  *
  * @internal
  */
@@ -42,6 +43,10 @@ class HasManyLoader extends JoinableLoader
         'orderBy' => null,
     ];
 
+    /**
+     * @param non-empty-string $target
+     * @param JoinableSchema $schema
+     */
     public function __construct(
         SchemaInterface $ormSchema,
         SourceProviderInterface $sourceProvider,
@@ -55,6 +60,7 @@ class HasManyLoader extends JoinableLoader
         $this->options['orderBy'] = $schema[Relation::ORDER_BY] ?? [];
     }
 
+    #[\Override]
     public function configureQuery(SelectQuery $query, array $outerKeys = []): SelectQuery
     {
         if ($this->isLoaded() && $this->isJoined() && (int) $query->getLimit() !== 0) {
@@ -85,6 +91,7 @@ class HasManyLoader extends JoinableLoader
         return parent::configureQuery($query);
     }
 
+    #[\Override]
     protected function initNode(): AbstractNode
     {
         return new ArrayNode(

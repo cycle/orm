@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.21.0](https://github.com/cycle/orm/compare/v2.20.1...v2.21.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **select:** a generated table alias longer than 63 bytes, including the `_pivot` alias of a many to many relation and the `sq_` alias of a joined hierarchy, is now cut and hashed on every driver. Raw SQL or a `using` option that spells out such an alias must set its own alias with `as`.
+
+### Bug Fixes
+
+* **heap:** erase an entity from every index, not only the first one ([#667](https://github.com/cycle/orm/issues/667)) ([73a8faf](https://github.com/cycle/orm/commit/73a8faf29b875ebd865f41208cadbe493100d054))
+* **heap:** stop using a null primary key of an embedded role as an array offset ([#658](https://github.com/cycle/orm/issues/658)) ([b1c950b](https://github.com/cycle/orm/commit/b1c950b2f67fb56d44b2edf672e8ce803d369bb9))
+* **psalm:** pass the analysis of Psalm 7.52 ([#659](https://github.com/cycle/orm/issues/659)) ([5311622](https://github.com/cycle/orm/commit/53116223c834ebd3e154ea1b52423f92ba3c4772))
+* **psalm:** pass the analysis of Psalm 7.62 ([#668](https://github.com/cycle/orm/issues/668)) ([28f1e81](https://github.com/cycle/orm/commit/28f1e8171398d1b9d518c72a1acb5bc6e37478e8))
+* **select:** keep generated table aliases within 63 bytes ([#652](https://github.com/cycle/orm/issues/652)) ([8b1cc8d](https://github.com/cycle/orm/commit/8b1cc8dd2ea071d76a908b6dcf2e20dab279fea9))
+* **select:** treat identifiers starting with "(" as expressions in QueryBuilder ([#655](https://github.com/cycle/orm/issues/655)) ([2072b83](https://github.com/cycle/orm/commit/2072b839a713acba62fb5df4536b9fa85ec2e36a))
+* **typecast:** cast negative numeric strings to int-backed enums ([#656](https://github.com/cycle/orm/issues/656)) ([c5991fc](https://github.com/cycle/orm/commit/c5991fc327b40de482d3219124580f2b4f8551fe))
+
+
+### Documentation
+
+* pin the Codecov badge to the 2.x branch ([#664](https://github.com/cycle/orm/issues/664)) ([53ad46e](https://github.com/cycle/orm/commit/53ad46ec5f61610d5f9df6ad7a8349668300e99e))
+* **select:** fix the alias examples of with() ([8b1cc8d](https://github.com/cycle/orm/commit/8b1cc8dd2ea071d76a908b6dcf2e20dab279fea9))
+
+
+### Dependencies
+
+* require cycle/database ^2.25, the first release with the Oracle driver ([ca4fa0f](https://github.com/cycle/orm/commit/ca4fa0f0b983f3a90d0478259bfdf147a0550821))
+* require cycle/testing ^1.0 ([8340bba](https://github.com/cycle/orm/commit/8340bba7bfd60a176758b54333574f2aa80c3602))
+
+
+### Code Refactoring
+
+* **psalm:** mark the data of `make()` as a taint sink ([#660](https://github.com/cycle/orm/issues/660)) ([73f75bd](https://github.com/cycle/orm/commit/73f75bde63cf71a38e348ff0787ff8447290144f))
+* type the code that the Psalm baseline covered ([#665](https://github.com/cycle/orm/issues/665)) ([e2f4c89](https://github.com/cycle/orm/commit/e2f4c8903e1c0b602d3a4272c8ef879fdf243cc2))
+
 ## [2.20.1](https://github.com/cycle/orm/compare/v2.20.0...v2.20.1) (2026-12-21)
 
 

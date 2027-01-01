@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.58.0@efe7d3f0782eee44f492459d9762e5baec21a38b">
+<files psalm-version="7.62.0@d8dcdb7920717d7187872ded83f5a4bafadbcd9c">
   <file src="src/Collection/DoctrineCollectionFactory.php">
     <IncompatibleTypeParameters>
       <code><![CDATA[new PivotedCollection($data->getElements(), $data->getContext())]]></code>
@@ -366,9 +366,6 @@
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$value]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedArrayTypeCoercion>
-      <code><![CDATA[$this->columns[$column]]]></code>
-    </MixedArrayTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$result[$this->columns[$column]]]]></code>
       <code><![CDATA[$value]]></code>
@@ -953,7 +950,6 @@
     </MixedArrayOffset>
     <MixedArrayTypeCoercion>
       <code><![CDATA[$aliases[$parent]]]></code>
-      <code><![CDATA[$this->subclasses[$role]]]></code>
     </MixedArrayTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$aliases[$item[self::ENTITY]]]]></code>
@@ -1060,7 +1056,6 @@
       <code><![CDATA[$table]]></code>
     </MixedAssignment>
     <MixedReturnStatement>
-      <code><![CDATA[$query]]></code>
       <code><![CDATA[$query]]></code>
       <code><![CDATA[$this->ormSchema->define($this->target, $property)]]></code>
     </MixedReturnStatement>

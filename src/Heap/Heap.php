@@ -249,6 +249,7 @@ final class Heap implements HookableHeapInterface, Destroyable, \IteratorAggrega
             $j = \count($keys) - 1;
             $next = &$values;
             $removeFrom = &$next;
+            $removeKey = null;
             // Walk index
             foreach ($keys as $i => $key) {
                 $value = isset($data[$key]) ? (string) $data[$key] : null;

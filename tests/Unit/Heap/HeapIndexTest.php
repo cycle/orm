@@ -97,6 +97,51 @@ final class HeapIndexTest
         Assert::null($heap->find('user', ['email' => 'a@b']));
     }
 
+    public function detachErasesEveryIndexOfTheEntity(): void
+    {
+        $heap = new Heap();
+        $entity = new \stdClass();
+        $index = ['id', 'email', ['group', 'name']];
+        $data = ['id' => 1, 'email' => 'a@b', 'group' => 2, 'name' => 'foo'];
+        $heap->attach($entity, new Node(Node::MANAGED, $data, 'user'), $index);
+
+        $heap->detach($entity);
+
+        Assert::null($heap->find('user', ['id' => 1]));
+        Assert::null($heap->find('user', ['email' => 'a@b']));
+        Assert::null($heap->find('user', ['group' => 2, 'name' => 'foo']));
+    }
+
+    public function detachKeepsAnotherEntityWithTheSameValueInAnotherIndex(): void
+    {
+        $heap = new Heap();
+        $first = new \stdClass();
+        $second = new \stdClass();
+        $index = ['id', 'number'];
+        $heap->attach($first, new Node(Node::MANAGED, ['id' => 1, 'number' => 2], 'user'), $index);
+        $heap->attach($second, new Node(Node::MANAGED, ['id' => 2, 'number' => 1], 'user'), $index);
+
+        $heap->detach($first);
+
+        Assert::null($heap->find('user', ['number' => 2]));
+        Assert::same($heap->find('user', ['number' => 1]), $second);
+    }
+
+    public function changedValueLeavesNoOldEntryInAnyIndex(): void
+    {
+        $heap = new Heap();
+        $entity = new \stdClass();
+        $node = new Node(Node::MANAGED, ['id' => 1, 'email' => 'old@b'], 'user');
+        $heap->attach($entity, $node, ['id', 'email']);
+
+        $node->createState()->register('email', 'new@b');
+        $heap->attach($entity, $node, ['id', 'email']);
+
+        Assert::null($heap->find('user', ['email' => 'old@b']));
+        Assert::same($heap->find('user', ['email' => 'new@b']), $entity);
+        Assert::same($heap->find('user', ['id' => 1]), $entity);
+    }
+
     public function cloneHasItsOwnStorage(): void
     {
         $heap = new Heap();
